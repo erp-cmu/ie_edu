@@ -1,0 +1,31 @@
+{
+ "app": "edu_ie",
+ "creation": "2026-12-03 16:02:13.308053",
+ "docstatus": 0,
+ "doctype": "Dock",
+ "idx": 0,
+ "items": [
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "flower-2",
+   "link_to": "IE Undergrad",
+   "link_type": "Sidebar",
+   "title": "IE Undergrad"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "presentation",
+   "link_to": "IE Grad",
+   "link_type": "Sidebar",
+   "title": "IE Grad"
+  }
+ ],
+ "modified": "2026-12-03 16:02:13.308053",
+ "modified_by": "Administrator",
+ "name": "edu_ie",
+ "owner": "Administrator",
+ "standard": 1,
+ "user": ""
+}

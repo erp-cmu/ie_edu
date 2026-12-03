@@ -11,15 +11,17 @@ app_license = "mit"
 # required_apps = []
 
 # Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "edu_ie",
-# 		"logo": "/assets/edu_ie/edu_ie_logo.png",
-# 		"title": "EDU IE",
-# 		"route": "/edu_ie",
-# 		# "has_permission": "edu_ie.api.permission.has_app_permission",
-# 	}
-# ]
+# The v16 desk shows one tile per app (only the first entry is read).
+# The tile opens IE Undergrad; the dock (edu_ie/dock) switches to IE Grad.
+# The route names a sidebar ("shell") before the page: /desk/<sidebar>/<page>
+add_to_apps_screen = [
+	{
+		"name": "edu_ie",
+		"logo": "/assets/edu_ie/edu_ie_logo.png",
+		"title": "EDU IE",
+		"route": "/desk/ie-undergrad/edu-curriculum",
+	},
+]
 
 # Includes in <head>
 # ------------------
