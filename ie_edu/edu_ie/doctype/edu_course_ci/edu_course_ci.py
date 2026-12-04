@@ -112,6 +112,7 @@ class EDUCourseCI(Document):
 			if self.get(field):
 				self.change_filename_field(field)
 
+	# TODO: this file move has two known bugs. See docs/known-issues.md.
 	def change_filename_field(self, field, folder="edu_ie"):
 		cur_filepath = self.get(field) or None
 
