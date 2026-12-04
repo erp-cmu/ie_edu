@@ -1,4 +1,4 @@
-app_name = "edu_ie"
+app_name = "ie_edu"
 app_title = "EDU IE"
 app_publisher = "IE"
 app_description = "EDU"
@@ -12,12 +12,12 @@ app_license = "mit"
 
 # Each item in the list will be shown as an app in the apps page
 # The v16 desk shows one tile per app (only the first entry is read).
-# The tile opens IE Undergrad; the dock (edu_ie/dock) switches to IE Grad.
+# The tile opens IE Undergrad; the dock (ie_edu/dock) switches to IE Grad.
 # The route names a sidebar ("shell") before the page: /desk/<sidebar>/<page>
 add_to_apps_screen = [
 	{
-		"name": "edu_ie",
-		"logo": "/assets/edu_ie/edu_ie_logo.png",
+		"name": "ie_edu",
+		"logo": "/assets/ie_edu/edu_ie_logo.png",
 		"title": "EDU IE",
 		"route": "/desk/ie-undergrad/edu-curriculum",
 	},
@@ -27,15 +27,15 @@ add_to_apps_screen = [
 # ------------------
 
 # include js, css files in header of desk.html
-# app_include_css = "/assets/edu_ie/css/edu_ie.css"
-# app_include_js = "/assets/edu_ie/js/edu_ie.js"
+# app_include_css = "/assets/ie_edu/css/ie_edu.css"
+# app_include_js = "/assets/ie_edu/js/ie_edu.js"
 
 # include js, css files in header of web template
-# web_include_css = "/assets/edu_ie/css/edu_ie.css"
-# web_include_js = "/assets/edu_ie/js/edu_ie.js"
+# web_include_css = "/assets/ie_edu/css/ie_edu.css"
+# web_include_js = "/assets/ie_edu/js/ie_edu.js"
 
 # include custom scss in every website theme (without file extension ".scss")
-# website_theme_scss = "edu_ie/public/scss/website"
+# website_theme_scss = "ie_edu/public/scss/website"
 
 # include js, css files in header of web form
 # webform_include_js = {"doctype": "public/js/doctype.js"}
@@ -53,7 +53,7 @@ add_to_apps_screen = [
 # Svg Icons
 # ------------------
 # include app icons in desk
-# app_include_icons = "edu_ie/public/icons.svg"
+# app_include_icons = "ie_edu/public/icons.svg"
 
 # Home Pages
 # ----------
@@ -80,49 +80,49 @@ add_to_apps_screen = [
 
 # add methods and filters to jinja environment
 # jinja = {
-# 	"methods": "edu_ie.utils.jinja_methods",
-# 	"filters": "edu_ie.utils.jinja_filters"
+# 	"methods": "ie_edu.utils.jinja_methods",
+# 	"filters": "ie_edu.utils.jinja_filters"
 # }
 
 # Installation
 # ------------
 
-# before_install = "edu_ie.install.before_install"
-# after_install = "edu_ie.install.after_install"
+# before_install = "ie_edu.install.before_install"
+# after_install = "ie_edu.install.after_install"
 
 # Uninstallation
 # ------------
 
-# before_uninstall = "edu_ie.uninstall.before_uninstall"
-# after_uninstall = "edu_ie.uninstall.after_uninstall"
+# before_uninstall = "ie_edu.uninstall.before_uninstall"
+# after_uninstall = "ie_edu.uninstall.after_uninstall"
 
 # Integration Setup
 # ------------------
 # To set up dependencies/integrations with other apps
 # Name of the app being installed is passed as an argument
 
-# before_app_install = "edu_ie.utils.before_app_install"
-# after_app_install = "edu_ie.utils.after_app_install"
+# before_app_install = "ie_edu.utils.before_app_install"
+# after_app_install = "ie_edu.utils.after_app_install"
 
 # Integration Cleanup
 # -------------------
 # To clean up dependencies/integrations with other apps
 # Name of the app being uninstalled is passed as an argument
 
-# before_app_uninstall = "edu_ie.utils.before_app_uninstall"
-# after_app_uninstall = "edu_ie.utils.after_app_uninstall"
+# before_app_uninstall = "ie_edu.utils.before_app_uninstall"
+# after_app_uninstall = "ie_edu.utils.after_app_uninstall"
 
 # Build
 # ------------------
 # To hook into the build process
 
-# after_build = "edu_ie.build.after_build"
+# after_build = "ie_edu.build.after_build"
 
 # Desk Notifications
 # ------------------
 # See frappe.core.notifications.get_notification_config
 
-# notification_config = "edu_ie.notifications.get_notification_config"
+# notification_config = "ie_edu.notifications.get_notification_config"
 
 # Permissions
 # -----------
@@ -153,47 +153,47 @@ add_to_apps_screen = [
 
 # scheduler_events = {
 # 	"all": [
-# 		"edu_ie.tasks.all"
+# 		"ie_edu.tasks.all"
 # 	],
 # 	"daily": [
-# 		"edu_ie.tasks.daily"
+# 		"ie_edu.tasks.daily"
 # 	],
 # 	"hourly": [
-# 		"edu_ie.tasks.hourly"
+# 		"ie_edu.tasks.hourly"
 # 	],
 # 	"weekly": [
-# 		"edu_ie.tasks.weekly"
+# 		"ie_edu.tasks.weekly"
 # 	],
 # 	"monthly": [
-# 		"edu_ie.tasks.monthly"
+# 		"ie_edu.tasks.monthly"
 # 	],
 # }
 
 # Testing
 # -------
 
-# before_tests = "edu_ie.install.before_tests"
+# before_tests = "ie_edu.install.before_tests"
 
 # Extend DocType Class
 # ------------------------------
 #
 # Specify custom mixins to extend the standard doctype controller.
 # extend_doctype_class = {
-# 	"Task": "edu_ie.custom.task.CustomTaskMixin"
+# 	"Task": "ie_edu.custom.task.CustomTaskMixin"
 # }
 
 # Overriding Methods
 # ------------------------------
 #
 # override_whitelisted_methods = {
-# 	"frappe.desk.doctype.event.event.get_events": "edu_ie.event.get_events"
+# 	"frappe.desk.doctype.event.event.get_events": "ie_edu.event.get_events"
 # }
 #
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,
 # along with any modifications made in other Frappe apps
 # override_doctype_dashboards = {
-# 	"Task": "edu_ie.task.get_dashboard_data"
+# 	"Task": "ie_edu.task.get_dashboard_data"
 # }
 
 # exempt linked doctypes from being automatically cancelled
@@ -207,13 +207,13 @@ add_to_apps_screen = [
 
 # Request Events
 # ----------------
-# before_request = ["edu_ie.utils.before_request"]
-# after_request = ["edu_ie.utils.after_request"]
+# before_request = ["ie_edu.utils.before_request"]
+# after_request = ["ie_edu.utils.after_request"]
 
 # Job Events
 # ----------
-# before_job = ["edu_ie.utils.before_job"]
-# after_job = ["edu_ie.utils.after_job"]
+# before_job = ["ie_edu.utils.before_job"]
+# after_job = ["ie_edu.utils.after_job"]
 
 # User Data Protection
 # --------------------
@@ -243,7 +243,7 @@ add_to_apps_screen = [
 # --------------------------------
 
 # auth_hooks = [
-# 	"edu_ie.auth.validate"
+# 	"ie_edu.auth.validate"
 # ]
 
 # Automatically update python controller files with type annotations for this app.

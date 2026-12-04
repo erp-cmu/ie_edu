@@ -14,7 +14,7 @@ class EDUEvalCollection(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
-		from edu_ie.edu_ie.doctype.edu_eval_collection_table.edu_eval_collection_table import (
+		from ie_edu.edu_ie.doctype.edu_eval_collection_table.edu_eval_collection_table import (
 			EDUEvalCollectionTable,
 		)
 

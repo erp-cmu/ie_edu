@@ -1,5 +1,5 @@
 {
- "app": "edu_ie",
+ "app": "ie_edu",
  "creation": "2026-12-03 16:02:13.308053",
  "docstatus": 0,
  "doctype": "Dock",
@@ -24,7 +24,7 @@
  ],
  "modified": "2026-12-03 16:02:13.308053",
  "modified_by": "Administrator",
- "name": "edu_ie",
+ "name": "ie_edu",
  "owner": "Administrator",
  "standard": 1,
  "user": ""

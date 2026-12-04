@@ -1,5 +1,5 @@
 [project]
-name = "edu_ie"
+name = "ie_edu"
 authors = [
     { name = "IE", email = "ie@example.com"}
 ]

@@ -1,5 +1,5 @@
 {
- "app": "edu_ie",
+ "app": "ie_edu",
  "bg_color": "gray",
  "creation": "2026-08-30 09:40:08.870434",
  "docstatus": 0,
@@ -10,7 +10,7 @@
  "label": "IE Grad",
  "link_to": "IE Grad",
  "link_type": "Workspace Sidebar",
- "logo_url": "/assets/edu_ie/ie_grad.png",
+ "logo_url": "/assets/ie_edu/ie_grad.png",
  "modified": "2026-08-30 10:02:33.222444",
  "modified_by": "Administrator",
  "name": "IE Grad",

@@ -7,7 +7,7 @@ repos:
     rev: v6.0.0
     hooks:
       - id: trailing-whitespace
-        files: "edu_ie.*"
+        files: "ie_edu.*"
         exclude: ".*json$|.*txt$|.*csv|.*md|.*svg"
       - id: check-merge-conflict
       - id: check-ast
@@ -38,11 +38,11 @@ repos:
         # Ignore any files that might contain jinja / bundles
         exclude: |
           (?x)^(
-              edu_ie/public/dist/.*|
+              ie_edu/public/dist/.*|
               .*node_modules.*|
               .*boilerplate.*|
-              edu_ie/templates/includes/.*|
-              edu_ie/public/js/lib/.*
+              ie_edu/templates/includes/.*|
+              ie_edu/public/js/lib/.*
           )$
 
   - repo: https://github.com/pre-commit/mirrors-eslint
@@ -54,12 +54,12 @@ repos:
         # Ignore any files that might contain jinja / bundles
         exclude: |
           (?x)^(
-              edu_ie/public/dist/.*|
+              ie_edu/public/dist/.*|
               cypress/.*|
               .*node_modules.*|
               .*boilerplate.*|
-              edu_ie/templates/includes/.*|
-              edu_ie/public/js/lib/.*
+              ie_edu/templates/includes/.*|
+              ie_edu/public/js/lib/.*
           )$
 
 ci:
