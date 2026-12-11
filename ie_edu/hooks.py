@@ -20,6 +20,7 @@ add_to_apps_screen = [
 		"logo": "/assets/ie_edu/edu_ie_logo.png",
 		"title": "EDU IE",
 		"route": "/desk/ie-undergrad/edu-curriculum",
+		"has_permission": "ie_edu.permissions.has_app_permission",
 	},
 ]
 
@@ -88,7 +89,7 @@ add_to_apps_screen = [
 # ------------
 
 # before_install = "ie_edu.install.before_install"
-# after_install = "ie_edu.install.after_install"
+after_install = "ie_edu.setup.after_install"
 
 # Uninstallation
 # ------------
@@ -257,3 +258,6 @@ export_python_type_annotations = True
 # ------------
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
+
+# Role Profile "IE Curriculum Admin" (EDU Manager), imported on migrate from fixtures/.
+fixtures = [{"dt": "Role Profile", "filters": [["name", "in", ["IE Curriculum Admin"]]]}]

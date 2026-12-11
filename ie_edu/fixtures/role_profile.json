@@ -1,0 +1,12 @@
+[
+ {
+  "doctype": "Role Profile",
+  "modified": "2026-12-11 12:00:00.000000",
+  "name": "IE Curriculum Admin",
+  "role_profile": "IE Curriculum Admin",
+  "roles": [
+   {"doctype": "Has Role", "role": "EDU Manager"},
+   {"doctype": "Has Role", "role": "Employee"}
+  ]
+ }
+]
