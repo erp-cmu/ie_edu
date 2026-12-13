@@ -1,0 +1,200 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "creation": "2026-12-13 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "course_number",
+  "course_code",
+  "abbreviation",
+  "column_break_1",
+  "course_name_th",
+  "course_name_en",
+  "details_section",
+  "credits",
+  "credit_hours",
+  "course_type",
+  "grading_type",
+  "column_break_2",
+  "is_lecture",
+  "is_laboratory",
+  "is_practice",
+  "is_cooperative",
+  "prerequisite",
+  "description_section",
+  "description_th",
+  "description_en"
+ ],
+ "fields": [
+  {
+   "fieldname": "course_number",
+   "fieldtype": "Data",
+   "label": "Course Number",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "length": 6,
+   "description": "Six digits, for example 255201"
+  },
+  {
+   "fieldname": "course_code",
+   "fieldtype": "Data",
+   "label": "Course Code",
+   "in_list_view": 1,
+   "description": "For example IE 201"
+  },
+  {
+   "fieldname": "abbreviation",
+   "fieldtype": "Data",
+   "label": "Abbreviation",
+   "description": "Short name, for example STATS"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "course_name_th",
+   "fieldtype": "Data",
+   "label": "Course Name (TH)"
+  },
+  {
+   "fieldname": "course_name_en",
+   "fieldtype": "Data",
+   "label": "Course Name (EN)",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "details_section",
+   "fieldtype": "Section Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "credits",
+   "fieldtype": "Int",
+   "label": "Credits"
+  },
+  {
+   "fieldname": "credit_hours",
+   "fieldtype": "Data",
+   "label": "Credit Hours",
+   "description": "Lecture-lab-self study, for example 3-0-6"
+  },
+  {
+   "fieldname": "course_type",
+   "fieldtype": "Select",
+   "label": "Course Type",
+   "options": "\nGeneral Education\nField of Specialization\nFree Elective"
+  },
+  {
+   "fieldname": "grading_type",
+   "fieldtype": "Select",
+   "label": "Assessment",
+   "options": "\nA-F\nS/U\nP"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "is_lecture",
+   "fieldtype": "Check",
+   "label": "Lecture"
+  },
+  {
+   "fieldname": "is_laboratory",
+   "fieldtype": "Check",
+   "label": "Laboratory"
+  },
+  {
+   "fieldname": "is_practice",
+   "fieldtype": "Check",
+   "label": "Practice"
+  },
+  {
+   "fieldname": "is_cooperative",
+   "fieldtype": "Check",
+   "label": "Co-operative Education"
+  },
+  {
+   "fieldname": "prerequisite",
+   "fieldtype": "Small Text",
+   "label": "Prerequisite"
+  },
+  {
+   "fieldname": "description_section",
+   "fieldtype": "Section Break",
+   "label": "Course Description"
+  },
+  {
+   "fieldname": "description_th",
+   "fieldtype": "Text",
+   "label": "Description (TH)"
+  },
+  {
+   "fieldname": "description_en",
+   "fieldtype": "Text",
+   "label": "Description (EN)"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Academics",
+ "name": "Course",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "permlevel": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "import": 1,
+   "delete": 1
+  },
+  {
+   "role": "EDU Manager",
+   "read": 1,
+   "permlevel": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "import": 1,
+   "delete": 1
+  },
+  {
+   "role": "Instructor",
+   "read": 1,
+   "permlevel": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 0
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "field:course_number",
+ "title_field": "course_name_en",
+ "search_fields": "course_name_en,course_name_th,course_code,abbreviation",
+ "show_title_field_in_link": 0,
+ "track_changes": 1,
+ "description": "Course data shared by every curriculum; staff-owned fields of the university syllabus.",
+ "naming_rule": "By fieldname"
+}

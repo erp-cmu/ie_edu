@@ -27,7 +27,7 @@ future framework gets its own prefix (for example `AUNQA`).
 | TABEE     | `ie_edu/tabee/`     | Undergraduate quality tracking  | `TABEE PO`, `TABEE Course Portfolio`    |
 | Capstone  | `ie_edu/capstone/`  | Capstone groups and evaluations | `Capstone Group`, `Capstone Evaluation` |
 
-Desktop: the **TABEE** icon (renamed from IE Undergrad) opens a sidebar with Academics setup, TABEE and Capstone. The **IE Grad** desktop
+Desktop: the **IE EDU** app (renamed from IE Undergrad) opens a sidebar with Academics setup, TABEE and Capstone. The **IE Grad** desktop
 icon and sidebar are removed; a future QA module gets its own icon, named after its framework. Staff use
 one role, `EDU Manager`; faculty get a limited `Instructor` role (see Faculty forms).
 
@@ -210,6 +210,54 @@ indirect source for every PI (column "Indirect 1" in `tabee_pi_design_2026-12.xl
 
 The PI design also lists two direct courses per PI ("Direct 1", "Direct 2"), which is the committee's
 course assignment. "Project" (capstone) covers 14 of the 27 PIs.
+
+## Build phases
+
+Work happens on branch `redesign` of `ie_edu`, on ic2-dev. Each phase ends usable and reviewed before the
+next starts. Old `EDU`/`CAP` doctypes stay until phase 7, so nothing breaks while building.
+
+| Phase | Scope |
+| --- | --- |
+| 0 | Back up ic2-dev; export old EDU/CAP data to CSV (`ie_edu.migration.export_old`); branch. Done 2026-12-13. |
+| 1 | Academics: Curriculum, Course, Student (+ registrar import), Section, Academic Year, Grading Scale, Assessment Tool; `Instructor` role; `ie_custom` dependency; one-time link framework; new IE EDU sidebar and icon. Built 2026-12-13 on ic2-dev (not yet committed). |
+| 2 | TABEE core: PO, TK, PI (import from the PI design sheet), Assessment Policy, Course Portfolio with workflow and field ownership, Score Collection, validation. |
+| 3 | TABEE reports: CLO Results, PI Analysis, PI Executive Summary, Mapping Change, Student Progress. |
+| 4 | Indirect: Survey Instrument, Exit Survey invitations and responses, Indirect Assessment (Manual and In-system). |
+| 5 | Capstone: groups and import, advisor load, exam sessions, rounds, templates, evaluations, CLO scoring, submissions and PDF compression, Complexity Review and print format. |
+| 6 | Frontend (Vue + frappe-ui + jspreadsheet): faculty syllabus and results forms, evaluator sheets, Exit Survey page; Word output with docxtpl. |
+| 7 | Migration: import the CSVs, retire old doctypes and `edu_ie`, remove `ie_capstone_project`, verify; then repeat on ic2-prod. |
+
+Phase 1 as built:
+
+- **Curriculum** is named `<abbreviation>-<revision year EN>` (for example `BA-IEL-2023`). Each revision
+  (about every 5 years) is its own record. Its **Registrar Matches** table (major, level)
+  is the same on every revision; an imported student gets the latest matching revision on or before the
+  year admitted (from YEAR_ADMIT, or the first two digits of the student ID: 69… = 2569). No match leaves
+  the curriculum blank and is listed in the import log.
+- **Curricula on ic2-dev:** BA-IE (2568), BA-IEL (2566), MA-IE (2566), MA-IM (2569), MA-LES (2566), PD-IE
+  (2565), plus earlier revisions inferred at 5-year steps for students admitted before them: BA-IE 2563 and
+  2558, MA-IE 2561, MA-IM 2564, MA-LES 2561, PD-IE 2560 and 2555 (names copied from the current revision;
+  to be checked).
+- **Registrar Student Import:** attach the registrar xlsx, Preview (counts and problems), then Import.
+  Reads only ID, names, email, major, level, group, plan and year/semester admitted. New students are
+  created, existing ones updated, none deleted.
+- **Student status:** Active / Inactive / Graduated / Terminated, with status date and note. Every student
+  in the import becomes Active; an Active student missing from it becomes Inactive. Staff then set
+  Graduated or Terminated: one by one, by bulk edit in the Student list, or by uploading a spreadsheet
+  (student ID, status, status date) with Frappe's Data Import, "Update Existing Records". A student needs a Thai or an English name (some international students have only English).
+  Students keep their **Program** (ภาคปกติ / ภาคพิเศษ, from GROUP); both programs share a curriculum.
+  The uploaded file holds personal data (citizen ID, birthday, phone), so it is deleted as soon as the
+  import finishes; the import record keeps only the counts and log.
+- **Access Link:** stores only a hash of the token; purpose (Faculty Form / Capstone Evaluation / Exit
+  Survey), reference document, stage, recipient, expiry (14 days), single use, revoked. Staff can extend
+  or revoke from the form. Code: `ie_edu/academics/access.py`.
+- **Grading Scale** keeps Threshold and Linear methods and converts a raw score to 0–4.
+- **Apps screen** opens the IE EDU sidebar. This site shows apps, not the desktop icon grid, so the IE EDU
+  desktop icon file only applies on grid-mode sites. The IE Grad icon, sidebar and dock entry are
+  removed; IE Undergrad stays until phase 7.
+
+Shared pieces (sidebar, `Instructor` role, one-time links) live in the Academics module; `edu_ie` is not
+renamed, only deleted in phase 7.
 
 ## Migration steps
 

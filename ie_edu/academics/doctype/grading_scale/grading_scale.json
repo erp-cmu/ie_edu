@@ -1,0 +1,142 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "creation": "2026-12-13 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "scale_name",
+  "method",
+  "column_break_1",
+  "score_min",
+  "score_max",
+  "thresholds_section",
+  "threshold_1",
+  "threshold_2",
+  "column_break_2",
+  "threshold_3",
+  "threshold_4"
+ ],
+ "fields": [
+  {
+   "fieldname": "scale_name",
+   "fieldtype": "Data",
+   "label": "Scale Name",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "method",
+   "fieldtype": "Select",
+   "label": "Method",
+   "options": "Threshold\nLinear",
+   "reqd": 1,
+   "default": "Threshold",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "score_min",
+   "fieldtype": "Float",
+   "label": "Score Min",
+   "reqd": 1,
+   "default": "0"
+  },
+  {
+   "fieldname": "score_max",
+   "fieldtype": "Float",
+   "label": "Score Max",
+   "reqd": 1,
+   "default": "100"
+  },
+  {
+   "fieldname": "thresholds_section",
+   "fieldtype": "Section Break",
+   "label": "Thresholds",
+   "depends_on": "eval:doc.method=='Threshold'",
+   "description": "Minimum raw score for each level. Below Threshold 1 is level 0."
+  },
+  {
+   "fieldname": "threshold_1",
+   "fieldtype": "Float",
+   "label": "Threshold 1"
+  },
+  {
+   "fieldname": "threshold_2",
+   "fieldtype": "Float",
+   "label": "Threshold 2"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "threshold_3",
+   "fieldtype": "Float",
+   "label": "Threshold 3"
+  },
+  {
+   "fieldname": "threshold_4",
+   "fieldtype": "Float",
+   "label": "Threshold 4"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Academics",
+ "name": "Grading Scale",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "permlevel": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "import": 1,
+   "delete": 1
+  },
+  {
+   "role": "EDU Manager",
+   "read": 1,
+   "permlevel": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "import": 1,
+   "delete": 1
+  },
+  {
+   "role": "Instructor",
+   "read": 1,
+   "permlevel": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 0
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "field:scale_name",
+ "description": "Converts raw scores to levels 0-4 (used where staff convert raw scores, for example Capstone).",
+ "naming_rule": "By fieldname"
+}

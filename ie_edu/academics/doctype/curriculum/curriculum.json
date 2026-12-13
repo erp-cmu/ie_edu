@@ -1,0 +1,153 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "creation": "2026-12-13 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "abbreviation",
+  "degree_level",
+  "active",
+  "column_break_1",
+  "revision_year_th",
+  "revision_year_en",
+  "names_section",
+  "curriculum_name_th",
+  "column_break_2",
+  "curriculum_name_en",
+  "registrar_section",
+  "registrar_matches"
+ ],
+ "fields": [
+  {
+   "fieldname": "abbreviation",
+   "fieldtype": "Data",
+   "label": "Abbreviation",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "For example IE or IEL"
+  },
+  {
+   "fieldname": "degree_level",
+   "fieldtype": "Select",
+   "label": "Degree Level",
+   "options": "Bachelor\nMaster\nDoctoral",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "active",
+   "fieldtype": "Check",
+   "label": "Active",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "revision_year_th",
+   "fieldtype": "Int",
+   "label": "Revision Year (TH)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "revision_year_en",
+   "fieldtype": "Int",
+   "label": "Revision Year (EN)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "names_section",
+   "fieldtype": "Section Break",
+   "label": "Names"
+  },
+  {
+   "fieldname": "curriculum_name_th",
+   "fieldtype": "Data",
+   "label": "Curriculum Name (TH)"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "curriculum_name_en",
+   "fieldtype": "Data",
+   "label": "Curriculum Name (EN)",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "registrar_section",
+   "fieldtype": "Section Break",
+   "label": "Registrar Matching",
+   "description": "Imported students get this curriculum when their major and level match a row and this is the latest revision of that curriculum on or before the year they were admitted. Give every revision the same rows."
+  },
+  {
+   "fieldname": "registrar_matches",
+   "fieldtype": "Table",
+   "label": "Registrar Matches",
+   "options": "Curriculum Registrar Match"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Academics",
+ "name": "Curriculum",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "permlevel": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "import": 1,
+   "delete": 1
+  },
+  {
+   "role": "EDU Manager",
+   "read": 1,
+   "permlevel": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "import": 1,
+   "delete": 1
+  },
+  {
+   "role": "Instructor",
+   "read": 1,
+   "permlevel": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 0
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:{abbreviation}-{revision_year_en}",
+ "title_field": "abbreviation",
+ "search_fields": "curriculum_name_en,abbreviation",
+ "show_title_field_in_link": 0,
+ "track_changes": 1,
+ "naming_rule": "Expression"
+}

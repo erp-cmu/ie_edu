@@ -1,0 +1,220 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "creation": "2026-12-13 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "student_id",
+  "curriculum",
+  "status",
+  "status_date",
+  "status_note",
+  "year_admitted",
+  "semester_admitted",
+  "program_group",
+  "column_break_1",
+  "prename",
+  "firstname_th",
+  "lastname_th",
+  "full_name_th",
+  "name_en",
+  "email",
+  "registrar_section",
+  "major",
+  "level",
+  "column_break_2",
+  "plan",
+  "last_imported_on"
+ ],
+ "fields": [
+  {
+   "fieldname": "student_id",
+   "fieldtype": "Data",
+   "label": "Student ID",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "length": 9,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "curriculum",
+   "fieldtype": "Link",
+   "label": "Curriculum",
+   "options": "Curriculum",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Active\nInactive\nGraduated\nTerminated",
+   "default": "Active",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Inactive = missing from the latest registrar import; staff then set Graduated or Terminated."
+  },
+  {
+   "fieldname": "status_date",
+   "fieldtype": "Date",
+   "label": "Status Date",
+   "depends_on": "eval:doc.status!='Active'"
+  },
+  {
+   "fieldname": "status_note",
+   "fieldtype": "Small Text",
+   "label": "Status Note",
+   "depends_on": "eval:doc.status!='Active'"
+  },
+  {
+   "fieldname": "year_admitted",
+   "fieldtype": "Int",
+   "label": "Year Admitted (TH)",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "semester_admitted",
+   "fieldtype": "Data",
+   "label": "Semester Admitted"
+  },
+  {
+   "fieldname": "program_group",
+   "fieldtype": "Data",
+   "label": "Program",
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "in_list_view": 1,
+   "description": "From the registrar GROUP column: ภาคปกติ (regular) or ภาคพิเศษ (special). Same curriculum either way."
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "prename",
+   "fieldtype": "Data",
+   "label": "Prename"
+  },
+  {
+   "fieldname": "firstname_th",
+   "fieldtype": "Data",
+   "label": "First Name (TH)"
+  },
+  {
+   "fieldname": "lastname_th",
+   "fieldtype": "Data",
+   "label": "Last Name (TH)"
+  },
+  {
+   "fieldname": "full_name_th",
+   "fieldtype": "Data",
+   "label": "Full Name (TH)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "name_en",
+   "fieldtype": "Data",
+   "label": "Name (EN)"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "registrar_section",
+   "fieldtype": "Section Break",
+   "label": "Registrar Data",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "major",
+   "fieldtype": "Data",
+   "label": "Major",
+   "read_only": 1
+  },
+  {
+   "fieldname": "level",
+   "fieldtype": "Data",
+   "label": "Level",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "plan",
+   "fieldtype": "Data",
+   "label": "Plan",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_imported_on",
+   "fieldtype": "Datetime",
+   "label": "Last Imported On",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Academics",
+ "name": "Student",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "permlevel": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "import": 1,
+   "delete": 1
+  },
+  {
+   "role": "EDU Manager",
+   "read": 1,
+   "permlevel": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "import": 1,
+   "delete": 1
+  },
+  {
+   "role": "Instructor",
+   "read": 1,
+   "permlevel": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 0
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "field:student_id",
+ "title_field": "full_name_th",
+ "search_fields": "full_name_th,name_en,curriculum",
+ "show_title_field_in_link": 1,
+ "track_changes": 1,
+ "naming_rule": "By fieldname"
+}

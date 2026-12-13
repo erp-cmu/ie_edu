@@ -1,5 +1,5 @@
 app_name = "ie_edu"
-app_title = "EDU IE"
+app_title = "IE EDU"
 app_publisher = "IE"
 app_description = "EDU"
 app_email = "ie@example.com"
@@ -8,7 +8,7 @@ app_license = "mit"
 # Apps
 # ------------------
 
-# required_apps = []
+required_apps = ["ie_custom"]
 
 # Each item in the list will be shown as an app in the apps page
 # The v16 desk shows one tile per app (only the first entry is read).
@@ -18,8 +18,8 @@ add_to_apps_screen = [
 	{
 		"name": "ie_edu",
 		"logo": "/assets/ie_edu/edu_ie_logo.png",
-		"title": "EDU IE",
-		"route": "/desk/ie-undergrad/edu-curriculum",
+		"title": "IE EDU",
+		"route": "/desk/ie-edu/curriculum",
 		"has_permission": "ie_edu.permissions.has_app_permission",
 	},
 ]
