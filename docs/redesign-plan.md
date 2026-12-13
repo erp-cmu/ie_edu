@@ -232,48 +232,119 @@ clone of ic2-prod, so the export scripts are tested on real data.
 
 ## Faculty forms (proposal, under discussion)
 
-Added 2026-12-12. Not agreed yet. Goal: faculty submit through a simple web page instead of filling the
-docx by hand, so staff get CLOs and CLO results with raw data directly. Example university form:
-`g:/My Drive/IE - Inter Curriculum/TABEE/2026-10-01 - MKO (Inter)/S1 - 255201 - Stats/TABEE_1_255201_IEL_69_1.docx`
-(not read yet: G: is not mounted in WSL; mount it with `sudo mount -t drvfs G: /mnt/g` or copy the forms
-into `ie_edu/docs/forms/`).
+Started 2026-12-12; not agreed yet. Faculty fill two web forms instead of two Word files; the system
+generates the university Word files and staff get CLOs and CLO results, with raw data, at once. The
+example university forms are in `docs/course_portfolio/`:
 
-One faculty-facing page (Vue + frappe-ui, same stack as the capstone frontend), two stages per course and
-term:
+- `TABEE_1_…docx`: **Course Syllabus** (แผนการสอน), before term.
+- `TABEE_2_…docx`: **Course Assessment** (การประเมินผลสัมฤทธิ์ของกระบวนวิชา), after term.
 
-1. **Before term — syllabus.** Pre-filled from last year's version of the course. Faculty enter CLOs, the
-   CLO–PI mapping, rubric, and an **assessment plan** (each graded item with its full score and the CLO it
-   measures), plus university-only fields (description, schedule, textbooks, grading criteria). On submit,
-   staff have the CLOs at once; a button downloads the filled university `.docx`.
-2. **After term — results.** A jspreadsheet grid with columns from the assessment plan:
-   `Student ID | item 1 | item 2 | … | Grade`. Faculty paste from their own Excel. The server checks
-   unknown IDs, scores above full score and duplicates, converts raw scores to a 0–4 level per student per
-   CLO, and creates the Score Collections automatically, which fill the CLO Results. Grade distribution
-   comes from the Grade column. Faculty add discussion and improvements, submit, and download the `.docx`
-   report.
+### Who owns each field
 
-Proposed design choices:
+The TABEE committee assigns which PIs each course must cover; faculty decide how to teach and assess
+them. Every field has one owner: fields not owned by faculty show read-only in their form, and the server
+rejects changes to them (Frappe `permlevel`: committee fields at level 1, writable only by `EDU Manager`).
 
-- **Add semester.** Portfolios are keyed by course + curriculum + academic year + semester (file name
-  `IEL_69_1` = 2569, semester 1), not academic year only.
-- **Split shared and TABEE data.** University-form content goes in an Academics doctype (for example
-  `Course Syllabus`, per course and term) so Master/PhD can reuse it; `TABEE Course Portfolio` links to it
-  and keeps CLO, PI and results. Faculty still see one form.
-- **Frappe Workflow instead of submit:** Draft → Syllabus submitted → Results submitted → Approved; only
-  staff can reopen.
-- **jspreadsheet CE** (MIT) for the grid; Pro is not needed. All validation runs on the server.
-- **docxtpl** for Word output: the university `.docx` becomes a template with `{{ placeholders }}` and loop
-  tags, so a form change means editing the template, not code. `python-docx` is already installed; docxtpl
-  is a new dependency.
+| Data | Owner | Source / where it lives |
+| --- | --- | --- |
+| Course code, name, credits, course type, teaching method, assessment type (A–F, S/U, P), prerequisite, description | Staff | `Course` (Academics), filled once |
+| Curriculum, semester, year | Staff | the portfolio record |
+| PI assignment for the course (which PIs, one CLO slot each) | TABEE committee | portfolio, set before term (the yearly mapping) |
+| PO list and descriptions; CLO → PO matrix (Part 4) | System | derived from PI → PO; never typed |
+| Lecturers, coordinator, venues, sections | Faculty | Course Syllabus |
+| Main and recommended references | Faculty | Course Syllabus |
+| Weekly schedule (week, topic, lecture hours, lab hours) | Faculty | Course Syllabus child table |
+| CLO statements (TH/EN), exactly one CLO per assigned PI | Faculty | portfolio CLO table; the PI is fixed by the committee |
+| Additional CLOs (no PI) | Faculty | separate table; printed in the syllabus, never used in PI values |
+| Assessment plan: tool, % of grade, CLO measured | Faculty | portfolio; prefilled from last year |
+| Grading policy text | Faculty | Course Syllabus |
+| Rubric levels 0–4 per CLO | Faculty | portfolio rubric |
+| Item used per CLO (tool, question no.) and a short note on how levels 0–4 were set | Faculty | portfolio; free text, the system does not convert raw scores |
+| Student ID, section, level 0–4 per CLO, total score out of 100 | Faculty paste | results grid |
+| CLO counts at 0–4, average, % at 2+, pass/fail | System | computed from the grid and the year's Assessment Policy |
+| Grade distribution per section, average grade, mean/SD/min/max of total | System | computed from the grid |
+| Grade floors (A ≥ 72, B+ ≥ 68, …) | Faculty | Course Assessment; letter grade = total score against the floors |
+| Discussion per CLO (required when below the pass rate); course discussion | Faculty | Course Assessment |
 
-Questions to settle:
+### Workflow
 
-- [ ] Faculty login: existing Frappe users or CMU account sign-in? Faculty need a limited **Instructor**
-      role that sees only their own courses (reopens the one-role decision for this audience).
-- [ ] Raw score → CLO level: does each graded item measure exactly one CLO, with the level set by % of full
-      score through the grading scale? Items covering two CLOs would need splitting or weights.
-- [ ] Student list: accept any pasted ID and flag unknown ones, or import the official class list from the
-      university registration system first?
-- [ ] Word output: must it be the exact university template, or only the same content?
-- [ ] Transition: keep manual entry from uploaded docx for the current term?
-- [ ] Is there a separate end-of-term report form besides `TABEE_1`? Copy it into `docs/forms/` too.
+1. **Committee assigns** PIs to each course for the year (copied from the previous year, then edited).
+   This opens a portfolio per course offering and notifies the coordinator.
+2. **Before term, faculty fill the syllabus**, prefilled from last year's version: CLO text, schedule,
+   references, assessment plan, rubric, items and thresholds. Submit → staff have CLOs; download
+   `TABEE_1` as Word.
+3. **After term, faculty paste results** into a jspreadsheet grid:
+   `Student ID | Section | CLO1 (0–4) | CLO2 (0–4) | … | Total (0–100) | Grade`. Faculty convert their own
+   scores to levels 0–4; the system takes the levels as given. Grade fills from the total and the grade
+   floors; faculty type W (or other non-letter grades) over it. The server checks: ID format, duplicates,
+   levels are whole numbers 0–4, total 0–100. Each ID is matched to the Student list (see Student list
+   below).
+4. Submit → the server creates the Score Collections, fills CLO Results, grade distribution per section
+   and statistics (mean, SD, min, max of total, excluding W). Faculty add the discussions and download
+   `TABEE_2` as Word.
+5. **Committee reviews** and approves, or sends back with a comment.
+
+States: Assigned → Syllabus draft → Syllabus submitted → Results draft → Results submitted → Approved.
+Only staff can reopen a submitted stage.
+
+### Design choices
+
+- **Semester:** portfolios are keyed by course + curriculum + academic year + semester (`IEL_69_1` =
+  2569, semester 1).
+- **Shared vs TABEE data:** university-form content (schedule, references, grading) goes in an Academics
+  doctype `Course Syllabus` per course offering, reusable by Master/PhD; `TABEE Course Portfolio` links to
+  it and holds PIs, CLOs, rubric, items and results. Faculty see one form.
+- **Frappe Workflow** for the states above, instead of a single submit.
+- **jspreadsheet CE** (MIT) for the grid; all validation on the server.
+- **docxtpl** for Word output from the university templates with `{{ }}` and loop tags. Generated files
+  avoid copy errors seen in the example (CLO2 labelled CLO1, repeated rubric text).
+- **Frontend:** one Vue + frappe-ui app, same stack as the capstone frontend.
+- **Word output:** close to the university layout; small formatting changes are fine.
+- **No raw-score conversion for faculty:** Grading Scale and Excel raw-score import stay only where staff
+  still need them (for example Capstone).
+
+### Faculty access by temporary link
+
+Faculty already have Frappe accounts but rarely log in. Staff (or the workflow) send a link per portfolio
+and stage. Proposal:
+
+- Not a built-in Frappe feature. Frappe's "login with email link" logs the user into the full site, is
+  requested by the user from the login page and expires in minutes; signed URLs (`get_signed_params`) only
+  allow GET. So the link is our own token and leads to our own frontend, not the Frappe desk.
+- **TABEE Form Link** record: portfolio, stage (syllabus / results), faculty user, token (random, stored
+  hashed), expires on, revoked, last used. One link per lecturer of the portfolio.
+- The link opens the faculty page (for example `/tabee-form/<token>`) with no login. Guest-allowed APIs
+  check the token on every call and only reach that one portfolio and stage. Changes are recorded as that
+  lecturer, with a version history of the grid.
+- Every lecturer of the portfolio can edit until one of them confirms the stage; after that the page is
+  read-only and only staff can reopen.
+- Default expiry 14 days; staff can extend, revoke or resend. Logged-in faculty use the same page without
+  a token. Expiry reminders: later.
+
+### Student list
+
+The registrar export (`docs/course_portfolio/studentnow.xlsx`, git-ignored, about 1,190 students) lists
+every IE department student: bachelor, master and doctoral, regular and special programs.
+
+- **Import** only what is needed: ID, Thai and English name, major, level, group (regular / special),
+  plan, year admitted, email. The file also holds citizen ID, birthday, mobile and school history; these
+  are not imported.
+- **Curriculum** is derived from major + level + group (+ year admitted for the curriculum revision) by a
+  mapping table staff maintain.
+- **Re-import** each term: new students added, existing ones updated, none deleted.
+- **In the grid:** an ID not in the list is marked **non-IE**. Non-IE students count in the grade
+  distribution and statistics (the registrar form covers everyone) but not in CLO results. An IE student
+  of another curriculum is flagged (see Mixed curricula below).
+
+### Questions to settle
+
+Decided 2026-12-12: faculty write CLO wording; one CLO per assigned PI, extra CLOs go in a separate
+Additional CLO table; faculty paste levels 0–4 per CLO and a total out of 100; faculty use a temporary
+link; Word output may differ slightly from the university template.
+
+- [x] Mixed curricula: one paste per portfolio (shared courses usually have different instructors per
+      curriculum).
+- [ ] Non-IE students: confirm they count in grades and statistics but not in CLO results.
+- [x] Links go to every lecturer of the portfolio; all can edit until the stage is confirmed.
+- [x] No expiry reminder for now.
+- [ ] Transition: keep manual entry from uploaded Word files for the current term?
