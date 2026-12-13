@@ -222,7 +222,7 @@ next starts. Old `EDU`/`CAP` doctypes stay until phase 7, so nothing breaks whil
 | 0 | Back up ic2-dev; export old EDU/CAP data to CSV (`ie_edu.migration.export_old`); branch. Done 2026-12-13. |
 | 1 | Academics: Curriculum, Course, Student (+ registrar import), Section, Academic Year, Grading Scale, Assessment Tool; `Instructor` role; `ie_custom` dependency; one-time link framework; new IE EDU sidebar and icon. Built 2026-12-13 on ic2-dev (not yet committed). |
 | 2 | TABEE core: PO, TK, PI (import from the PI design sheet), Assessment Policy, Course Portfolio with workflow and field ownership, Score Collection, validation. Built 2026-12-13 on ic2-dev (not yet committed). |
-| 3 | TABEE reports: CLO Results, PI Analysis, PI Executive Summary, Mapping Change, Student Progress. |
+| 3 | TABEE reports: CLO Results, PI Analysis, PI Executive Summary, Mapping Change, Student Progress. Built 2026-12-13 on ic2-dev (not yet committed). |
 | 4 | Indirect: Survey Instrument, Exit Survey invitations and responses, Indirect Assessment (Manual and In-system). |
 | 5 | Capstone: groups and import, advisor load, exam sessions, rounds, templates, evaluations, CLO scoring, submissions and PDF compression, Complexity Review and print format. |
 | 6 | Frontend (Vue + frappe-ui + jspreadsheet): faculty syllabus and results forms, evaluator sheets, Exit Survey page; Word output with docxtpl. |
@@ -319,6 +319,29 @@ Phase 2 as built:
   phase 6.
 - Plant is two separate courses: 255448 in BA-IEL-2023 and 255328 in the 2026 IEL revision. The
   importer takes `course_aliases` for such cases; BA-IEL-2023 was loaded with `{"Plant": "255448"}`.
+
+Phase 3 as built (TABEE sidebar → Reports; staff roles only):
+
+- Calculations live in `ie_edu/tabee/analysis.py`; nothing is stored. PI values use portfolios whose
+  results are **Results Submitted or Approved**, and each year is judged by its own Assessment Policy
+  (reports stop with a message when the policy is missing).
+- **TABEE CLO Results** (curriculum, year, optional course and semester): every portfolio CLO with
+  counts L0–L4, students, average, % at pass level, Meets / Below pass rate / No result, discussion.
+  All statuses by default; "Submitted results only" narrows it.
+- **TABEE PI Analysis** (curriculum, year, method or "All methods"; blank = the year's default): per PI
+  the average, % at pass level and Failed / Meets per method, CLO count, failed CLOs, student results,
+  courses, and course changes versus the previous year. Indirect and Overall columns are empty until
+  phase 4.
+- **TABEE PI Executive Summary** (curriculum, year, years in trend, default 4): per PI the default-method
+  value, Deficient / Meets, and % at pass level for each year in the trend; bar chart against the pass
+  rate line.
+- **TABEE Mapping Change** (curriculum, year, source Portfolios or PI Assignment): per course the PIs last
+  year and this year, added, removed, kept and stability % (kept ÷ all pairs in either year).
+- **TABEE Student Progress** (curriculum, optional student and year): with a student, every CLO level by
+  year and course with its PI; without, one row per student and one column per PI (average whole
+  level) plus the number of PIs below the pass level. Submitted score collections only.
+- Fix: students from another curriculum are now left out of the counts a Score Collection writes to the
+  CLO result (they stay in the collection, flagged), as decided under Faculty forms.
 
 Shared pieces (sidebar, `Instructor` role, one-time links) live in the Academics module; `edu_ie` is not
 renamed, only deleted in phase 7.

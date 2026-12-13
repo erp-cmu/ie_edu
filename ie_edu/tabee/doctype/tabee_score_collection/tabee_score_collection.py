@@ -40,9 +40,9 @@ class TABEEScoreCollection(Document):
 			other_curriculum += row.other_curriculum
 		if other_curriculum:
 			frappe.msgprint(
-				_("{0} students belong to another curriculum (marked in the table).").format(
-					other_curriculum
-				),
+				_(
+					"{0} students belong to another curriculum (marked in the table); they are left out of the CLO result."
+				).format(other_curriculum),
 				indicator="orange",
 			)
 
@@ -51,7 +51,9 @@ class TABEEScoreCollection(Document):
 			frappe.throw(_("Add at least one student."))
 		counts = [0] * 5
 		for row in self.rows:
-			counts[to_whole_level(row.level)] += 1
+			# students from another curriculum count in grades, not in CLO results
+			if not row.other_curriculum:
+				counts[to_whole_level(row.level)] += 1
 		self._set_result(counts, self.name)
 
 	def on_cancel(self):
