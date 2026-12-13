@@ -6,7 +6,6 @@
  "engine": "InnoDB",
  "field_order": [
   "course_number",
-  "course_code",
   "abbreviation",
   "column_break_1",
   "course_name_th",
@@ -36,13 +35,6 @@
    "in_list_view": 1,
    "length": 6,
    "description": "Six digits, for example 255201"
-  },
-  {
-   "fieldname": "course_code",
-   "fieldtype": "Data",
-   "label": "Course Code",
-   "in_list_view": 1,
-   "description": "For example IE 201"
   },
   {
    "fieldname": "abbreviation",
@@ -141,7 +133,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-13 16:00:00.000000",
+ "modified": "2026-12-13 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Academics",
  "name": "Course",
@@ -192,7 +184,7 @@
  "states": [],
  "autoname": "field:course_number",
  "title_field": "course_name_en",
- "search_fields": "course_name_en,course_name_th,course_code,abbreviation",
+ "search_fields": "abbreviation,course_name_en,course_name_th",
  "show_title_field_in_link": 0,
  "track_changes": 1,
  "description": "Course data shared by every curriculum; staff-owned fields of the university syllabus.",

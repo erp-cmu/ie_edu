@@ -27,7 +27,8 @@ future framework gets its own prefix (for example `AUNQA`).
 | TABEE     | `ie_edu/tabee/`     | Undergraduate quality tracking  | `TABEE PO`, `TABEE Course Portfolio`    |
 | Capstone  | `ie_edu/capstone/`  | Capstone groups and evaluations | `Capstone Group`, `Capstone Evaluation` |
 
-Desktop: the **IE EDU** app (renamed from IE Undergrad) opens a sidebar with Academics setup, TABEE and Capstone. The **IE Grad** desktop
+Desktop: the **IE EDU** app (renamed from IE Undergrad) has one sidebar per module (Academics, TABEE, later
+Capstone), each an icon on the app's rail. The **IE Grad** desktop
 icon and sidebar are removed; a future QA module gets its own icon, named after its framework. Staff use
 one role, `EDU Manager`; faculty get a limited `Instructor` role (see Faculty forms).
 
@@ -220,7 +221,7 @@ next starts. Old `EDU`/`CAP` doctypes stay until phase 7, so nothing breaks whil
 | --- | --- |
 | 0 | Back up ic2-dev; export old EDU/CAP data to CSV (`ie_edu.migration.export_old`); branch. Done 2026-12-13. |
 | 1 | Academics: Curriculum, Course, Student (+ registrar import), Section, Academic Year, Grading Scale, Assessment Tool; `Instructor` role; `ie_custom` dependency; one-time link framework; new IE EDU sidebar and icon. Built 2026-12-13 on ic2-dev (not yet committed). |
-| 2 | TABEE core: PO, TK, PI (import from the PI design sheet), Assessment Policy, Course Portfolio with workflow and field ownership, Score Collection, validation. |
+| 2 | TABEE core: PO, TK, PI (import from the PI design sheet), Assessment Policy, Course Portfolio with workflow and field ownership, Score Collection, validation. Built 2026-12-13 on ic2-dev (not yet committed). |
 | 3 | TABEE reports: CLO Results, PI Analysis, PI Executive Summary, Mapping Change, Student Progress. |
 | 4 | Indirect: Survey Instrument, Exit Survey invitations and responses, Indirect Assessment (Manual and In-system). |
 | 5 | Capstone: groups and import, advisor load, exam sessions, rounds, templates, evaluations, CLO scoring, submissions and PDF compression, Complexity Review and print format. |
@@ -252,9 +253,72 @@ Phase 1 as built:
   Survey), reference document, stage, recipient, expiry (14 days), single use, revoked. Staff can extend
   or revoke from the form. Code: `ie_edu/academics/access.py`.
 - **Grading Scale** keeps Threshold and Linear methods and converts a raw score to 0–4.
-- **Apps screen** opens the IE EDU sidebar. This site shows apps, not the desktop icon grid, so the IE EDU
-  desktop icon file only applies on grid-mode sites. The IE Grad icon, sidebar and dock entry are
-  removed; IE Undergrad stays until phase 7.
+- **Navigation:** each module has its own sidebar, named after the module (Frappe v16 uses the sidebar
+  named after a module as that module's home): **Academics** (Students, Programs, Setup) and **TABEE**
+  (Course Portfolios, PI Design with the PI Map report, Setup). The app's dock puts them on the rail
+  as icons: Academics, TABEE, then "IE Undergrad (old)" until phase 7; Capstone joins in phase 5. The
+  apps screen tile opens the TABEE Course Portfolio list. The combined "IE EDU" sidebar of phase 1 was
+  removed: its dock row had been dropped on import, so the app opened on IE Undergrad. This site shows
+  apps, not the desktop icon grid, so the IE EDU desktop icon file only applies on grid-mode sites. The
+  IE Grad icon, sidebar and dock entry are removed.
+- **Starter views for staff feedback** (to be tuned after staff review). Shared filtered sidebar links,
+  and the same filters as standard list layouts in each list's layout menu:
+  - Academics: Inactive Students (status Inactive, newest status date first), Without Curriculum.
+  - TABEE: Syllabus to Check (Syllabus Submitted), Awaiting Approval (Results Submitted), In Draft
+    (Syllabus or Results Draft).
+  Layouts ship as `doctype/<doctype>/list_filter/*.json`. Staff can add their own links, rail entries and
+  saved layouts on top; those are per user and not shipped. Fixed filter values only: "my portfolios"
+  for staff would need a field naming the staff member responsible.
+
+Phase 2 as built:
+
+- **TABEE PO / TK / PI** per curriculum (bachelor only), named for example `BA-IEL-2023-PI 3.5 (1)`. PI
+  numbers are text; TK is optional. `ie_edu.migration.import_pi_design` loads a PI design workbook (PO,
+  TK, PI V3 and a course sheet) and is safe to rerun. On ic2-dev it loaded the IEL design into
+  BA-IEL-2023: 11 POs, 9 TKs, 27 PIs, and 2 courses missing from the old list (255328, 255400).
+- **TABEE PI Assignment** (curriculum + academic year): the committee's course–PI pairs, from the
+  workbook's "Direct 1" and "Direct 2" columns (54 pairs for BA-IEL-2023, 2569). "Create Portfolios"
+  asks for the semester and the courses offered, and creates one portfolio per course with one CLO slot
+  per assigned PI. The PI Map and Additional CLO tables of the earlier design are dropped: each CLO row
+  holds its PI, or none.
+  The assignment also has an **Indirect Measures per PI** table (Exit Survey, Employer Survey ticks),
+  imported from the workbook's Indirect columns (27 PIs with Exit Survey, 12 with Employer Survey).
+- **TABEE PI Map** report (curriculum + year), opened from the assignment's View menu, for checking the
+  design against the committee's worksheet. "PI Map" view: one row per PI like sheet PI V3 (PO and TK
+  shown once per group, Direct 1..n in course-number order since order does not matter, Indirect 1-2,
+  and a Check column: no direct course, no indirect measure). "Course-PI Matrix" view: courses × PIs
+  with ticks, PIs per course, and rows for courses per PI, Exit Survey and Employer Survey. No
+  comparison with the Excel file.
+- **TABEE Assessment Policy** (curriculum + academic year): pass level, pass rate, default PI method,
+  direct/indirect weights (must total 100%), survey conversion, capstone advisor/peer weights, complexity
+  settings. "Copy to Another Year" starts the next year from it. BA-IEL-2023-2569 exists with the
+  initial values.
+- **TABEE Course Portfolio** (course + curriculum + academic year + semester) with lecturers (one
+  coordinator), sections, CLOs, assessment plan, rubric, CLO results and evidence. It serves every course
+  and curriculum, bachelor, master and doctoral, so faculty get the forms and Word files even when a
+  course is not in TABEE. **One CLO table:** rows with a PI come from the committee (faculty word them
+  but cannot renumber or remove them); faculty add their own CLOs without a PI, which get rubric and
+  results but never count toward PI values. Staff create portfolios from the PI Assignment or, for any
+  courses, with "Create Portfolios" in the portfolio list; assigned courses get their PI slots either
+  way. Master and doctoral curricula have no Assessment Policy and use pass level 2 and 70%.
+  The name stays **TABEE Course Portfolio**: graduate courses may use it because it is the more detailed
+  form, but graduate programs currently use their own, less strict forms (มคอ.3 OBE and มคอ.5-6,
+  examples in `docs/_no_commit/graduate/`). A graduate portfolio of their own comes later, once the
+  graduate director decides.
+  Status: Syllabus Draft → Syllabus Submitted → Results Draft → Results Submitted → Approved. Only the
+  coordinator or staff submit a stage; only staff open results, approve and reopen. Committee fields
+  (course, curriculum, year, semester, lecturers, sections, CLO numbers and PIs, result counts) are
+  read-only for instructors (permission level 1). Instructors save only in a draft stage; once the
+  syllabus is submitted its CLOs, assessment plan and rubric stay fixed. Instructors see only portfolios
+  where they are a lecturer (lecturer → IE Faculty → Employee → User).
+- **TABEE Score Collection** (one per portfolio + CLO, submittable): student, section, raw score or
+  level. With a Grading Scale, raw scores are converted; otherwise levels are entered. Submitting fills
+  the portfolio's CLO Result (counts at whole levels, average, % at pass level, pass/fail from the
+  policy); cancelling clears it. Students from another curriculum are flagged.
+- The university-form content (schedule, references, grading floors) comes with the faculty forms in
+  phase 6.
+- Plant is two separate courses: 255448 in BA-IEL-2023 and 255328 in the 2026 IEL revision. The
+  importer takes `course_aliases` for such cases; BA-IEL-2023 was loaded with `{"Plant": "255448"}`.
 
 Shared pieces (sidebar, `Instructor` role, one-time links) live in the Academics module; `edu_ie` is not
 renamed, only deleted in phase 7.
@@ -294,7 +358,8 @@ clone of ic2-prod, so the export scripts are tested on real data.
 
 - [ ] Employer Survey: the university is revising the form, so its questions and PI mapping may change.
       Revisit the mapping when the new form is out.
-- [ ] Master and PhD modules, after discussion with the department chair.
+- [ ] Master and PhD modules, after discussion with the department chair. Includes a graduate course
+      portfolio based on the มคอ.3 OBE / มคอ.5-6 forms, if the graduate director wants one.
 
 ## Faculty forms
 

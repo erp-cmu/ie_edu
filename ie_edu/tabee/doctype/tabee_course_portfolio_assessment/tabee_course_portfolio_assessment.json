@@ -1,0 +1,53 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "creation": "2026-12-13 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "assessment_tool",
+  "percentage",
+  "clo_numbers"
+ ],
+ "fields": [
+  {
+   "fieldname": "assessment_tool",
+   "fieldtype": "Link",
+   "label": "Assessment Tool",
+   "options": "Assessment Tool",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "percentage",
+   "fieldtype": "Percent",
+   "label": "% of Grade",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "clo_numbers",
+   "fieldtype": "Data",
+   "label": "CLOs Measured",
+   "in_list_view": 1,
+   "columns": 3,
+   "description": "CLO numbers, for example 1,2"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TABEE",
+ "name": "TABEE Course Portfolio Assessment",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1
+}

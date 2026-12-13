@@ -1,0 +1,99 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "creation": "2026-12-13 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "clo_number",
+  "pi",
+  "pi_description",
+  "clo_th",
+  "clo_en",
+  "assessment_section",
+  "assessment_tool",
+  "assessment_item",
+  "column_break_1",
+  "level_note"
+ ],
+ "fields": [
+  {
+   "fieldname": "clo_number",
+   "fieldtype": "Int",
+   "label": "CLO",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "pi",
+   "fieldtype": "Link",
+   "label": "PI",
+   "options": "TABEE PI",
+   "in_list_view": 1,
+   "columns": 2,
+   "permlevel": 1,
+   "description": "Set by the TABEE committee. CLOs without a PI are the course's own and do not count toward PI values."
+  },
+  {
+   "fieldname": "pi_description",
+   "fieldtype": "Small Text",
+   "label": "PI Description",
+   "read_only": 1
+  },
+  {
+   "fieldname": "clo_th",
+   "fieldtype": "Small Text",
+   "label": "CLO (TH)",
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "clo_en",
+   "fieldtype": "Small Text",
+   "label": "CLO (EN)",
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "assessment_section",
+   "fieldtype": "Section Break",
+   "label": "How This CLO Is Assessed"
+  },
+  {
+   "fieldname": "assessment_tool",
+   "fieldtype": "Link",
+   "label": "Assessment Tool",
+   "options": "Assessment Tool"
+  },
+  {
+   "fieldname": "assessment_item",
+   "fieldtype": "Data",
+   "label": "Question / Assignment No."
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "level_note",
+   "fieldtype": "Small Text",
+   "label": "How Levels 0-4 Were Set",
+   "description": "For example: Quiz 2, 15 points: 0-<3 = 0, 3-<7.5 = 1, ..."
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TABEE",
+ "name": "TABEE Course Portfolio CLO",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1
+}

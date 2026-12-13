@@ -1,0 +1,21 @@
+{
+ "columns": "[{\"fieldname\": \"name\", \"label\": \"ID\"}, {\"fieldname\": \"full_name_th\", \"label\": \"Full Name (TH)\"}, {\"fieldname\": \"curriculum\", \"label\": \"Curriculum\"}, {\"fieldname\": \"status_date\", \"label\": \"Status Date\"}, {\"fieldname\": \"status_note\", \"label\": \"Status Note\"}]",
+ "creation": "2026-12-13 22:00:00.000000",
+ "docstatus": 0,
+ "doctype": "List Filter",
+ "filter_name": "Inactive",
+ "filters": "[[\"Student\", \"status\", \"=\", \"Inactive\"]]",
+ "for_user": "",
+ "idx": 0,
+ "is_standard": 1,
+ "layout_order": 1,
+ "modified": "2026-12-13 22:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Academics",
+ "name": "Student-Inactive",
+ "owner": "Administrator",
+ "reference_doctype": "Student",
+ "route_signature": "status=Inactive",
+ "sort_field": "status_date",
+ "sort_order": "desc"
+}

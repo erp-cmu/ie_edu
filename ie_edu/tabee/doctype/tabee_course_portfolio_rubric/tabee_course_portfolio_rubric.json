@@ -1,0 +1,74 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "creation": "2026-12-13 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "clo_number",
+  "level_0",
+  "level_1",
+  "level_2",
+  "level_3",
+  "level_4"
+ ],
+ "fields": [
+  {
+   "fieldname": "clo_number",
+   "fieldtype": "Int",
+   "label": "CLO",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "level_0",
+   "fieldtype": "Small Text",
+   "label": "Level 0",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "level_1",
+   "fieldtype": "Small Text",
+   "label": "Level 1",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "level_2",
+   "fieldtype": "Small Text",
+   "label": "Level 2",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "level_3",
+   "fieldtype": "Small Text",
+   "label": "Level 3",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "level_4",
+   "fieldtype": "Small Text",
+   "label": "Level 4",
+   "in_list_view": 1,
+   "columns": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TABEE",
+ "name": "TABEE Course Portfolio Rubric",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1
+}

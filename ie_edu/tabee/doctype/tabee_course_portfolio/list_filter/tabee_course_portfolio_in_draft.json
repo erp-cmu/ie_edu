@@ -1,0 +1,21 @@
+{
+ "columns": "[{\"fieldname\": \"course\", \"label\": \"Course\"}, {\"fieldname\": \"course_name\", \"label\": \"Course Name\"}, {\"fieldname\": \"status_field\", \"label\": \"Status\"}, {\"fieldname\": \"academic_year\", \"label\": \"Academic Year\"}, {\"fieldname\": \"semester\", \"label\": \"Semester\"}]",
+ "creation": "2026-12-13 22:00:00.000000",
+ "docstatus": 0,
+ "doctype": "List Filter",
+ "filter_name": "In Draft",
+ "filters": "[[\"TABEE Course Portfolio\", \"status\", \"in\", [\"Syllabus Draft\", \"Results Draft\"]]]",
+ "for_user": "",
+ "idx": 0,
+ "is_standard": 1,
+ "layout_order": 5,
+ "modified": "2026-12-13 22:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TABEE",
+ "name": "TABEE Course Portfolio-In Draft",
+ "owner": "Administrator",
+ "reference_doctype": "TABEE Course Portfolio",
+ "route_signature": "status=[\"in\",[\"Syllabus Draft\",\"Results Draft\"]]",
+ "sort_field": "course",
+ "sort_order": "asc"
+}

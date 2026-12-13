@@ -19,7 +19,7 @@ add_to_apps_screen = [
 		"name": "ie_edu",
 		"logo": "/assets/ie_edu/edu_ie_logo.png",
 		"title": "IE EDU",
-		"route": "/desk/ie-edu/curriculum",
+		"route": "/desk/tabee/tabee-course-portfolio",
 		"has_permission": "ie_edu.permissions.has_app_permission",
 	},
 ]
@@ -261,3 +261,13 @@ export_python_type_annotations = True
 
 # Role Profile "IE Curriculum Admin" (EDU Manager), imported on migrate from fixtures/.
 fixtures = [{"dt": "Role Profile", "filters": [["name", "in", ["IE Curriculum Admin"]]]}]
+
+permission_query_conditions = {
+	"TABEE Course Portfolio": "ie_edu.tabee.permissions.portfolio_query",
+	"TABEE Score Collection": "ie_edu.tabee.permissions.score_collection_query",
+}
+
+has_permission = {
+	"TABEE Course Portfolio": "ie_edu.tabee.permissions.portfolio_has_permission",
+	"TABEE Score Collection": "ie_edu.tabee.permissions.score_collection_has_permission",
+}

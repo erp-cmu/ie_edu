@@ -1,0 +1,60 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "creation": "2026-12-13 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "evidence_type",
+  "clo_number",
+  "file",
+  "note"
+ ],
+ "fields": [
+  {
+   "fieldname": "evidence_type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Raw Scores\nStudent Work\nOther",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "clo_number",
+   "fieldtype": "Int",
+   "label": "CLO",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "file",
+   "fieldtype": "Attach",
+   "label": "File",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 4
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Data",
+   "label": "Note",
+   "in_list_view": 1,
+   "columns": 3
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TABEE",
+ "name": "TABEE Course Portfolio Evidence",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1
+}

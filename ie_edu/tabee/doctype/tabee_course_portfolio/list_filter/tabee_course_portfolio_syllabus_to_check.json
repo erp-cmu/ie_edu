@@ -1,0 +1,21 @@
+{
+ "columns": "[{\"fieldname\": \"course\", \"label\": \"Course\"}, {\"fieldname\": \"course_name\", \"label\": \"Course Name\"}, {\"fieldname\": \"curriculum\", \"label\": \"Curriculum\"}, {\"fieldname\": \"academic_year\", \"label\": \"Academic Year\"}, {\"fieldname\": \"semester\", \"label\": \"Semester\"}]",
+ "creation": "2026-12-13 22:00:00.000000",
+ "docstatus": 0,
+ "doctype": "List Filter",
+ "filter_name": "Syllabus to Check",
+ "filters": "[[\"TABEE Course Portfolio\", \"status\", \"=\", \"Syllabus Submitted\"]]",
+ "for_user": "",
+ "idx": 0,
+ "is_standard": 1,
+ "layout_order": 3,
+ "modified": "2026-12-13 22:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TABEE",
+ "name": "TABEE Course Portfolio-Syllabus to Check",
+ "owner": "Administrator",
+ "reference_doctype": "TABEE Course Portfolio",
+ "route_signature": "status=Syllabus Submitted",
+ "sort_field": "modified",
+ "sort_order": "asc"
+}

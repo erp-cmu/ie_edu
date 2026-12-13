@@ -8,10 +8,18 @@
   {
    "added": 0,
    "hidden": 0,
-   "icon": "flower-2",
-   "link_to": "IE EDU",
+   "icon": "graduation-cap",
+   "link_to": "Academics",
    "link_type": "Sidebar",
-   "title": "IE EDU"
+   "title": "Academics"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "clipboard-check",
+   "link_to": "TABEE",
+   "link_type": "Sidebar",
+   "title": "TABEE"
   },
   {
    "added": 0,
@@ -19,10 +27,10 @@
    "icon": "flower-2",
    "link_to": "IE Undergrad",
    "link_type": "Sidebar",
-   "title": "IE Undergrad"
+   "title": "IE Undergrad (old)"
   }
  ],
- "modified": "2026-12-13 16:00:00.000000",
+ "modified": "2026-12-13 21:00:00.000000",
  "modified_by": "Administrator",
  "name": "ie_edu",
  "owner": "Administrator",

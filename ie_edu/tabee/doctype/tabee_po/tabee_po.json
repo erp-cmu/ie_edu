@@ -1,0 +1,134 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "creation": "2026-12-13 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "curriculum",
+  "number",
+  "column_break_1",
+  "tk_references",
+  "capstone_required",
+  "description_section",
+  "short_description_th",
+  "description_th",
+  "description_en"
+ ],
+ "fields": [
+  {
+   "fieldname": "curriculum",
+   "fieldtype": "Link",
+   "label": "Curriculum",
+   "options": "Curriculum",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "number",
+   "fieldtype": "Int",
+   "label": "Number",
+   "reqd": 1,
+   "in_list_view": 1,
+   "set_only_once": 1,
+   "description": null
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "tk_references",
+   "fieldtype": "Data",
+   "label": "TK References",
+   "description": "As in the TABEE criteria, for example 1,2,3,4"
+  },
+  {
+   "fieldname": "capstone_required",
+   "fieldtype": "Check",
+   "label": "Capstone Required"
+  },
+  {
+   "fieldname": "description_section",
+   "fieldtype": "Section Break",
+   "label": "Description"
+  },
+  {
+   "fieldname": "short_description_th",
+   "fieldtype": "Data",
+   "label": "Short Description (TH)",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "description_th",
+   "fieldtype": "Text",
+   "label": "Description (TH)",
+   "reqd": 1,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "description_en",
+   "fieldtype": "Text",
+   "label": "Description (EN)"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TABEE",
+ "name": "TABEE PO",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "permlevel": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "import": 1,
+   "delete": 1
+  },
+  {
+   "role": "EDU Manager",
+   "read": 1,
+   "permlevel": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "import": 1,
+   "delete": 1
+  },
+  {
+   "role": "Instructor",
+   "read": 1,
+   "permlevel": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 0
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "number",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:{curriculum}-PO{number}",
+ "title_field": "short_description_th",
+ "search_fields": "number,curriculum",
+ "show_title_field_in_link": 0,
+ "track_changes": 1,
+ "naming_rule": "Expression"
+}

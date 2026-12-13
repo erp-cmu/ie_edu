@@ -1,0 +1,251 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "creation": "2026-12-13 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "course",
+  "course_name",
+  "curriculum",
+  "column_break_1",
+  "academic_year",
+  "semester",
+  "status",
+  "pi_assignment",
+  "people_section",
+  "lecturers",
+  "column_break_2",
+  "sections",
+  "syllabus_tab",
+  "clos",
+  "assessment_plan",
+  "rubric",
+  "results_tab",
+  "clo_results",
+  "students_assessed",
+  "course_discussion",
+  "evidence"
+ ],
+ "fields": [
+  {
+   "fieldname": "course",
+   "fieldtype": "Link",
+   "label": "Course",
+   "options": "Course",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "course_name",
+   "fieldtype": "Data",
+   "label": "Course Name",
+   "fetch_from": "course.course_name_en",
+   "read_only": 1
+  },
+  {
+   "fieldname": "curriculum",
+   "fieldtype": "Link",
+   "label": "Curriculum",
+   "options": "Curriculum",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "academic_year",
+   "fieldtype": "Link",
+   "label": "Academic Year",
+   "options": "Academic Year",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "semester",
+   "fieldtype": "Select",
+   "label": "Semester",
+   "options": "1\n2\n3",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Syllabus Draft\nSyllabus Submitted\nResults Draft\nResults Submitted\nApproved",
+   "default": "Syllabus Draft",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "pi_assignment",
+   "fieldtype": "Link",
+   "label": "PI Assignment",
+   "options": "TABEE PI Assignment",
+   "read_only": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "people_section",
+   "fieldtype": "Section Break",
+   "label": "Lecturers and Sections"
+  },
+  {
+   "fieldname": "lecturers",
+   "fieldtype": "Table",
+   "label": "Lecturers",
+   "options": "TABEE Course Portfolio Lecturer",
+   "permlevel": 1,
+   "description": "Staff maintain this list: lecturers get form links; only the coordinator submits."
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sections",
+   "fieldtype": "Table MultiSelect",
+   "label": "Sections",
+   "options": "Section Link",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "syllabus_tab",
+   "fieldtype": "Tab Break",
+   "label": "Syllabus"
+  },
+  {
+   "fieldname": "clos",
+   "fieldtype": "Table",
+   "label": "CLOs",
+   "options": "TABEE Course Portfolio CLO",
+   "description": "Rows with a PI are assigned by the TABEE committee: faculty write their wording but cannot change or remove them. Faculty may add CLOs without a PI."
+  },
+  {
+   "fieldname": "assessment_plan",
+   "fieldtype": "Table",
+   "label": "Assessment Plan",
+   "options": "TABEE Course Portfolio Assessment"
+  },
+  {
+   "fieldname": "rubric",
+   "fieldtype": "Table",
+   "label": "Rubric",
+   "options": "TABEE Course Portfolio Rubric"
+  },
+  {
+   "fieldname": "results_tab",
+   "fieldtype": "Tab Break",
+   "label": "Results"
+  },
+  {
+   "fieldname": "clo_results",
+   "fieldtype": "Table",
+   "label": "CLO Results",
+   "options": "TABEE Course Portfolio CLO Result"
+  },
+  {
+   "fieldname": "students_assessed",
+   "fieldtype": "Int",
+   "label": "Students Assessed",
+   "read_only": 1,
+   "description": "Excluding W"
+  },
+  {
+   "fieldname": "course_discussion",
+   "fieldtype": "Text",
+   "label": "Discussion for Course Improvement"
+  },
+  {
+   "fieldname": "evidence",
+   "fieldtype": "Table",
+   "label": "Evidence",
+   "options": "TABEE Course Portfolio Evidence"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TABEE",
+ "name": "TABEE Course Portfolio",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "permlevel": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "import": 1,
+   "delete": 1
+  },
+  {
+   "role": "EDU Manager",
+   "read": 1,
+   "permlevel": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1,
+   "create": 1,
+   "import": 1,
+   "delete": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "permlevel": 1,
+   "write": 1
+  },
+  {
+   "role": "EDU Manager",
+   "read": 1,
+   "permlevel": 1,
+   "write": 1
+  },
+  {
+   "role": "Instructor",
+   "read": 1,
+   "write": 1,
+   "report": 1,
+   "print": 1,
+   "permlevel": 0
+  },
+  {
+   "role": "Instructor",
+   "read": 1,
+   "permlevel": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:{course}-{curriculum}-{academic_year}-{semester}",
+ "title_field": "course_name",
+ "search_fields": "course_name,curriculum,academic_year",
+ "show_title_field_in_link": 0,
+ "track_changes": 1,
+ "naming_rule": "Expression"
+}
