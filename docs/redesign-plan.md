@@ -1,7 +1,5 @@
 # ie_edu redesign plan
 
-As of 2026-12-12. Shared version: https://claude.ai/artifact/5yUJRhVwa4416YVrkWj5hs
-
 ## Goals and scope
 
 The `ie_edu` app is rebuilt as one app with three modules: shared Academics data, TABEE quality tracking
@@ -57,7 +55,7 @@ name.
 | --------------------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | TABEE PO                                | EDU PO                    | curriculum, number, description (TH/EN)                                                                                                                                     |
 | TABEE TK                                | EDU TK                    | curriculum, number, description (TH/EN)                                                                                                                                     |
-| TABEE PI | EDU PI | curriculum, PO, TK (optional: PI 7 and PI 10 have none), number as text (for example `3.5 (1)`), description (TH/EN) |
+| TABEE PI                                | EDU PI                    | curriculum, PO, TK (optional: PI 7 and PI 10 have none), number as text (for example `3.5 (1)`), description (TH/EN)                                                        |
 | TABEE Course Portfolio (submittable)    | EDU Course CI             | course, curriculum, academic year, sections, discussion                                                                                                                     |
 | ↳ TABEE Course Portfolio CLO            | EDU Course CI CLO         | CLO number, description (TH/EN)                                                                                                                                             |
 | ↳ TABEE Course Portfolio PI Map         | EDU Course CI CLO PI Map  | CLO number, PI, CLO description (display only)                                                                                                                              |
@@ -69,7 +67,7 @@ name.
 | TABEE Survey Instrument                 | new                       | name, conducted by (Faculty / Department), scale min, scale max, run in system (yes / no)                                                                                   |
 | ↳ TABEE Survey Instrument Question      | new                       | question (TH/EN), PI                                                                                                                                                        |
 | TABEE Survey Invitation                 | new                       | instrument, curriculum, academic year, graduate, email, one-time token, sent on, expires on, responded on. The emailed link opens a public survey page with no login.       |
-| TABEE Survey Response | new | instrument, curriculum, academic year, invitation, respondent (graduating student), submitted on. Used only by in-system instruments, first the Exit Survey. |
+| TABEE Survey Response                   | new                       | instrument, curriculum, academic year, invitation, respondent (graduating student), submitted on. Used only by in-system instruments, first the Exit Survey.                |
 | ↳ TABEE Survey Response Answer          | new                       | question, score                                                                                                                                                             |
 | TABEE Indirect Assessment (submittable) | new                       | curriculum, academic year, instrument, source (Manual for external surveys / In-system, aggregated from Survey Responses), respondents, evidence file                       |
 | ↳ TABEE Indirect Assessment Item        | new                       | item text, PI, score on instrument scale, % meeting target (optional)                                                                                                       |
@@ -78,15 +76,15 @@ name.
 
 ### Capstone
 
-| Doctype                           | Replaces         | Key fields                                                                                                                                                               |
-| --------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Capstone Group                    | CAP Group        | curriculum, academic year, advisor, co-advisor                                                                                                                           |
-| ↳ Capstone Group Member           | CAP Group Table  | student                                                                                                                                                                  |
-| Capstone Evaluation               | CAP Eval         | curriculum, academic year, capstone course, CLO, evaluator, grading scale                                                                                                |
-| ↳ Capstone Evaluation List        | CAP Eval List    | group                                                                                                                                                                    |
-| ↳ Capstone Evaluation Score       | CAP Eval Score   | recipient (student or group), score                                                                                                                                      |
-| Capstone Complexity Review        | CAP Eval Complex | curriculum, academic year, group (one project), project title, reviewer, reviewer role (advisor / departmental committee / external committee), criteria met (computed), this reviewer's result (computed) |
-| ↳ Capstone Complexity Review Item | new              | criterion, meets (yes / no), justification, TK references (TK3, TK4, TK6, TK8 for criterion 1)                                                                           |
+| Doctype                           | Replaces         | Key fields                                                                                                                                                                                                                                                            |
+| --------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Capstone Group                    | CAP Group        | curriculum, academic year, **sections** (one or more, entered by staff; for example `701` or `706`, `707`), project title, advisor and co-advisor (links to `IE Faculty`, by `ie_code`), status (forming / advisor confirmed / withdrawn), source (import / matching) |
+| ↳ Capstone Group Member           | CAP Group Table  | student, section (one of the group's sections; the one the student registers in)                                                                                                                                                                                      |
+| Capstone Evaluation               | CAP Eval         | curriculum, academic year, capstone course, CLO, evaluator, grading scale                                                                                                                                                                                             |
+| ↳ Capstone Evaluation List        | CAP Eval List    | group                                                                                                                                                                                                                                                                 |
+| ↳ Capstone Evaluation Score       | CAP Eval Score   | recipient (student or group), score                                                                                                                                                                                                                                   |
+| Capstone Complexity Review        | CAP Eval Complex | curriculum, academic year, group (one project), project title, reviewer, reviewer role (advisor / departmental committee / external committee), criteria met (computed), this reviewer's result (computed)                                                            |
+| ↳ Capstone Complexity Review Item | new              | criterion, meets (yes / no), justification, TK references (TK3, TK4, TK6, TK8 for criterion 1)                                                                                                                                                                        |
 
 The portal page (`www/capstone`) and the APIs (`api/auth.py`, `api/eval.py`) move into the Capstone
 module with updated method paths.
@@ -97,25 +95,25 @@ All checks run on the server in `validate`, so they hold for forms, imports and 
 shown beside CLO numbers are overwritten from the CLO table on every save; they are never a source of
 truth.
 
-| Doctype                        | Rule                                                                                                                                                                                                                                                                                                                                                                             |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| TABEE PO, TK, PI               | Number unique per curriculum; curriculum is Bachelor level                                                                                                                                                                                                                                                                                                                       |
-| TABEE PI | PO and TK (when set) belong to the same curriculum as the PI |
-| TABEE Course Portfolio         | One per course + curriculum + academic year; curriculum is Bachelor level                                                                                                                                                                                                                                                                                                        |
-| TABEE Course Portfolio         | A section appears in only one portfolio per course and academic year                                                                                                                                                                                                                                                                                                             |
-| TABEE Course Portfolio         | CLO numbers unique; every CLO number in PI Map, Rubric, CLO Result and Evidence exists in the CLO table                                                                                                                                                                                                                                                                          |
-| TABEE Course Portfolio         | Every mapped PI belongs to the portfolio's curriculum; no duplicate CLO–PI pair                                                                                                                                                                                                                                                                                                  |
-| TABEE Course Portfolio         | On submit: every CLO has a PI mapping and a result                                                                                                                                                                                                                                                                                                                               |
-| CLO Result (Manual)            | Counts are 0 or more; total = sum of counts                                                                                                                                                                                                                                                                                                                                      |
-| CLO Result (Score Collection)  | Read-only; filled from the submitted Score Collection                                                                                                                                                                                                                                                                                                                            |
-| TABEE Score Collection         | Portfolio exists; CLO number exists in it; one collection per portfolio + CLO                                                                                                                                                                                                                                                                                                    |
-| TABEE Score Collection Row     | Score 0–4; no duplicate student; section is one of the portfolio's sections                                                                                                                                                                                                                                                                                                      |
-| TABEE Score Collection Row     | Student's curriculum differs from the portfolio's → warning, not an error                                                                                                                                                                                                                                                                                                        |
-| TABEE Indirect Assessment Item | PI belongs to the same curriculum; score within the instrument's scale                                                                                                                                                                                                                                                                                                           |
-| Capstone Evaluation            | CLO exists in the capstone course's portfolio for that curriculum and year                                                                                                                                                                                                                                                                                                       |
-| TABEE Assessment Policy        | One per curriculum + academic year; direct + indirect weights = 100%; pass level 0–4; pass rate 0–100%                                                                                                                                                                                                                                                                           |
-| TABEE Survey Response          | Instrument runs in system; invitation token unused and not expired; one response per respondent per instrument and year; every answer within the instrument's scale                                                                                                                                                                                                              |
-| Capstone Complexity Review | One per group + reviewer, once per academic year; reviewer is the group's advisor or a departmental committee member (external committee members only when the template includes them); one item per active criterion; justification required when an item is met. Each review passes when criterion 1 and at least 3 of criteria 2–7 are met (at least 4 in total). The project passes when more than half of its reviews pass, fails when more than half fail, and is **undecided** on an even split |
+| Doctype                        | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| TABEE PO, TK, PI               | Number unique per curriculum; curriculum is Bachelor level                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| TABEE PI                       | PO and TK (when set) belong to the same curriculum as the PI                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| TABEE Course Portfolio         | One per course + curriculum + academic year; curriculum is Bachelor level                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| TABEE Course Portfolio         | A section appears in only one portfolio per course and academic year                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| TABEE Course Portfolio         | CLO numbers unique; every CLO number in PI Map, Rubric, CLO Result and Evidence exists in the CLO table                                                                                                                                                                                                                                                                                                                                                                                                |
+| TABEE Course Portfolio         | Every mapped PI belongs to the portfolio's curriculum; no duplicate CLO–PI pair                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| TABEE Course Portfolio         | On submit: every CLO has a PI mapping and a result                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| CLO Result (Manual)            | Counts are 0 or more; total = sum of counts                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| CLO Result (Score Collection)  | Read-only; filled from the submitted Score Collection                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| TABEE Score Collection         | Portfolio exists; CLO number exists in it; one collection per portfolio + CLO                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| TABEE Score Collection Row     | Score 0–4; no duplicate student; section is one of the portfolio's sections                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| TABEE Score Collection Row     | Student's curriculum differs from the portfolio's → warning, not an error                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| TABEE Indirect Assessment Item | PI belongs to the same curriculum; score within the instrument's scale                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Capstone Evaluation            | CLO exists in the capstone course's portfolio for that curriculum and year                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| TABEE Assessment Policy        | One per curriculum + academic year; direct + indirect weights = 100%; pass level 0–4; pass rate 0–100%                                                                                                                                                                                                                                                                                                                                                                                                 |
+| TABEE Survey Response          | Instrument runs in system; invitation token unused and not expired; one response per respondent per instrument and year; every answer within the instrument's scale                                                                                                                                                                                                                                                                                                                                    |
+| Capstone Complexity Review     | One per group + reviewer, once per academic year; reviewer is the group's advisor or a departmental committee member (external committee members only when the template includes them); one item per active criterion; justification required when an item is met. Each review passes when criterion 1 and at least 3 of criteria 2–7 are met (at least 4 in total). The project passes when more than half of its reviews pass, fails when more than half fail, and is **undecided** on an even split |
 
 ## Scores to PI pipeline
 
@@ -156,14 +154,14 @@ Calculation methods live in report code, not in stored data, so a method can be 
 without re-entering anything. The analysis report shows every method; the executive report shows only
 the default set in the year's Assessment Policy.
 
-| Report                               | Filters                                                            | Shows                                                                                                                                                                                                                                              |
-| ------------------------------------ | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CLO Results                          | curriculum, academic year, course                                  | Per CLO: average level, % at level 2 or above, failed flag (below the year's pass rate), source                                                                                                                                                    |
-| PI Analysis                          | curriculum, academic year, **method**, direct / indirect / overall | Per PI: value under the chosen method, contributing CLOs and courses, failed CLO count, mapping change from the previous year                                                                                                                      |
-| PI Executive Summary                 | curriculum, academic year                                          | Per PI: default-method value, deficient flag, trend over past years                                                                                                                                                                                |
-| Mapping Change                       | curriculum, academic year                                          | Per course portfolio: CLO–PI pairs added, removed and kept versus last year, stability %                                                                                                                                                           |
-| Student Progress                     | curriculum, student                                                | Per student: CLO levels by course and year, rolled up by PI (Score Collection data only)                                                                                                                                                           |
-| Complex Problem Check (print format) | curriculum, academic year | For inspectors, in the TABEE form layout: criteria 1–7 as rows, one column per project, each cell the number of reviewers marking it met (for example 2/3), then reviews passed and the project result (pass / fail / undecided); a detail page lists each reviewer's marks and justifications |
+| Report                               | Filters                                                            | Shows                                                                                                                                                                                                                                                                                          |
+| ------------------------------------ | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CLO Results                          | curriculum, academic year, course                                  | Per CLO: average level, % at level 2 or above, failed flag (below the year's pass rate), source                                                                                                                                                                                                |
+| PI Analysis                          | curriculum, academic year, **method**, direct / indirect / overall | Per PI: value under the chosen method, contributing CLOs and courses, failed CLO count, mapping change from the previous year                                                                                                                                                                  |
+| PI Executive Summary                 | curriculum, academic year                                          | Per PI: default-method value, deficient flag, trend over past years                                                                                                                                                                                                                            |
+| Mapping Change                       | curriculum, academic year                                          | Per course portfolio: CLO–PI pairs added, removed and kept versus last year, stability %                                                                                                                                                                                                       |
+| Student Progress                     | curriculum, student                                                | Per student: CLO levels by course and year, rolled up by PI (Score Collection data only)                                                                                                                                                                                                       |
+| Complex Problem Check (print format) | curriculum, academic year                                          | For inspectors, in the TABEE form layout: criteria 1–7 as rows, one column per project, each cell the number of reviewers marking it met (for example 2/3), then reviews passed and the project result (pass / fail / undecided); a detail page lists each reviewer's marks and justifications |
 
 ### Initial PI methods (direct)
 
@@ -181,15 +179,15 @@ Settings live in a **TABEE Assessment Policy** per curriculum and academic year,
 so a year can try new values without changing past results. A new year starts as a copy of the previous
 year's policy. Reports read the policy of the year they show and stop with a message when none exists.
 
-| Setting                     | Initial value                                                                 |
-| --------------------------- | ----------------------------------------------------------------------------- |
-| Pass level                  | 2                                                                             |
-| Pass rate                   | 70%                                                                           |
-| Default PI method           | Pooled                                                                        |
-| Direct / indirect weight    | 70% / 30%                                                                     |
-| Survey conversion           | Linear to 0–4                                                                 |
-| Minimum complexity criteria | 4, including criterion 1                                                      |
-| Complexity aggregation | Majority of reviews: each review passes or fails on its own (criterion 1 + 3 of 2–7); the project passes when more than half of its reviews pass, fails when more than half fail, undecided on an even split |
+| Setting                     | Initial value                                                                                                                                                                                                |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Pass level                  | 2                                                                                                                                                                                                            |
+| Pass rate                   | 70%                                                                                                                                                                                                          |
+| Default PI method           | Pooled                                                                                                                                                                                                       |
+| Direct / indirect weight    | 70% / 30%                                                                                                                                                                                                    |
+| Survey conversion           | Linear to 0–4                                                                                                                                                                                                |
+| Minimum complexity criteria | 4, including criterion 1                                                                                                                                                                                     |
+| Complexity aggregation      | Majority of reviews: each review passes or fails on its own (criterion 1 + 3 of 2–7); the project passes when more than half of its reviews pass, fails when more than half fail, undecided on an even split |
 
 ## Exit Survey
 
@@ -387,15 +385,15 @@ re-round; only the passed attempt counts toward CLOs.
 
 ### Records
 
-| Doctype                 | Holds                                                                                                                                                                                  |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Capstone Exam Session | round type, date, room, departmental committee, external committee, groups in the session |
-| Capstone Round          | group, round type, attempt no., re-round of (failed round), advisor, departmental committee, external committee, evaluations (copied from the template), **decision** (pass / fail, decided on, note: entered by staff) |
-| Capstone Round Template | curriculum, academic year, round type; one row per evaluation: kind (IE-Project / TABEE / Complexity), evaluator (departmental committee / external committee / advisor / peer), target (group / each student), fields |
-| ↳ Template field        | label, type (pass/fail, letter grade, number with min–max, CLO 0–4, text), CLO (for CLO fields), required                                                                              |
-| Capstone Evaluation     | round, evaluator, evaluator role, kind; generated from the round; one per evaluator per evaluation                                                                                     |
-| Capstone External Evaluator | name, organization, email; for external committee members without a Frappe account |
-| ↳ Evaluation entry      | target (group or student), field, value                                                                                                                                                |
+| Doctype                     | Holds                                                                                                                                                                                                                                                                                                                                         |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Capstone Exam Session       | round type, date, room, departmental committee, external committee, groups in the session                                                                                                                                                                                                                                                     |
+| Capstone Round              | group, round type, attempt no., re-round of (failed round), **members** (copied from the group when the round is created; each with status active / removed, removed on, reason), advisor, departmental committee, external committee, evaluations (copied from the template), **decision** (pass / fail, decided on, note: entered by staff) |
+| Capstone Round Template     | curriculum, academic year, round type; one row per evaluation: kind (IE-Project / TABEE / Complexity), evaluator (departmental committee / external committee / advisor / peer), target (group / each student), fields                                                                                                                        |
+| ↳ Template field            | label, type (pass/fail, letter grade, number with min–max, CLO 0–4, text), CLO (for CLO fields), required                                                                                                                                                                                                                                     |
+| Capstone Evaluation         | round, evaluator, evaluator role, kind; generated from the round; one per evaluator per evaluation                                                                                                                                                                                                                                            |
+| Capstone External Evaluator | name, organization, email; for external committee members without a Frappe account                                                                                                                                                                                                                                                            |
+| ↳ Evaluation entry          | target (group or student), field, value                                                                                                                                                                                                                                                                                                       |
 
 Fields are fully configurable per template row: for example a comment field can be added to the
 advisor's IE-Project evaluation. A round copies the template when created; staff can still adjust that
@@ -408,15 +406,15 @@ IE-Project. The **external committee** (from industry) evaluates TABEE only, usu
 Either committee can be assigned to any round; in practice the external committee comes to the Final
 round.
 
-| Kind | Evaluator | Target | Fields |
-| --- | --- | --- | --- |
-| IE-Project | Departmental committee | group | pass/fail, letter grade, report score 0–5, comment |
-| IE-Project | Advisor | group, optional grade per student | letter grade |
-| TABEE | Departmental committee | group | 0–4 per CLO assessed in this round |
-| TABEE | External committee | group | 0–4 for the CLOs chosen for them, comment |
-| TABEE | Advisor | each student | 0–4 per CLO, short reason |
-| TABEE | Peer | each groupmate (not self) | 0–4 per peer-evaluated CLO (one today: teamwork) |
-| Complexity | Departmental committee and advisor; external committee optional (usually not) | group | Proposal round only; the 7 TABEE criteria (see Capstone Complexity Review) |
+| Kind       | Evaluator                                                                     | Target                            | Fields                                                                     |
+| ---------- | ----------------------------------------------------------------------------- | --------------------------------- | -------------------------------------------------------------------------- |
+| IE-Project | Departmental committee                                                        | group                             | pass/fail, letter grade, report score 0–5, comment                         |
+| IE-Project | Advisor                                                                       | group, optional grade per student | letter grade                                                               |
+| TABEE      | Departmental committee                                                        | group                             | 0–4 per CLO assessed in this round                                         |
+| TABEE      | External committee                                                            | group                             | 0–4 for the CLOs chosen for them, comment                                  |
+| TABEE      | Advisor                                                                       | each student                      | 0–4 per CLO, short reason                                                  |
+| TABEE      | Peer                                                                          | each groupmate (not self)         | 0–4 per peer-evaluated CLO (one today: teamwork)                           |
+| Complexity | Departmental committee and advisor; external committee optional (usually not) | group                             | Proposal round only; the 7 TABEE criteria (see Capstone Complexity Review) |
 
 ### Workflow
 
@@ -431,6 +429,55 @@ round.
    pass/fail and the majority as a suggestion.
 5. A failed round gets a **Create re-round** action: a new round, attempt + 1, linked to the failed one,
    same evaluations. The failed round keeps its records but is excluded from CLO calculation.
+
+### Submissions
+
+Students submit outside the system; **staff upload** the files to the round for the record. Files belong
+to the round, so a re-round has its own files and the failed round keeps the old ones.
+
+| Doctype                                              | Holds                                                                                                                                                                                                         |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Template submission row (in Capstone Round Template) | document type, required; initially **Report** and **Slides**, both PDF                                                                                                                                        |
+| Capstone Submission                                  | round, document type, file (private, PDF), uploaded by, uploaded on, submitted on (optional, entered by staff), days late (optional, entered by staff), original size, compressed size, compressed (yes / no) |
+
+- Staff can replace a file; the new file replaces the old one.
+- Staff may record when the group actually submitted and how many days late it was; both are optional
+  and for the record only (no effect on scores).
+- Evaluator sheets show a link to each group's files; files are private and served only through the
+  evaluator's link or to logged-in staff.
+- The final report of each passed Final round is listed in the Capstone portfolio evidence.
+- **Large files:** upload limit 100 MB (site setting `max_file_size`; Frappe's default is 10 MB).
+- **Compression:** a scheduled job (Frappe scheduler, nightly) compresses new capstone PDFs in place,
+  ported from the user's script (`docs/_no_commit/pdf_compress.sh`): Ghostscript `pdfwrite`,
+  `-dPDFSETTINGS=/ebook`, `-dCompatibilityLevel=1.4`, written to a temporary file first. Changes from the
+  script:
+  - the "already compressed" mark is a field on Capstone Submission instead of a log file;
+  - the result is kept only when Ghostscript exits without error, the file is smaller, and it opens
+    as a PDF; otherwise the original stays and the file is marked so it is not retried every night;
+  - a time limit per file, so one bad PDF cannot block the run;
+  - the File record's size and content hash are updated after replacing the file.
+    The original is replaced, not kept. Ghostscript must be installed on ic2-prod and ic2-dev.
+
+### Group changes### Group changes
+
+Members are copied into each round when it is created, so later changes to the group do not rewrite
+past rounds.
+
+- **A member leaves during a round:** staff mark them removed in the round, with a date and reason.
+  Their pending evaluations are cancelled (kept, not deleted) and their student link is revoked. Peer
+  scores given by or to them in that round are dropped, so a conflict does not affect the others. The
+  remaining members are scored as usual; the spread formula uses only active members.
+- **A member leaves between rounds:** nothing changes in finished rounds; the group's next rounds copy
+  the new member list.
+- **A new group forms mid-term:** staff create the group and its rounds (any round type, any exam
+  session). It needs its own Complexity Review, since it is a new project.
+- **Advisor changes:** the round keeps the advisor at creation; staff can reassign a pending advisor
+  evaluation to the new advisor.
+- **Withdrawn students (W):** same as leaving, with reason "withdrawn".
+
+CLO scores are calculated per student, not per group: a student's CLO score uses their own rounds,
+whichever group they were in. When a student has more than one passed round of the same type (for
+example a Proposal with the old group and again with the new one), only the latest counts.
 
 ### CLO score per student
 
@@ -453,12 +500,12 @@ every course. Rounding down also keeps "% at level 2 or above" equal to "% with 
 
 IE-Project and TABEE columns sit side by side, so each evaluator fills one sheet.
 
-| Evaluator | Rows | Columns |
-| --- | --- | --- |
-| Departmental committee | one per group | Group, Project, Advisor, Pass/Fail, Grade, Report (0–5), Comment, one column per CLO (0–4) |
-| External committee | one per group | Group, Project, one column per assigned CLO (0–4), Comment |
-| Advisor | one per student, grouped by group | Group, Student, Grade (group default, can differ per student), one column per CLO (0–4), Reason |
-| Student | one per groupmate | Groupmate, one column per peer-evaluated CLO (0–4) |
+| Evaluator              | Rows                              | Columns                                                                                         |
+| ---------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Departmental committee | one per group                     | Group, Project, Advisor, Pass/Fail, Grade, Report (0–5), Comment, one column per CLO (0–4)      |
+| External committee     | one per group                     | Group, Project, one column per assigned CLO (0–4), Comment                                      |
+| Advisor                | one per student, grouped by group | Group, Student, Grade (group default, can differ per student), one column per CLO (0–4), Reason |
+| Student                | one per groupmate                 | Groupmate, one column per peer-evaluated CLO (0–4)                                              |
 
 Columns come from the round's evaluations, so a template change adds or removes columns.
 
@@ -475,6 +522,65 @@ Columns come from the round's evaluations, so a template change adds or removes 
   round.
 - External committee in the Complexity Review: allowed by the template, usually not used.
 - Complexity Review result: majority of reviews; an even split is undecided.
+- Group changes: members are copied per round; peer scores given by or to a member who leaves
+  mid-round are dropped; when a student has repeated a round type, only the latest passed round counts.
+
+### Open questions
+
+- [ ] None open.
+
+## Groups, advisors and sections
+
+Draft as of 2026-12-13. Today students form a group, contact an advisor, and tell staff when the advisor
+agrees; a staff member tracks this in Excel. The capstone course (255491) has one section per group, or
+more for a large group (a group of 6 uses 2 sections so faculty load is counted correctly). Capstone runs
+over two semesters and keeps the same sections.
+
+### Advisors
+
+Advisors and co-advisors link to `IE Faculty` (app `ie_custom`), whose name is the two-letter `ie_code`.
+`ie_edu` therefore lists `ie_custom` in `required_apps`. The import and all sheets use `ie_code`.
+
+### Groups and sections
+
+- A group has 2–6 students and one or more sections, **assigned by staff by hand** (ranges differ by
+  curriculum and program, so there is no automatic assignment).
+- Each member row holds the section that student registers in; with one section, it fills itself.
+- The group is shown by its sections, for example `701` or `706–707`.
+- A group lasts the academic year (both semesters) with the same sections.
+- Checks: 2–6 active members; no student in two groups in one year; a section belongs to only one group
+  per curriculum and year; each member's section is one of the group's sections.
+
+### Capstone settings per year
+
+One record per academic year: advisor soft limit (typically 3 groups; changes yearly), group size
+minimum 2 and maximum 6.
+
+### Import (first release)
+
+Paste-and-preview grid, one row per student:
+`Student ID | Section | Project title | Advisor ie_code | Co-advisor ie_code`.
+
+- Rows with the same project title form one group; its sections are the distinct sections in its rows.
+- Checks before saving: student in the registrar list and in the curriculum; advisor code exists; the
+  group checks above.
+- Re-import updates by section: changed members follow the group-change rules (existing rounds keep their
+  copy).
+
+### Advisor load report (first release)
+
+Per advisor and academic year: groups, students, and the year's soft limit. The import preview warns
+when an advisor goes over the limit.
+
+### Later
+
+- **Registration check:** compare the registrar's class list for 255491 with the system (wrong section,
+  no section, registered but in no group). Postponed.
+- **Advisor Matching module:** a separate module in `ie_edu`, not TABEE-specific, so Master/PhD thesis
+  matching can reuse it. Advisor capacity per year, advisor requests from groups (ranked choices;
+  requested / approved / declined), an availability board visible to all, emailed links for students
+  (same token mechanism as the Exit Survey), one-button approval by the advisor. Its output is the same
+  Capstone Group as the import; staff still assign sections.
 
 ### Open questions
 
