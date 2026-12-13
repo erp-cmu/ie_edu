@@ -230,10 +230,10 @@ clone of ic2-prod, so the export scripts are tested on real data.
       plus committee majority).
 - [ ] Master and PhD modules, after discussion with the department chair.
 
-## Faculty forms (proposal, under discussion)
+## Faculty forms
 
-Started 2026-12-12; not agreed yet. Faculty fill two web forms instead of two Word files; the system
-generates the university Word files and staff get CLOs and CLO results, with raw data, at once. The
+Design as of 2026-12-13; most points agreed, open questions at the end. Faculty fill two web forms
+instead of two Word files; the system generates the university Word files and staff get CLOs and CLO results, with raw data, at once. The
 example university forms are in `docs/course_portfolio/`:
 
 - `TABEE_1_…docx`: **Course Syllabus** (แผนการสอน), before term.
@@ -251,7 +251,8 @@ rejects changes to them (Frappe `permlevel`: committee fields at level 1, writab
 | Curriculum, semester, year | Staff | the portfolio record |
 | PI assignment for the course (which PIs, one CLO slot each) | TABEE committee | portfolio, set before term (the yearly mapping) |
 | PO list and descriptions; CLO → PO matrix (Part 4) | System | derived from PI → PO; never typed |
-| Lecturers, coordinator, venues, sections | Faculty | Course Syllabus |
+| Lecturers and course coordinator (who gets links, who confirms) | Staff | portfolio lecturer table, one row marked coordinator |
+| Venues, sections | Faculty | Course Syllabus |
 | Main and recommended references | Faculty | Course Syllabus |
 | Weekly schedule (week, topic, lecture hours, lab hours) | Faculty | Course Syllabus child table |
 | CLO statements (TH/EN), exactly one CLO per assigned PI | Faculty | portfolio CLO table; the PI is fixed by the committee |
@@ -316,8 +317,9 @@ and stage. Proposal:
 - The link opens the faculty page (for example `/tabee-form/<token>`) with no login. Guest-allowed APIs
   check the token on every call and only reach that one portfolio and stage. Changes are recorded as that
   lecturer, with a version history of the grid.
-- Every lecturer of the portfolio can edit until one of them confirms the stage; after that the page is
-  read-only and only staff can reopen.
+- Every lecturer of the portfolio can edit until the **course coordinator** confirms the stage; only the
+  coordinator's link shows the Confirm button. After that the page is read-only and only staff can
+  reopen.
 - Default expiry 14 days; staff can extend, revoke or resend. Logged-in faculty use the same page without
   a token. Expiry reminders: later.
 
@@ -336,15 +338,25 @@ every IE department student: bachelor, master and doctoral, regular and special 
   distribution and statistics (the registrar form covers everyone) but not in CLO results. An IE student
   of another curriculum is flagged (see Mixed curricula below).
 
-### Questions to settle
+### Decisions
 
-Decided 2026-12-12: faculty write CLO wording; one CLO per assigned PI, extra CLOs go in a separate
-Additional CLO table; faculty paste levels 0–4 per CLO and a total out of 100; faculty use a temporary
-link; Word output may differ slightly from the university template.
+- Faculty write CLO wording; exactly one CLO per committee-assigned PI; a CLO never covers several PIs.
+- CLOs without a PI go in a separate **Additional CLO** table and never count toward PI values.
+- Faculty paste levels 0–4 per CLO and a total score out of 100; the system does not convert raw scores.
+  Letter grades come from the total and the faculty's grade floors.
+- One paste per portfolio: shared courses usually have different instructors per curriculum.
+- Faculty use a temporary link to our own frontend (not the Frappe desk); one link per lecturer.
+- All lecturers of the portfolio can edit until the course coordinator confirms.
+- Students come from the registrar export; IDs not in it are non-IE.
+- Word output follows the university template; slight reformatting is fine.
+- No link-expiry reminder for now (good later feature).
 
-- [x] Mixed curricula: one paste per portfolio (shared courses usually have different instructors per
-      curriculum).
-- [ ] Non-IE students: confirm they count in grades and statistics but not in CLO results.
-- [x] Links go to every lecturer of the portfolio; all can edit until the stage is confirmed.
-- [x] No expiry reminder for now.
+### Open questions
+
+- [ ] Non-IE students: count them in grades and statistics but not in CLO results?
+- [ ] Logged-in path: faculty opening the page from a Frappe login need permission to their own
+      portfolios only. A limited `Instructor` role, or check lecturer membership in code with no new role?
+- [ ] Link expiry: 14 days as default?
 - [ ] Transition: keep manual entry from uploaded Word files for the current term?
+- [ ] Capstone features: being drafted in `docs/capstone.md`; review that and fold it into this plan
+      when ready.
