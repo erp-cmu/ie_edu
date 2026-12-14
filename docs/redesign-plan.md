@@ -530,6 +530,58 @@ Phase 6 plan (agreed 2026-12-15, steps in order; each step usable and tested bef
   for grids. No frappe-ui. The old `ie_capstone_project` frontend stays untouched until phase 7.
 - **API:** pages call the guest-allowed methods with the token; nothing on the page is trusted, every
   rule is checked on the server again.
+- **No Frappe login:** every page opens from its link (survey, evaluator or faculty); the token is the
+  key and reaches only its own records. The Frappe session cookie plays no part, so pages cannot
+  expire mid-use the way a login does (links expire after 14 days unless extended). Only in 6d,
+  faculty who are already logged in may open their forms without a link.
+- **Session length (for desk users):** the `sid` cookie lasts System Settings → Session Expiry (idle
+  timeout), renewed on every request; ic2 has `170:00` (hours). Short sessions in the old frontend most
+  likely came from the Vite dev server on another port, so the dev server here proxies `/api`,
+  `/assets` and `/files` to the bench and the page is opened through one address.
+- **Build:** the app's root `package.json` has a `build` script, so `bench build` builds the frontend
+  too (output in `ie_edu/public/frontend` and `ie_edu/www/edu.html`, both git-ignored).
+
+6a as built (2026-12-15):
+
+- `frontend/` (Vite 8, Vue 3.5, TypeScript 6, Tailwind 4 + daisyUI 5 `corporate` theme, TanStack Query,
+  vue-router, zod, vee-validate). `yarn build` type-checks, writes `ie_edu/public/frontend` and copies the
+  page to `ie_edu/www/edu.html`; `www/edu.py` fills a CSRF token only for logged-in users.
+  `hooks.website_route_rules` sends every `/edu/...` path to that page; vue-router uses base `/edu/`.
+- Routes: `/edu/` (open your link), `/edu/survey/:token`, `/edu/capstone/:token`, `/edu/faculty/:token`
+  (placeholders until 6b to 6d), anything else "Page not found".
+- `src/lib/api.ts`: `call(method, args, { post })` for whitelisted methods; errors become `ApiError`
+  with Frappe's message (link errors add "ask the department staff for a new link"). Queries do not
+  retry client errors and do not refetch on focus.
+- `src/lib/i18n.ts`: Thai/English toggle in the header, remembered in the browser; pages write both
+  texts inline (`t("ส่ง", "Submit")`).
+- **Development:** `cd apps/ie_edu && yarn dev`, then open http://localhost:8090/edu/ (port 8080 is the
+  Frappe studio dev server). `/api`, `/assets`, `/files` and `/private` are proxied to the bench
+  (`BENCH_URL`, default http://localhost:8000; site from `FRAPPE_SITE`, default ic2).
+- The page carries `<meta name="referrer" content="no-referrer">`, so the link token in the address is
+  never sent to other sites. History mode (not hash) was kept: clean addresses, and the access links
+  already use `/edu/<purpose>/<token>`.
+
+6b as built (2026-12-15):
+
+- **Exit Survey page** `/edu/survey/<token>`: title, academic year and student name, the instrument's
+  introduction, then one card per question (Thai or English by the toggle) with a button row on the
+  instrument's scale. A bar at the bottom shows progress and Submit; unanswered questions are outlined
+  and the page scrolls to the first one (zod checks every answer is a whole number on the scale);
+  a confirm dialog warns that answers cannot be changed. Answers are kept in the browser until
+  submitted, so a reload loses nothing. After submitting, or when the link is opened again, the page
+  thanks the student.
+- **Server:** `get_survey` returns `{"answered": true}` for an answered survey instead of an error;
+  `submit_survey` still refuses a second submission (`AlreadyAnswered`).
+- **Tested** with one real link (then deleted): 27 questions load, a partial answer and an out-of-range
+  score are refused with the question number, a full answer is saved (invitation Responded), the link
+  then shows the thank-you, a bad token says "This link is not valid".
+- **For ic2-prod:** links use the site URL (`get_url`); set `host_name` in the site config so emailed
+  links point at the public address (ic2-dev gives `http://ic2/...`).
+- Checked in the browser by the user with a test link (2026-12-15); test data deleted.
+
+**Next (where work stopped, 2026-12-15):** 6c, evaluator sheets at `/edu/capstone/<token>` on the ready
+server side (`capstone/sheet.py`: `get_sheet`, `save_sheet`, `download_submission`). Then 6d (short
+design for review first) and 6e. 6a and 6b (frontend, survey page, `get_survey` change) are not committed yet.
 - **Missing portfolio content for the university forms** (added in 6d): textbooks and references,
   weekly schedule (week, topic, lecture and practice hours), grade floors, grade distribution per
   section, statistics.

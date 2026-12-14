@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: corporate --default;
+}
+
+@theme {
+  --font-sans: "Sarabun", "Noto Sans Thai", "Leelawadee UI", "Tahoma", ui-sans-serif, system-ui, sans-serif;
+}

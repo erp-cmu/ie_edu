@@ -154,6 +154,10 @@ def _email_link(inv, url: str, days: int) -> None:
 # Guest API used by the survey page -----------------------------------------------------------------
 
 
+class AlreadyAnswered(frappe.PermissionError):
+	pass
+
+
 def _open(token: str):
 	try:
 		link = get_link(token, PURPOSE)
@@ -163,13 +167,13 @@ def _open(token: str):
 			"Access Link", {"token_hash": hash_token(token or ""), "purpose": PURPOSE}, "reference_name"
 		)
 		if name and frappe.db.get_value(INVITATION, name, "status") == "Responded":
-			raise frappe.PermissionError(_("This survey has already been answered. Thank you.")) from None
+			raise AlreadyAnswered(_("This survey has already been answered. Thank you.")) from None
 		raise
 	if link.reference_doctype != INVITATION:
 		raise frappe.PermissionError(_("This link is not valid."))
 	inv = frappe.get_doc(INVITATION, link.reference_name)
 	if inv.status == "Responded":
-		raise frappe.PermissionError(_("This survey has already been answered. Thank you."))
+		raise AlreadyAnswered(_("This survey has already been answered. Thank you."))
 	inst = frappe.get_doc("TABEE Survey Instrument", inv.instrument)
 	if not inst.run_in_system:
 		raise frappe.PermissionError(_("This survey is closed."))
@@ -179,8 +183,12 @@ def _open(token: str):
 @frappe.whitelist(allow_guest=True)
 @rate_limit(limit=60, seconds=60)
 def get_survey(token: str) -> dict:
-	"""The questions for the link's student. Question numbers are 1-based positions."""
-	_link, inv, inst = _open(token)
+	"""The questions for the link's student. Question numbers are 1-based positions. An answered survey
+	returns only `{"answered": True}`, so the page can thank the student instead of showing an error."""
+	try:
+		_link, inv, inst = _open(token)
+	except AlreadyAnswered:
+		return {"answered": True}
 	return {
 		"title_th": inst.title_th,
 		"title_en": inst.title_en,

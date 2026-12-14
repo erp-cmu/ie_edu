@@ -54,3 +54,8 @@ jspm_packages/
 .aider*
 
 docs/_no_commit/
+
+# Built frontend (bench build runs package.json build)
+ie_edu/public/frontend/
+ie_edu/www/edu.html
+frontend/node_modules/
