@@ -57,7 +57,7 @@ def clo_results(
 		f"""
 		select p.name as portfolio, p.course, p.course_name, p.semester, p.status,
 			c.clo_number, c.pi, coalesce(c.clo_th, c.clo_en) as clo,
-			r.source, r.score_collection, r.discussion,
+			r.source, r.score_collection, r.discussion, r.assessment_tool, r.assessment_item,
 			coalesce(r.count_0, 0) as count_0, coalesce(r.count_1, 0) as count_1,
 			coalesce(r.count_2, 0) as count_2, coalesce(r.count_3, 0) as count_3,
 			coalesce(r.count_4, 0) as count_4

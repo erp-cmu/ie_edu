@@ -1,5 +1,5 @@
 {
- "columns": "[{\"fieldname\": \"name\", \"label\": \"ID\"}, {\"fieldname\": \"full_name_th\", \"label\": \"Full Name (TH)\"}, {\"fieldname\": \"major\", \"label\": \"Major\"}, {\"fieldname\": \"level\", \"label\": \"Level\"}, {\"fieldname\": \"year_admitted\", \"label\": \"Year Admitted\"}]",
+ "columns": "[{\"fieldname\": \"full_name_th\", \"label\": \"Full Name (TH)\"}, {\"fieldname\": \"name\", \"label\": \"ID\"}, {\"fieldname\": \"major\", \"label\": \"Major\"}, {\"fieldname\": \"level\", \"label\": \"Level\"}, {\"fieldname\": \"year_admitted\", \"label\": \"Year Admitted\"}]",
  "creation": "2026-12-13 22:00:00.000000",
  "docstatus": 0,
  "doctype": "List Filter",
@@ -9,7 +9,7 @@
  "idx": 0,
  "is_standard": 1,
  "layout_order": 2,
- "modified": "2026-12-13 22:00:00.000000",
+ "modified": "2026-12-14 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Academics",
  "name": "Student-Without Curriculum",

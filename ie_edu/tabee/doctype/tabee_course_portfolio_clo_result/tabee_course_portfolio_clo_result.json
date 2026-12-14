@@ -8,6 +8,11 @@
   "clo_number",
   "source",
   "score_collection",
+  "measured_section",
+  "assessment_tool",
+  "assessment_item",
+  "column_break_measured",
+  "level_note",
   "counts_section",
   "count_0",
   "count_1",
@@ -38,8 +43,6 @@
    "label": "Source",
    "options": "Manual\nScore Collection",
    "default": "Manual",
-   "in_list_view": 1,
-   "columns": 1,
    "permlevel": 1
   },
   {
@@ -48,6 +51,38 @@
    "label": "Score Collection",
    "options": "TABEE Score Collection",
    "read_only": 1
+  },
+  {
+   "fieldname": "measured_section",
+   "fieldtype": "Section Break",
+   "label": "How This CLO Was Measured"
+  },
+  {
+   "fieldname": "assessment_tool",
+   "fieldtype": "Link",
+   "label": "Exam / Assignment",
+   "options": "Assessment Tool",
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "The exam, assignment or other work the question comes from."
+  },
+  {
+   "fieldname": "assessment_item",
+   "fieldtype": "Data",
+   "label": "Question / Assignment No.",
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "Only the question(s) or task that measure this CLO, not the whole exam. For example: 3, or 2(a)-(c)."
+  },
+  {
+   "fieldname": "column_break_measured",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "level_note",
+   "fieldtype": "Small Text",
+   "label": "How Levels 0-4 Were Set",
+   "description": "For example: question 3, 15 points: 0-<3 = 0, 3-<7.5 = 1, ..."
   },
   {
    "fieldname": "counts_section",
@@ -125,9 +160,7 @@
    "fieldname": "passed",
    "fieldtype": "Check",
    "label": "Passed",
-   "read_only": 1,
-   "in_list_view": 1,
-   "columns": 1
+   "read_only": 1
   },
   {
    "fieldname": "discussion_section",
@@ -142,7 +175,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-13 16:00:00.000000",
+ "modified": "2026-12-14 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "TABEE",
  "name": "TABEE Course Portfolio CLO Result",

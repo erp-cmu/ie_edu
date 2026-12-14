@@ -1,5 +1,5 @@
 {
- "columns": "[{\"fieldname\": \"course\", \"label\": \"Course\"}, {\"fieldname\": \"course_name\", \"label\": \"Course Name\"}, {\"fieldname\": \"curriculum\", \"label\": \"Curriculum\"}, {\"fieldname\": \"academic_year\", \"label\": \"Academic Year\"}, {\"fieldname\": \"semester\", \"label\": \"Semester\"}]",
+ "columns": "[{\"fieldname\": \"title\", \"label\": \"Course\"}, {\"fieldname\": \"curriculum\", \"label\": \"Curriculum\"}, {\"fieldname\": \"academic_year\", \"label\": \"Academic Year\"}, {\"fieldname\": \"semester\", \"label\": \"Semester\"}]",
  "creation": "2026-12-13 22:00:00.000000",
  "docstatus": 0,
  "doctype": "List Filter",
@@ -9,13 +9,13 @@
  "idx": 0,
  "is_standard": 1,
  "layout_order": 4,
- "modified": "2026-12-13 22:00:00.000000",
+ "modified": "2026-12-14 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "TABEE",
  "name": "TABEE Course Portfolio-Awaiting Approval",
  "owner": "Administrator",
  "reference_doctype": "TABEE Course Portfolio",
  "route_signature": "status=Results Submitted",
- "sort_field": "modified",
+ "sort_field": "title",
  "sort_order": "asc"
 }

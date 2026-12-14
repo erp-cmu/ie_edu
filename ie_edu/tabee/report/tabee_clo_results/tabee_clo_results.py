@@ -44,6 +44,8 @@ def execute(filters=None):
 		{"fieldname": "clo_number", "label": _("CLO"), "fieldtype": "Int", "width": 50},
 		{"fieldname": "pi_label", "label": _("PI"), "fieldtype": "Data", "width": 80},
 		{"fieldname": "source", "label": _("Source"), "fieldtype": "Data", "width": 110},
+		{"fieldname": "assessment_tool", "label": _("Exam / Assignment"), "fieldtype": "Data", "width": 130},
+		{"fieldname": "assessment_item", "label": _("Question No."), "fieldtype": "Data", "width": 90},
 		*[
 			{"fieldname": f"count_{i}", "label": _("L{0}").format(i), "fieldtype": "Int", "width": 50}
 			for i in range(5)

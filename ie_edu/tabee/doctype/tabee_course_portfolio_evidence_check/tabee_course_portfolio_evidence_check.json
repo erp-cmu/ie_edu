@@ -1,0 +1,106 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "creation": "2026-12-14 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "clo_number",
+  "pi",
+  "high",
+  "mid",
+  "low",
+  "column_break_1",
+  "received_as",
+  "note",
+  "checked_by",
+  "checked_on"
+ ],
+ "fields": [
+  {
+   "fieldname": "clo_number",
+   "fieldtype": "Int",
+   "label": "CLO",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "pi",
+   "fieldtype": "Link",
+   "label": "PI",
+   "options": "TABEE PI",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "high",
+   "fieldtype": "Check",
+   "label": "High (2)",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "mid",
+   "fieldtype": "Check",
+   "label": "Mid (2)",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "low",
+   "fieldtype": "Check",
+   "label": "Low (2)",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "received_as",
+   "fieldtype": "Select",
+   "label": "Received As",
+   "options": "\nFile\nPaper",
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "Paper counts as complete; scan it later if needed."
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Data",
+   "label": "Note",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "checked_by",
+   "fieldtype": "Link",
+   "label": "Checked By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "checked_on",
+   "fieldtype": "Datetime",
+   "label": "Checked On",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-14 17:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "TABEE",
+ "name": "TABEE Course Portfolio Evidence Check",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1
+}

@@ -1,0 +1,21 @@
+{
+ "columns": "[{\"fieldname\": \"title\", \"label\": \"Course\"}, {\"fieldname\": \"status_field\", \"label\": \"Status\"}, {\"fieldname\": \"scores_progress\", \"label\": \"Scores\"}, {\"fieldname\": \"evidence_progress\", \"label\": \"Evidence\"}, {\"fieldname\": \"semester\", \"label\": \"Semester\"}]",
+ "creation": "2026-12-14 16:00:00.000000",
+ "docstatus": 0,
+ "doctype": "List Filter",
+ "filter_name": "Incomplete",
+ "filters": "[[\"TABEE Course Portfolio\", \"is_complete\", \"=\", 0]]",
+ "for_user": "",
+ "idx": 0,
+ "is_standard": 1,
+ "layout_order": 4,
+ "modified": "2026-12-14 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TABEE",
+ "name": "TABEE Course Portfolio-Incomplete",
+ "owner": "Administrator",
+ "reference_doctype": "TABEE Course Portfolio",
+ "route_signature": "is_complete=0",
+ "sort_field": "title",
+ "sort_order": "asc"
+}

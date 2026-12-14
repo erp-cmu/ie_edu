@@ -20,7 +20,6 @@ class TABEEScoreCollection(Document):
 		if other:
 			frappe.throw(_("Score collection {0} already exists for this CLO.").format(other))
 		scale = frappe.get_doc("Grading Scale", self.grading_scale) if self.grading_scale else None
-		sections = {r.section for r in portfolio.sections}
 		seen, other_curriculum = set(), 0
 		for row in self.rows:
 			if row.student in seen:
@@ -32,8 +31,6 @@ class TABEEScoreCollection(Document):
 				row.level = scale.to_level(row.raw_score)
 			if row.level is None or not 0 <= row.level <= 4:
 				frappe.throw(_("Row {0}: level must be 0 to 4.").format(row.idx))
-			if sections and row.section and row.section not in sections:
-				frappe.throw(_("Row {0}: section {1} is not in this portfolio.").format(row.idx, row.section))
 			row.other_curriculum = int(
 				frappe.db.get_value("Student", row.student, "curriculum") != portfolio.curriculum
 			)
@@ -68,5 +65,6 @@ class TABEEScoreCollection(Document):
 		row.score_collection = collection
 		for i, n in enumerate(counts):
 			row.set(f"count_{i}", n)
+		portfolio.sync_sections()
 		portfolio.flags.system_update = True
 		portfolio.save(ignore_permissions=True)

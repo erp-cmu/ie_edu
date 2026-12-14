@@ -7,25 +7,41 @@
  "field_order": [
   "course",
   "course_name",
+  "title",
   "curriculum",
   "column_break_1",
   "academic_year",
   "semester",
   "status",
   "pi_assignment",
+  "progress_section",
+  "scores_progress",
+  "column_break_progress",
+  "evidence_progress",
+  "column_break_progress_2",
+  "is_complete",
   "people_section",
   "lecturers",
-  "column_break_2",
-  "sections",
   "syllabus_tab",
   "clos",
   "assessment_plan",
-  "rubric",
+  "plan_change_note",
+  "submitted_plan_text",
+  "submitted_plan",
+  "versions_section",
+  "syllabus_versions",
   "results_tab",
+  "rubric_section",
+  "rubric",
+  "results_clos_section",
   "clo_results",
+  "sections_section",
+  "sections",
   "students_assessed",
   "course_discussion",
-  "evidence"
+  "evidence",
+  "evidence_check_section",
+  "evidence_checks"
  ],
  "fields": [
   {
@@ -34,7 +50,6 @@
    "label": "Course",
    "options": "Course",
    "reqd": 1,
-   "in_list_view": 1,
    "in_standard_filter": 1,
    "permlevel": 1
   },
@@ -44,6 +59,14 @@
    "label": "Course Name",
    "fetch_from": "course.course_name_en",
    "read_only": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Course",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Course number and name, set automatically."
   },
   {
    "fieldname": "curriculum",
@@ -95,13 +118,53 @@
    "fieldtype": "Link",
    "label": "PI Assignment",
    "options": "TABEE PI Assignment",
+   "permlevel": 1,
+   "description": "When set, the CLO PIs must match this course's PIs in the assignment before a stage can be submitted. Clear it to use a different mapping."
+  },
+  {
+   "fieldname": "progress_section",
+   "fieldtype": "Section Break",
+   "label": "Completeness"
+  },
+  {
+   "fieldname": "scores_progress",
+   "fieldtype": "Data",
+   "label": "Scores",
    "read_only": 1,
-   "permlevel": 1
+   "permlevel": 1,
+   "no_copy": 1,
+   "description": "CLOs with results / all CLOs"
+  },
+  {
+   "fieldname": "column_break_progress",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "evidence_progress",
+   "fieldtype": "Data",
+   "label": "Evidence",
+   "read_only": 1,
+   "permlevel": 1,
+   "no_copy": 1,
+   "description": "PI CLOs with high, mid and low samples checked / all PI CLOs"
+  },
+  {
+   "fieldname": "column_break_progress_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "is_complete",
+   "fieldtype": "Check",
+   "label": "Complete",
+   "read_only": 1,
+   "permlevel": 1,
+   "no_copy": 1,
+   "in_standard_filter": 1
   },
   {
    "fieldname": "people_section",
    "fieldtype": "Section Break",
-   "label": "Lecturers and Sections"
+   "label": "Lecturers"
   },
   {
    "fieldname": "lecturers",
@@ -110,17 +173,6 @@
    "options": "TABEE Course Portfolio Lecturer",
    "permlevel": 1,
    "description": "Staff maintain this list: lecturers get form links; only the coordinator submits."
-  },
-  {
-   "fieldname": "column_break_2",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "sections",
-   "fieldtype": "Table MultiSelect",
-   "label": "Sections",
-   "options": "Section Link",
-   "permlevel": 1
   },
   {
    "fieldname": "syllabus_tab",
@@ -138,13 +190,50 @@
    "fieldname": "assessment_plan",
    "fieldtype": "Table",
    "label": "Assessment Plan",
-   "options": "TABEE Course Portfolio Assessment"
+   "options": "TABEE Course Portfolio Assessment",
+   "description": "Faculty may change the plan until results are submitted; changes after the syllabus is submitted need a reason."
   },
   {
-   "fieldname": "rubric",
+   "fieldname": "plan_change_note",
+   "fieldtype": "Small Text",
+   "label": "Reason for Changing the Plan",
+   "depends_on": "eval:doc.submitted_plan_text",
+   "no_copy": 1,
+   "description": "Needed only if the plan above has changed; results cannot be submitted without it then."
+  },
+  {
+   "fieldname": "submitted_plan_text",
+   "fieldtype": "Small Text",
+   "label": "Plan at Syllabus Submission",
+   "read_only": 1,
+   "depends_on": "eval:doc.submitted_plan_text",
+   "no_copy": 1,
+   "permlevel": 1,
+   "description": "The plan as it stood when the syllabus was last submitted."
+  },
+  {
+   "fieldname": "submitted_plan",
+   "fieldtype": "JSON",
+   "label": "Submitted Plan",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "versions_section",
+   "fieldtype": "Section Break",
+   "label": "Submitted Syllabus Versions",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "syllabus_versions",
    "fieldtype": "Table",
-   "label": "Rubric",
-   "options": "TABEE Course Portfolio Rubric"
+   "label": "Versions",
+   "options": "TABEE Course Portfolio Syllabus Version",
+   "read_only": 1,
+   "permlevel": 1,
+   "description": "A copy of the CLOs and assessment plan each time the syllabus is submitted."
   },
   {
    "fieldname": "results_tab",
@@ -152,10 +241,40 @@
    "label": "Results"
   },
   {
+   "fieldname": "rubric_section",
+   "fieldtype": "Section Break",
+   "label": "Rubric"
+  },
+  {
+   "fieldname": "rubric",
+   "fieldtype": "Table",
+   "label": "Rubric",
+   "options": "TABEE Course Portfolio Rubric",
+   "description": "Levels 0-4 per CLO, as used when marking; may be revised until results are submitted."
+  },
+  {
+   "fieldname": "results_clos_section",
+   "fieldtype": "Section Break",
+   "label": "CLO Results"
+  },
+  {
    "fieldname": "clo_results",
    "fieldtype": "Table",
    "label": "CLO Results",
    "options": "TABEE Course Portfolio CLO Result"
+  },
+  {
+   "fieldname": "sections_section",
+   "fieldtype": "Section Break",
+   "label": "Sections"
+  },
+  {
+   "fieldname": "sections",
+   "fieldtype": "Table",
+   "label": "Sections",
+   "options": "TABEE Course Portfolio Section",
+   "permlevel": 1,
+   "description": "Filled from the section column of submitted score collections; staff add rows by hand for results entered as counts."
   },
   {
    "fieldname": "students_assessed",
@@ -173,12 +292,26 @@
    "fieldname": "evidence",
    "fieldtype": "Table",
    "label": "Evidence",
-   "options": "TABEE Course Portfolio Evidence"
+   "options": "TABEE Course Portfolio Evidence",
+   "description": "Student work samples: 2 high, 2 mid and 2 low per CLO with a PI. One file may hold several samples or CLOs."
+  },
+  {
+   "fieldname": "evidence_check_section",
+   "fieldtype": "Section Break",
+   "label": "Evidence Checklist"
+  },
+  {
+   "fieldname": "evidence_checks",
+   "fieldtype": "Table",
+   "label": "Evidence Checklist",
+   "options": "TABEE Course Portfolio Evidence Check",
+   "permlevel": 1,
+   "description": "Staff tick each level once both samples have been seen, as files or on paper. One row per CLO with a PI."
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-13 16:00:00.000000",
+ "modified": "2026-12-14 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "TABEE",
  "name": "TABEE Course Portfolio",
@@ -239,12 +372,12 @@
   }
  ],
  "row_format": "Dynamic",
- "sort_field": "creation",
- "sort_order": "DESC",
+ "sort_field": "title",
+ "sort_order": "ASC",
  "states": [],
  "autoname": "format:{course}-{curriculum}-{academic_year}-{semester}",
- "title_field": "course_name",
- "search_fields": "course_name,curriculum,academic_year",
+ "title_field": "title",
+ "search_fields": "title,curriculum,academic_year",
  "show_title_field_in_link": 0,
  "track_changes": 1,
  "naming_rule": "Expression"

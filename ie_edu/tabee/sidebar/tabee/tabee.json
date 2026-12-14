@@ -96,6 +96,23 @@
    "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link",
+   "label": "Incomplete",
+   "link_to": "TABEE Course Portfolio",
+   "link_type": "DocType",
+   "icon": "circle-alert",
+   "child": 1,
+   "indent": 0,
+   "filters": "[[\"TABEE Course Portfolio\", \"is_complete\", \"=\", 0]]"
+  },
+  {
+   "added": 0,
+   "collapsible": 1,
+   "hidden": 0,
+   "is_default_module": 0,
+   "keep_closed": 0,
+   "open_in_new_tab": 0,
+   "show_arrow": 0,
+   "type": "Link",
    "label": "Score Collection",
    "link_to": "TABEE Score Collection",
    "link_type": "DocType",
@@ -116,6 +133,22 @@
    "icon": "chart-column",
    "child": 0,
    "indent": 1
+  },
+  {
+   "added": 0,
+   "collapsible": 1,
+   "hidden": 0,
+   "is_default_module": 0,
+   "keep_closed": 0,
+   "open_in_new_tab": 0,
+   "show_arrow": 0,
+   "type": "Link",
+   "label": "Portfolio Completeness",
+   "link_to": "TABEE Portfolio Completeness",
+   "link_type": "Report",
+   "icon": "list-todo",
+   "child": 1,
+   "indent": 0
   },
   {
    "added": 0,
@@ -322,7 +355,7 @@
    "indent": 0
   }
  ],
- "modified": "2026-12-13 23:30:00.000000",
+ "modified": "2026-12-14 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "TABEE",
  "name": "TABEE",

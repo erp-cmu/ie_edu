@@ -6,7 +6,7 @@
  "engine": "InnoDB",
  "field_order": [
   "evidence_type",
-  "clo_number",
+  "clo_numbers",
   "file",
   "note"
  ],
@@ -21,11 +21,12 @@
    "columns": 2
   },
   {
-   "fieldname": "clo_number",
-   "fieldtype": "Int",
-   "label": "CLO",
+   "fieldname": "clo_numbers",
+   "fieldtype": "Data",
+   "label": "CLOs Covered",
    "in_list_view": 1,
-   "columns": 1
+   "columns": 2,
+   "description": "For example 1, 2 when one file answers both CLOs"
   },
   {
    "fieldname": "file",
@@ -40,12 +41,13 @@
    "fieldtype": "Data",
    "label": "Note",
    "in_list_view": 1,
-   "columns": 3
+   "columns": 3,
+   "description": "For example: pages 1-4 high, 5-8 mid"
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-13 16:00:00.000000",
+ "modified": "2026-12-14 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "TABEE",
  "name": "TABEE Course Portfolio Evidence",
