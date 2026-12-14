@@ -79,12 +79,11 @@ name.
 
 | Doctype                           | Replaces         | Key fields                                                                                                                                                                                                                                                            |
 | --------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Capstone Group                    | CAP Group        | curriculum, academic year, **sections** (one or more, entered by staff; for example `701` or `706`, `707`), project title, advisor and co-advisor (links to `IE Faculty`, by `ie_code`), status (forming / advisor confirmed / withdrawn), source (import / matching) |
+| Capstone Group                    | CAP Group        | curriculum, academic year, **semester** (the run), course, **sections** (one or more, entered by staff; for example `701` or `706-707`), project title, advisor and co-advisor (links to `IE Faculty`, by `ie_code`), status (forming / advisor confirmed / withdrawn), source (manual / import / matching), complex-problem result (computed) |
 | ↳ Capstone Group Member           | CAP Group Table  | student, section (one of the group's sections; the one the student registers in)                                                                                                                                                                                      |
-| Capstone Evaluation               | CAP Eval         | curriculum, academic year, capstone course, CLO, evaluator, grading scale                                                                                                                                                                                             |
-| ↳ Capstone Evaluation List        | CAP Eval List    | group                                                                                                                                                                                                                                                                 |
-| ↳ Capstone Evaluation Score       | CAP Eval Score   | recipient (student or group), score                                                                                                                                                                                                                                   |
-| Capstone Complexity Review        | CAP Eval Complex | curriculum, academic year, group (one project), project title, reviewer, reviewer role (advisor / departmental committee / external committee), criteria met (computed), this reviewer's result (computed)                                                            |
+| Capstone Evaluation               | CAP Eval         | round, evaluator role (departmental committee / external committee / advisor / student), evaluator (Dynamic Link: IE Faculty, Capstone External Evaluator or Student, by role), status (pending / submitted / cancelled); one per evaluator per round |
+| ↳ Capstone Evaluation Entry       | CAP Eval Score   | student (empty for a group score), field (an IE-Project field or `CLO n`), value, score |
+| Capstone Complexity Review        | CAP Eval Complex | curriculum, academic year, group (one project), project title, reviewer role (advisor / departmental committee / external committee), reviewer (Dynamic Link by role), criteria met (computed), this reviewer's result (computed)                                                            |
 | ↳ Capstone Complexity Review Item | new              | criterion, meets (yes / no), justification, TK references (TK3, TK4, TK6, TK8 for criterion 1)                                                                                                                                                                        |
 
 The portal page (`www/capstone`) and the APIs (`api/auth.py`, `api/eval.py`) move into the Capstone
@@ -111,7 +110,7 @@ truth.
 | TABEE Score Collection Row     | Score 0–4; no duplicate student; section is one of the portfolio's sections                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | TABEE Score Collection Row     | Student's curriculum differs from the portfolio's → warning, not an error                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | TABEE Indirect Assessment Item | PI belongs to the same curriculum; score within the instrument's scale                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Capstone Evaluation            | CLO exists in the capstone course's portfolio for that curriculum and year                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Capstone Evaluation            | Each value fits its cell: Pass/Fail, a letter grade (A to F), a number within the field's range, CLO scores 0–4; only cells asked of this evaluator; submitting requires every required cell |
 | TABEE Assessment Policy        | One per curriculum + academic year; direct + indirect weights = 100%; pass level 0–4; pass rate 0–100%                                                                                                                                                                                                                                                                                                                                                                                                 |
 | TABEE Survey Response          | Instrument runs in system; invitation token unused and not expired; one response per respondent per instrument and year; every answer within the instrument's scale                                                                                                                                                                                                                                                                                                                                    |
 | Capstone Complexity Review     | One per group + reviewer, once per academic year; reviewer is the group's advisor or a departmental committee member (external committee members only when the Capstone Plan includes them); one item per active criterion; justification required when an item is met. Each review passes when criterion 1 and at least 3 of criteria 2–7 are met (at least 4 in total). The project passes when more than half of its reviews pass, fails when more than half fail, and is **undecided** on an even split |
@@ -179,7 +178,7 @@ direct assessment only.
 Settings live in a **TABEE Assessment Policy** per curriculum and academic year, like the CLO–PI mapping,
 so a year can try new values without changing past results. A new year starts as a copy of the previous
 year's policy. Reports read the policy of the year they show and stop with a message when none exists.
-Capstone-only settings (advisor / peer / self weights, spread factor, complexity rules) are in the
+Capstone-only settings (advisor / peer / self weights, complexity rules) are in the
 Capstone Plan, not here.
 
 | Setting                     | Initial value                                                                                                                                                                                                |
@@ -224,7 +223,7 @@ next starts. Old `EDU`/`CAP` doctypes stay until phase 7, so nothing breaks whil
 | 2 | TABEE core: PO, TK, PI (import from the PI design sheet), Assessment Policy, Course Portfolio with workflow and field ownership, Score Collection, validation. Built 2026-12-13 on ic2-dev (not yet committed). |
 | 3 | TABEE reports: CLO Results, PI Analysis, PI Executive Summary, Mapping Change, Student Progress. Built 2026-12-13 on ic2-dev (not yet committed). |
 | 4 | Indirect: Survey Instrument, Exit Survey invitations and responses, Indirect Assessment (Manual and In-system). Built 2026-12-14 on ic2-dev (not yet committed). |
-| 5 | Capstone: groups and import, advisor load, exam sessions, rounds, Capstone Plan, evaluations, CLO scoring, submissions and PDF compression, Complexity Review and print format. |
+| 5 | Capstone: groups and import, advisor load, project tracks, rounds, Capstone Plan, evaluations, CLO scoring, submissions and PDF compression, Complexity Review and print format. Built 2026-12-14 on ic2-dev (not yet committed); the complex-problem print format is a report for now. |
 | 6 | Frontend (Vue + Tailwind + daisyUI + TanStack Query + jspreadsheet; no frappe-ui): faculty syllabus and results forms, evaluator sheets, Exit Survey page; Word output with docxtpl. |
 | 7 | Migration: import the CSVs, retire old doctypes and `edu_ie`, remove `ie_capstone_project`, verify; then repeat on ic2-prod. |
 
@@ -438,6 +437,81 @@ Phase 4 as built (TABEE sidebar → Indirect; staff roles only, Instructor can r
   or whichever exists alone. **Pass/fail is judged on the direct % only** (decided 2026-12-14); the
   indirect and overall averages are for information.
 
+Phase 5 as built (Capstone sidebar and dock icon; staff roles only). Evaluator and student sheets are
+phase 6; their server side is ready.
+
+- **Setup:** Capstone Year Setting per academic year (advisor soft limit 3, group size 2–6); TABEE
+  Complexity Criterion with the 7 TABEE characteristics from the Capstone Design regulation (criterion 1
+  mandatory); Capstone External Evaluator.
+- **Capstone Plan** as designed. A new plan starts with the initial IE-Project fields (committee:
+  Result pass/fail, Grade, Report 0–5, Comment; advisor: Grade per student; external: Comment) and
+  Report and Slides submissions. **Fill Course Portfolio** copies the CLOs and sets the plan to Capstone
+  Tools 100%. **Copy to Another Year**. CP-BA-IEL-2023-2569 is loaded from TABEE_1_255491: 13 CLOs with
+  PIs and 22 CLO × round rows ("ที่ปรึกษา และ กรรมการ" = advisor + committee; "ที่ปรึกษา และ สมาชิก" =
+  advisor + peer + self). PI 11.8 (2) is assigned to 255491 but no CLO carries it. No CLO is ticked for the
+  external committee yet.
+- **The TABEE Assessment Policy** no longer has the capstone weights and complexity fields (columns
+  dropped).
+- **Capstone Group** (one run: curriculum, year, semester): sections from the shared Section list,
+  shown as `701` or `706-707`; checks as planned. **Import Groups** on the group list: paste from Excel,
+  preview (errors, warnings including advisors over the soft limit), then import; a group whose sections
+  match an existing group of the run updates it. **Advisor Load** report (groups, students, co-advised,
+  soft limit).
+- **Capstone Project Track** (replaced the Exam Session, 2026-12-14): 3–4 projects with similar topics
+  and their committee, for the whole run. Committee rows (departmental faculty or external evaluator)
+  say which rounds they cover (All Rounds or one round, for example the external committee at Final).
+  Each committee row is Role + Member: a Dynamic Link whose DocType (IE Faculty or Capstone External
+  Evaluator) follows the role; Capstone Evaluation (Evaluator) and Complexity Review (Reviewer) use the
+  same pattern (decided 2026-12-14).
+  Option **Advisors of other projects also serve as departmental committee** adds the advisor pool (the
+  distinct advisors and co-advisors of the track's projects) to every other project's committee; an
+  advisor can also simply be typed into the committee list. Nobody is committee for a project they
+  advise or co-advise. **Create Rounds** (choose the round) makes a round for each project without one;
+  re-rounds come from the failed round and keep its track. **Send Evaluator Links** (choose the round):
+  one link per evaluator with pending evaluations in the track, covering all their evaluations of the run
+  and round type, shown once with a CSV, emailed when an address exists.
+- **Capstone Round:** copies members from the group, committee from the track and its part of the
+  plan (CLO rows, IE-Project fields, required submissions); creates the evaluations (one per evaluator:
+  each committee member, the advisor and the co-advisor, each student when peer/self CLOs are assessed) and, in the plan's
+  complexity round, one Complexity Review per group and reviewer (once a year). Actions: **Record
+  Decision** (shows each committee member's pass/fail and the majority), **Clear Decision**, **Create
+  Re-round** (same group and track, after a confirmation), **Update Evaluations** (adds missing ones and
+  brings pending ones in step with the round).
+- **Member changes and rounds** (decided 2026-12-14): a round's members are fixed when it is created.
+  While a group has an open round, its members and sections cannot change (group form and import);
+  the message asks to cancel or finish the round first. **Cancel Round** (open rounds, reason required)
+  cancels all its evaluations and complexity reviews, submitted ones included (kept as a record; nothing
+  of it counts). Then staff change the members and **Restart
+  Round** (or Create Rounds on the track) makes the next attempt, for example Proposal-2, with
+  "Replaces" pointing at the cancelled round; re-rounds and restarts share the attempt count. Everyone
+  evaluates the restarted round again. A student removed from their group and active in no other group
+  of the run has left the course: neither scored nor pending. Group size: more than the maximum is an
+  error, fewer than the minimum a warning.
+- **Group members:** while the group is **Forming** the member table is edited freely. Once it is
+  **Advisor Confirmed** (or Withdrawn) rows cannot be added or deleted by hand: **Add Member** (student,
+  section, date, reason → Added On, Reason Added) and **Remove Member** (date, reason → kept as Removed)
+  record every change on the row; a removed student added again is made active on their row. The import
+  does the same for a confirmed group ("Added by import", "Not in the latest import"). A member's
+  section can still be corrected.
+- **Capstone Evaluation:** its Scores table is prefilled with one row per cell (student, field, CLO,
+  empty value) from the round (see `rounds.expected_cells`) and kept in step while pending; values are checked
+  per cell type; **Submit Evaluation** requires every required cell; staff can **Reopen** while the round
+  is open. Guest API for the sheet: `ie_edu.capstone.sheet.get_sheet(token)`, `save_sheet(token,
+  evaluation, values, submit)`, `download_submission(token, submission)`.
+- **CLO scores:** `ie_edu.capstone.scoring` as planned. A student who was removed in their latest round
+  has left the course: neither scored nor pending. On the 255491 portfolio (Results Draft), **Compute
+  Capstone CLO Scores** writes one Score Collection (source Capstone) per CLO, raw score = decimal score,
+  replacing earlier ones by cancel and amend, and sets each CLO result to Capstone Tools / "See detailed
+  assessment table". Submit Results is refused while any student is pending.
+- **Complexity Review:** one item per active criterion; justification required when met; the review
+  passes with every mandatory criterion and at least the plan's minimum; the group's result is the
+  majority of submitted reviews. **Complex Problem Check** report: criteria × projects, each cell met /
+  reviews, then reviews passed and the project result.
+- **Capstone Submission:** PDF only, private files only; uploaded by/on recorded; staff may enter
+  submitted on and days late. Nightly job (`daily_long`) compresses pending files with Ghostscript as
+  planned (300 s limit per file; status Compressed / Not Smaller / Failed with a note; File size and hash
+  updated). `max_file_size` is 100 MB on ic2-dev; Ghostscript is installed on ic2-dev (check ic2-prod).
+
 Shared pieces (sidebar, `Instructor` role, one-time links) live in the Academics module; `edu_ie` is not
 renamed, only deleted in phase 7.
 
@@ -625,17 +699,17 @@ re-round; only the passed attempt counts toward CLOs.
 **A run of the course** is one opening of 255491 in an academic year and semester (for example 2569/1).
 Everything of a run belongs to that run's portfolio, even when a group on "hold" finishes its rounds in a
 later calendar semester. A second-semester opening is a separate run with its own students, groups,
-sessions and portfolio. Groups are fixed to their run when created, and each run uses its year's
+tracks and portfolio. Groups are fixed to their run when created, and each run uses its year's
 Capstone Plan.
 
 ### Records
 
 | Doctype                     | Holds                                                                                                                                                                                                                                                                                                                                         |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Capstone Exam Session       | run (academic year, semester), round type, date, room, departmental committee, external committee, groups in the session (all from that run)                                                                                                                                                                                                                                                     |
+| Capstone Project Track      | run (curriculum, academic year, semester), track name, projects (3–4 groups with similar topics), committee (departmental faculty and external evaluators, each for all rounds or one round), option: advisors of other projects serve as departmental committee |
 | Capstone Round              | group, round type, attempt no., re-round of (failed round), **members** (copied from the group when the round is created; each with status active / removed, removed on, reason), advisor, departmental committee, external committee, evaluations (copied from the Capstone Plan), **decision** (pass / fail, decided on, note: entered by staff) |
 | Capstone Plan               | curriculum, academic year; everything about how capstone is assessed that year (see Capstone Plan below). Replaces the earlier Round Template and Assessment Plan drafts |
-| Capstone Evaluation         | round, evaluator, evaluator role, kind; generated from the round; one per evaluator per evaluation                                                                                                                                                                                                                                            |
+| Capstone Evaluation         | round, evaluator, evaluator role, kind; generated from the round; one per evaluator per round (IE-Project and TABEE cells together, as on the sheet)                                                                                                                                                                                                                                            |
 | Capstone External Evaluator | name, organization, email; for external committee members without a Frappe account                                                                                                                                                                                                                                                            |
 | ↳ Evaluation entry          | target (group or student), field, value                                                                                                                                                                                                                                                                                                       |
 
@@ -655,7 +729,7 @@ by round type (Proposal / Progressive / Final); Frappe child tables cannot nest.
 | IE-Project Evaluation                                      | round, evaluator, field label, type (pass/fail, letter grade, number with min–max, text), applies to (group / each student), required                             |
 | Complexity Review                                          | round (Proposal), evaluators (departmental committee, advisor; external committee optional)                                                                       |
 | Submissions                                                | round, document type (initially Report and Slides, PDF), required                                                                                                 |
-| Scoring                                                    | advisor / peer / self weights (80 / 15 / 5, must total 100), spread factor k, minimum complexity criteria (4, including criterion 1), complexity aggregation (majority of reviews; even split undecided) |
+| Scoring                                                    | advisor / peer / self weights (80 / 15 / 5, must total 100), minimum complexity criteria (4, including criterion 1), complexity aggregation (majority of reviews; even split undecided) |
 
 - **Who is scored follows from the evaluator:** departmental and external committee score the group;
   advisor, self and peers score each student. TABEE needs no separate evaluation rows.
@@ -695,10 +769,10 @@ round.
 
 ### Workflow
 
-1. Staff create an exam session, add groups and the departmental and external committee members; the system creates a Capstone Round per group
-   and its Capstone Evaluations.
+1. Staff create a project track for 3–4 projects with similar topics and its committee; for each round
+   (Proposal, Progressive, Final) **Create Rounds** makes a Capstone Round per project with its evaluations.
 2. Each evaluator gets **one link per round type and academic year**, covering all their assignments:
-   a committee member (departmental or external) sees one row per group across their sessions; an advisor with two groups sees both
+   a committee member (departmental or external) sees one row per group across their tracks; an advisor with two groups sees both
    groups, a row per student, grouped by group; a student sees a row per groupmate and one for themself.
 3. Evaluators fill a jspreadsheet grid (same component as the faculty forms). IE-Project and TABEE
    columns sit side by side so each evaluator fills one sheet.
@@ -740,14 +814,12 @@ to the round, so a re-round has its own files and the failed round keeps the old
 Members are copied into each round when it is created, so later changes to the group do not rewrite
 past rounds.
 
-- **A member leaves during a round:** staff mark them removed in the round, with a date and reason.
-  Their pending evaluations are cancelled (kept, not deleted) and their student link is revoked. Peer
-  scores given by or to them in that round are dropped, so a conflict does not affect the others. The
-  remaining members are scored as usual; the spread formula uses only active members.
+- **A member leaves or joins during a round:** staff cancel the round, change the group's members, and
+  restart the round; everyone evaluates it again (see Phase 5 as built).
 - **A member leaves between rounds:** nothing changes in finished rounds; the group's next rounds copy
   the new member list.
-- **A new group forms mid-term:** staff create the group and its rounds (any round type, any exam
-  session). It needs its own Complexity Review, since it is a new project.
+- **A new group forms mid-term:** staff create the group and its rounds (any round type, in a project
+  track). It needs its own Complexity Review, since it is a new project.
 - **Advisor changes:** the round keeps the advisor at creation; staff can reassign a pending advisor
   evaluation to the new advisor.
 - **Withdrawn students (W):** same as leaving, with reason "withdrawn".
@@ -762,7 +834,8 @@ For each CLO, in each passed round:
 
 1. μ = mean of the group scores from every committee member who scored the CLO, departmental and
    external alike (an external member counts as one more committee member).
-2. r_i = advisor weight × advisor score + peer weight × mean peer score + self weight × self score
+2. r_i = advisor weight × advisor score (mean of advisor and co-advisor when both scored) + peer weight ×
+   mean peer score + self weight × self score
    (weights in the year's Capstone Plan, first year 80% / 15% / 5%, must total 100). Only the
    evaluators the plan ticks for the CLO in that round count; when a ticked score is missing (for
    example no self-rating), the remaining weights are scaled back to 100%.
@@ -805,9 +878,16 @@ Columns come from the round's evaluations, so a Capstone Plan change adds or rem
   capstone weights and complexity settings move there from the TABEE Assessment Policy; rounds copy the
   plan when created; advisor limit and group size stay in Capstone settings per year.
 - Complexity Review result: majority of reviews; an even split is undecided.
-- Group changes: members are copied per round; peer scores given by or to a member who leaves
-  mid-round are dropped; when a student has repeated a round type, only the latest passed round counts.
-- One exam session per run: sessions never mix groups from different runs.
+- Group changes: members are copied per round and fixed; no member change while a round is open (cancel
+  the round, change members, restart it; everything is evaluated again); when a student has repeated a
+  round type, only the latest passed round counts.
+- One project track per group of projects, for the whole run; tracks never mix runs.
+- Committee per project = the track's committee for that round + (optionally) the other projects'
+  advisors and co-advisors, never a project's own advisors. Their pass/fail votes count in the majority.
+- The co-advisor is treated like the advisor: individual TABEE scores (averaged with the advisor's),
+  IE-Project grade (both recorded, not averaged), complexity review, and committee for other projects.
+- The advisor's IE-Project grade is one grade for the group with an optional different grade per member
+  (Applies To "Group, per member optional"; an empty member cell means the group grade).
 - **Results wait for every group.** A staff action "Compute Capstone CLO Scores" on the 255491 portfolio
   can run at any time: it scores students whose required rounds have all passed, lists the pending
   ones, and recalculates its score collections on each run. Submit Results is refused while any
@@ -822,8 +902,8 @@ Columns come from the round's evaluations, so a Capstone Plan change adds or rem
 
 Draft as of 2026-12-13. Today students form a group, contact an advisor, and tell staff when the advisor
 agrees; a staff member tracks this in Excel. The capstone course (255491) has one section per group, or
-more for a large group (a group of 6 uses 2 sections so faculty load is counted correctly). Capstone runs
-over two semesters and keeps the same sections.
+more for a large group (a group of 6 uses 2 sections so faculty load is counted correctly). On paper a
+run of the course is one semester; groups on "hold" finish later but stay in their run.
 
 ### Advisors
 
@@ -835,8 +915,8 @@ Advisors and co-advisors link to `IE Faculty` (app `ie_custom`), whose name is t
 - A group has 2–6 students and one or more sections, **assigned by staff by hand** (ranges differ by
   curriculum and program, so there is no automatic assignment).
 - Each member row holds the section that student registers in; with one section, it fills itself.
-- The group is shown by its sections, for example `701` or `706–707`.
-- A group lasts the academic year (both semesters) with the same sections.
+- The group is shown by its sections, for example `701` or `706-707`.
+- A group belongs to one run of the course (academic year + semester), as decided under Capstone rounds.
 - Checks: 2–6 active members; no student in two groups in one year; a section belongs to only one group
   per curriculum and year; each member's section is one of the group's sections.
 

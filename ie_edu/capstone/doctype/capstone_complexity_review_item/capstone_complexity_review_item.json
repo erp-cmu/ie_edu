@@ -1,0 +1,74 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "creation": "2026-12-14 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "criterion",
+  "number",
+  "description",
+  "mandatory",
+  "meets",
+  "justification"
+ ],
+ "fields": [
+  {
+   "fieldname": "criterion",
+   "fieldtype": "Link",
+   "label": "Criterion",
+   "options": "TABEE Complexity Criterion",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "number",
+   "fieldtype": "Int",
+   "label": "No.",
+   "read_only": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 5
+  },
+  {
+   "fieldname": "mandatory",
+   "fieldtype": "Check",
+   "label": "Mandatory",
+   "read_only": 1
+  },
+  {
+   "fieldname": "meets",
+   "fieldtype": "Check",
+   "label": "Meets",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "justification",
+   "fieldtype": "Small Text",
+   "label": "Justification",
+   "in_list_view": 1,
+   "columns": 3
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-14 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Capstone",
+ "name": "Capstone Complexity Review Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1
+}

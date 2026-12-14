@@ -2,8 +2,8 @@
 # For license information, please see license.txt
 
 # import frappe
-from frappe.model.document import Document
 import frappe
+from frappe.model.document import Document
 
 
 class EDUPO(Document):
@@ -24,4 +24,6 @@ class EDUPO(Document):
 	def autoname(self):
 		self.name = f"{self.curriculum}-PO-{self.po_number}"
 		if frappe.db.exists("EDU PO", self.name):
-			frappe.throw(f"{self.curriculum}-PO-{self.po_number} already exists. Please change the number or curriculum.")
+			frappe.throw(
+				f"{self.curriculum}-PO-{self.po_number} already exists. Please change the number or curriculum."
+			)

@@ -152,6 +152,10 @@ after_install = "ie_edu.setup.after_install"
 # Scheduled Tasks
 # ---------------
 
+scheduler_events = {
+	"daily_long": ["ie_edu.capstone.compress.run"],
+}
+
 # scheduler_events = {
 # 	"all": [
 # 		"ie_edu.tasks.all"

@@ -1,0 +1,223 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "creation": "2026-12-14 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "curriculum",
+  "academic_year",
+  "semester",
+  "course",
+  "column_break_1",
+  "sections_label",
+  "status",
+  "source",
+  "complexity_result",
+  "title",
+  "project_section",
+  "project_title",
+  "column_break_2",
+  "advisor",
+  "advisor_name",
+  "co_advisor",
+  "co_advisor_name",
+  "people_section",
+  "sections",
+  "members"
+ ],
+ "fields": [
+  {
+   "fieldname": "curriculum",
+   "fieldtype": "Link",
+   "label": "Curriculum",
+   "options": "Curriculum",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "academic_year",
+   "fieldtype": "Link",
+   "label": "Academic Year",
+   "options": "Academic Year",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "semester",
+   "fieldtype": "Select",
+   "label": "Semester",
+   "options": "1\n2\n3",
+   "reqd": 1,
+   "default": "1",
+   "in_standard_filter": 1,
+   "description": "The run of the course: everything of the group belongs to this semester's portfolio."
+  },
+  {
+   "fieldname": "course",
+   "fieldtype": "Link",
+   "label": "Course",
+   "options": "Course",
+   "reqd": 1,
+   "default": "255491"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sections_label",
+   "fieldtype": "Data",
+   "label": "Sections",
+   "read_only": 1,
+   "in_list_view": 1,
+   "bold": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Forming\nAdvisor Confirmed\nWithdrawn",
+   "default": "Advisor Confirmed",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "label": "Source",
+   "options": "Manual\nImport\nMatching",
+   "default": "Manual",
+   "read_only": 1
+  },
+  {
+   "fieldname": "complexity_result",
+   "fieldtype": "Select",
+   "label": "Complex Problem",
+   "options": "\nPass\nFail\nUndecided",
+   "read_only": 1,
+   "in_list_view": 1,
+   "description": "From the submitted Complexity Reviews: majority of reviews."
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "hidden": 1
+  },
+  {
+   "fieldname": "project_section",
+   "fieldtype": "Section Break",
+   "label": "Project"
+  },
+  {
+   "fieldname": "project_title",
+   "fieldtype": "Small Text",
+   "label": "Project Title",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "advisor",
+   "fieldtype": "Link",
+   "label": "Advisor",
+   "options": "IE Faculty",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "advisor_name",
+   "fieldtype": "Data",
+   "label": "Advisor Name",
+   "read_only": 1,
+   "fetch_from": "advisor.full_name_th",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "co_advisor",
+   "fieldtype": "Link",
+   "label": "Co-advisor",
+   "options": "IE Faculty"
+  },
+  {
+   "fieldname": "co_advisor_name",
+   "fieldtype": "Data",
+   "label": "Co-advisor Name",
+   "read_only": 1,
+   "fetch_from": "co_advisor.full_name_th"
+  },
+  {
+   "fieldname": "people_section",
+   "fieldtype": "Section Break",
+   "label": "Sections and Members"
+  },
+  {
+   "fieldname": "sections",
+   "fieldtype": "Table MultiSelect",
+   "label": "Sections",
+   "options": "Capstone Group Section",
+   "reqd": 1
+  },
+  {
+   "fieldname": "members",
+   "fieldtype": "Table",
+   "label": "Members",
+   "options": "Capstone Group Member"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-14 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Capstone",
+ "name": "Capstone Group",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "EDU Manager",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Instructor",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "print": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "sections_label",
+ "sort_order": "ASC",
+ "states": [],
+ "autoname": "format:CG-{academic_year}-{semester}-{###}",
+ "naming_rule": "Expression",
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "sections_label,project_title,advisor",
+ "track_changes": 1,
+ "description": "A capstone project group in one run of the course (academic year + semester)."
+}

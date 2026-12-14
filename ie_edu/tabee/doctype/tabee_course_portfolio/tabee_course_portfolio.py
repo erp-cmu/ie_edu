@@ -474,6 +474,31 @@ class TABEECoursePortfolio(Document):
 			row.idx = i
 		self._move(("Syllabus Submitted",), "Results Draft")
 
+	def _capstone_problems(self) -> list[str]:
+		from ie_edu.capstone import scoring
+
+		if not scoring.portfolio_is_capstone(self):
+			return []
+		pending = scoring.pending_students(self)
+		if pending:
+			return [_("{0} capstone students have not passed every round yet").format(len(pending))]
+		return []
+
+	@frappe.whitelist()
+	def compute_capstone_scores(self) -> dict:
+		"""Staff: recompute the capstone Score Collections from the passed rounds."""
+		from ie_edu.capstone import scoring
+
+		if not is_manager():
+			frappe.throw(_("Only staff can compute capstone scores."), frappe.PermissionError)
+		return scoring.write_score_collections(self.name)
+
+	@frappe.whitelist()
+	def is_capstone(self) -> bool:
+		from ie_edu.capstone import scoring
+
+		return scoring.portfolio_is_capstone(self)
+
 	@frappe.whitelist()
 	def submit_results(self):
 		self._require(coordinator=True)
@@ -504,6 +529,7 @@ class TABEECoursePortfolio(Document):
 			problems.append(
 				_("the assessment plan changed since the syllabus was submitted; give the reason")
 			)
+		problems += self._capstone_problems()
 		if problems:
 			frappe.throw(_("Cannot submit the results: {0}.").format("; ".join(problems)))
 		self._move(("Results Draft",), "Results Submitted")

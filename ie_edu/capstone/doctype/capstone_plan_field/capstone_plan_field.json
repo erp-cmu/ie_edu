@@ -1,0 +1,101 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "creation": "2026-12-14 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "round_type",
+  "evaluator",
+  "label",
+  "field_type",
+  "min_value",
+  "max_value",
+  "applies_to",
+  "required"
+ ],
+ "fields": [
+  {
+   "fieldname": "round_type",
+   "fieldtype": "Select",
+   "label": "Round",
+   "options": "All Rounds\nProposal\nProgressive\nFinal",
+   "default": "All Rounds",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "evaluator",
+   "fieldtype": "Select",
+   "label": "Evaluator",
+   "options": "Departmental Committee\nAdvisor\nExternal Committee",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "label",
+   "fieldtype": "Data",
+   "label": "Label",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "field_type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Pass/Fail\nLetter Grade\nNumber\nText",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "min_value",
+   "fieldtype": "Float",
+   "label": "Min",
+   "in_list_view": 1,
+   "columns": 1,
+   "depends_on": "eval:doc.field_type=='Number'"
+  },
+  {
+   "fieldname": "max_value",
+   "fieldtype": "Float",
+   "label": "Max",
+   "in_list_view": 1,
+   "columns": 1,
+   "depends_on": "eval:doc.field_type=='Number'"
+  },
+  {
+   "fieldname": "applies_to",
+   "fieldtype": "Select",
+   "label": "Applies To",
+   "options": "Group\nGroup, per member optional\nEach Student",
+   "default": "Group",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "required",
+   "fieldtype": "Check",
+   "label": "Required",
+   "in_list_view": 1,
+   "columns": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-14 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Capstone",
+ "name": "Capstone Plan Field",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1
+}

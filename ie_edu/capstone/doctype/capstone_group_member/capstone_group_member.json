@@ -1,0 +1,100 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "creation": "2026-12-14 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "student",
+  "student_name",
+  "section",
+  "status",
+  "added_on",
+  "add_reason",
+  "removed_on",
+  "reason"
+ ],
+ "fields": [
+  {
+   "fieldname": "student",
+   "fieldtype": "Link",
+   "label": "Student",
+   "options": "Student",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "student_name",
+   "fieldtype": "Data",
+   "label": "Student Name",
+   "read_only": 1,
+   "fetch_from": "student.full_name_th",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "section",
+   "fieldtype": "Link",
+   "label": "Section",
+   "options": "Section",
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "One of the group's sections; filled in when the group has one."
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Active\nRemoved",
+   "default": "Active",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "added_on",
+   "fieldtype": "Date",
+   "label": "Added On",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "add_reason",
+   "fieldtype": "Data",
+   "label": "Reason Added",
+   "read_only": 1
+  },
+  {
+   "fieldname": "removed_on",
+   "fieldtype": "Date",
+   "label": "Removed On",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Data",
+   "label": "Reason Removed",
+   "read_only": 1,
+   "in_list_view": 0,
+   "columns": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-14 23:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Capstone",
+ "name": "Capstone Group Member",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1
+}

@@ -1,0 +1,170 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "creation": "2026-12-14 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "round",
+  "group",
+  "round_type",
+  "academic_year",
+  "semester",
+  "column_break_1",
+  "evaluator_role",
+  "evaluator_type",
+  "evaluator",
+  "evaluator_name",
+  "status",
+  "submitted_on",
+  "entries_section",
+  "entries"
+ ],
+ "fields": [
+  {
+   "fieldname": "round",
+   "fieldtype": "Link",
+   "label": "Round",
+   "options": "Capstone Round",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "group",
+   "fieldtype": "Link",
+   "label": "Group",
+   "options": "Capstone Group",
+   "read_only": 1,
+   "fetch_from": "round.group"
+  },
+  {
+   "fieldname": "round_type",
+   "fieldtype": "Data",
+   "label": "Round Type",
+   "read_only": 1,
+   "fetch_from": "round.round_type",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "academic_year",
+   "fieldtype": "Data",
+   "label": "Academic Year",
+   "read_only": 1,
+   "fetch_from": "round.academic_year"
+  },
+  {
+   "fieldname": "semester",
+   "fieldtype": "Data",
+   "label": "Semester",
+   "read_only": 1,
+   "fetch_from": "round.semester"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "evaluator_role",
+   "fieldtype": "Select",
+   "label": "Evaluator Role",
+   "options": "Departmental Committee\nExternal Committee\nAdvisor\nStudent",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "evaluator_type",
+   "fieldtype": "Link",
+   "label": "Evaluator Type",
+   "options": "DocType",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "evaluator",
+   "fieldtype": "Dynamic Link",
+   "label": "Evaluator",
+   "options": "evaluator_type",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "evaluator_name",
+   "fieldtype": "Data",
+   "label": "Evaluator",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Pending\nSubmitted\nCancelled",
+   "default": "Pending",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "submitted_on",
+   "fieldtype": "Datetime",
+   "label": "Submitted On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "entries_section",
+   "fieldtype": "Section Break",
+   "label": "Scores"
+  },
+  {
+   "fieldname": "entries",
+   "fieldtype": "Table",
+   "label": "Entries",
+   "options": "Capstone Evaluation Entry"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-15 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Capstone",
+ "name": "Capstone Evaluation",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "EDU Manager",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:CE-{#######}",
+ "naming_rule": "Expression",
+ "title_field": "evaluator_name",
+ "track_changes": 1,
+ "description": "What one evaluator gives in one round: IE-Project fields and TABEE CLO scores. Generated from the round."
+}

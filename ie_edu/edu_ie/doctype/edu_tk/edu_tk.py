@@ -2,8 +2,9 @@
 # For license information, please see license.txt
 
 # import frappe
-from frappe.model.document import Document
 import frappe
+from frappe.model.document import Document
+
 
 class EDUTK(Document):
 	# begin: auto-generated types
@@ -23,4 +24,6 @@ class EDUTK(Document):
 	def autoname(self):
 		self.name = f"{self.curriculum}-TK-{self.tk_number}"
 		if frappe.db.exists("EDU TK", self.name):
-			frappe.throw(f"{self.curriculum}-TK-{self.tk_number} already exists. Please change the number or curriculum.")
+			frappe.throw(
+				f"{self.curriculum}-TK-{self.tk_number} already exists. Please change the number or curriculum."
+			)

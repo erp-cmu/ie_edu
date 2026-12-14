@@ -16,13 +16,7 @@
   "direct_weight",
   "indirect_weight",
   "column_break_2",
-  "survey_conversion",
-  "capstone_section",
-  "advisor_weight",
-  "peer_weight",
-  "column_break_3",
-  "complexity_min_criteria",
-  "complexity_aggregation"
+  "survey_conversion"
  ],
  "fields": [
   {
@@ -107,47 +101,11 @@
    "label": "Survey Conversion",
    "options": "Linear to 0-4",
    "default": "Linear to 0-4"
-  },
-  {
-   "fieldname": "capstone_section",
-   "fieldtype": "Section Break",
-   "label": "Capstone"
-  },
-  {
-   "fieldname": "advisor_weight",
-   "fieldtype": "Percent",
-   "label": "Advisor Weight",
-   "default": "80",
-   "description": "Within a student's individual capstone score."
-  },
-  {
-   "fieldname": "peer_weight",
-   "fieldtype": "Percent",
-   "label": "Peer Weight",
-   "default": "20"
-  },
-  {
-   "fieldname": "column_break_3",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "complexity_min_criteria",
-   "fieldtype": "Int",
-   "label": "Minimum Complexity Criteria",
-   "default": "4",
-   "description": "Including criterion 1"
-  },
-  {
-   "fieldname": "complexity_aggregation",
-   "fieldtype": "Select",
-   "label": "Complexity Aggregation",
-   "options": "Majority of reviews",
-   "default": "Majority of reviews"
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-13 16:00:00.000000",
+ "modified": "2026-12-14 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "TABEE",
  "name": "TABEE Assessment Policy",

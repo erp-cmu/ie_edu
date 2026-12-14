@@ -1,0 +1,231 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "creation": "2026-12-14 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "curriculum",
+  "academic_year",
+  "column_break_1",
+  "course",
+  "clo_tab",
+  "clos",
+  "clo_assessments",
+  "ie_tab",
+  "ie_fields",
+  "submissions",
+  "complexity_section",
+  "complexity_round",
+  "complexity_min_criteria",
+  "complexity_aggregation",
+  "column_break_2",
+  "complexity_advisor",
+  "complexity_committee",
+  "complexity_external",
+  "scoring_tab",
+  "advisor_weight",
+  "peer_weight",
+  "self_weight",
+  "column_break_3",
+  "scoring_note"
+ ],
+ "fields": [
+  {
+   "fieldname": "curriculum",
+   "fieldtype": "Link",
+   "label": "Curriculum",
+   "options": "Curriculum",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "academic_year",
+   "fieldtype": "Link",
+   "label": "Academic Year",
+   "options": "Academic Year",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "course",
+   "fieldtype": "Link",
+   "label": "Course",
+   "options": "Course",
+   "reqd": 1,
+   "default": "255491"
+  },
+  {
+   "fieldname": "clo_tab",
+   "fieldtype": "Tab Break",
+   "label": "CLOs"
+  },
+  {
+   "fieldname": "clos",
+   "fieldtype": "Table",
+   "label": "CLOs",
+   "options": "Capstone Plan CLO"
+  },
+  {
+   "fieldname": "clo_assessments",
+   "fieldtype": "Table",
+   "label": "CLO Assessment",
+   "options": "Capstone Plan CLO Assessment",
+   "description": "The detailed assessment table of TABEE_1: one row per CLO per round where it is assessed."
+  },
+  {
+   "fieldname": "ie_tab",
+   "fieldtype": "Tab Break",
+   "label": "IE-Project"
+  },
+  {
+   "fieldname": "ie_fields",
+   "fieldtype": "Table",
+   "label": "IE-Project Evaluation",
+   "options": "Capstone Plan Field"
+  },
+  {
+   "fieldname": "submissions",
+   "fieldtype": "Table",
+   "label": "Submissions",
+   "options": "Capstone Plan Submission"
+  },
+  {
+   "fieldname": "complexity_section",
+   "fieldtype": "Section Break",
+   "label": "Complexity Review"
+  },
+  {
+   "fieldname": "complexity_round",
+   "fieldtype": "Select",
+   "label": "Round",
+   "options": "Proposal\nProgressive\nFinal",
+   "default": "Proposal"
+  },
+  {
+   "fieldname": "complexity_min_criteria",
+   "fieldtype": "Int",
+   "label": "Minimum Criteria Met",
+   "default": "4",
+   "description": "Including the mandatory criterion 1."
+  },
+  {
+   "fieldname": "complexity_aggregation",
+   "fieldtype": "Select",
+   "label": "Project Result",
+   "options": "Majority of reviews",
+   "default": "Majority of reviews",
+   "description": "Each review passes or fails on its own; the project passes when more than half pass, fails when more than half fail, undecided on an even split."
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "complexity_advisor",
+   "fieldtype": "Check",
+   "label": "Advisor Reviews",
+   "default": "1"
+  },
+  {
+   "fieldname": "complexity_committee",
+   "fieldtype": "Check",
+   "label": "Departmental Committee Reviews",
+   "default": "1"
+  },
+  {
+   "fieldname": "complexity_external",
+   "fieldtype": "Check",
+   "label": "External Committee Reviews"
+  },
+  {
+   "fieldname": "scoring_tab",
+   "fieldtype": "Tab Break",
+   "label": "Scoring"
+  },
+  {
+   "fieldname": "advisor_weight",
+   "fieldtype": "Percent",
+   "label": "Advisor Weight",
+   "default": "80"
+  },
+  {
+   "fieldname": "peer_weight",
+   "fieldtype": "Percent",
+   "label": "Peer Weight",
+   "default": "15"
+  },
+  {
+   "fieldname": "self_weight",
+   "fieldtype": "Percent",
+   "label": "Self Weight",
+   "default": "5"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "scoring_note",
+   "fieldtype": "HTML",
+   "label": "Scoring",
+   "options": "<p class='text-muted small'>Individual score r = weighted mean of the advisor, mean peer and self scores the CLO Assessment ticks (missing ones are left out and the weights rescaled). Student score s = μ + k·(r − mean r), where μ is the mean committee score and k ≤ 1 keeps every score within 0–4. No committee score: s = r. Same for whole group: s = μ.</p>"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-14 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Capstone",
+ "name": "Capstone Plan",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "EDU Manager",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Instructor",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "print": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:CP-{curriculum}-{academic_year}",
+ "naming_rule": "Expression",
+ "track_changes": 1,
+ "description": "How capstone is assessed in one curriculum and year: CLOs, the CLO × round table, IE-Project fields, submissions, complexity review and scoring."
+}

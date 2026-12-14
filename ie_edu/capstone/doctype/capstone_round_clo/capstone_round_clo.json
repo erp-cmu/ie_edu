@@ -1,0 +1,98 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "creation": "2026-12-14 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "clo_number",
+  "pi",
+  "same_for_group",
+  "advisor",
+  "committee",
+  "external",
+  "peer",
+  "self_rating",
+  "artifact"
+ ],
+ "fields": [
+  {
+   "fieldname": "clo_number",
+   "fieldtype": "Int",
+   "label": "CLO",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "pi",
+   "fieldtype": "Link",
+   "label": "PI",
+   "options": "TABEE PI",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "same_for_group",
+   "fieldtype": "Check",
+   "label": "Same for Group",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "advisor",
+   "fieldtype": "Check",
+   "label": "Advisor",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "committee",
+   "fieldtype": "Check",
+   "label": "Dept. Committee",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "external",
+   "fieldtype": "Check",
+   "label": "External",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "peer",
+   "fieldtype": "Check",
+   "label": "Peer",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "self_rating",
+   "fieldtype": "Check",
+   "label": "Self",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "artifact",
+   "fieldtype": "Small Text",
+   "label": "Assessed On",
+   "in_list_view": 1,
+   "columns": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-14 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Capstone",
+ "name": "Capstone Round CLO",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1
+}

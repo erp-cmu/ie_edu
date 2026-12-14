@@ -17,10 +17,6 @@ class TABEEAssessmentPolicy(Document):
 			frappe.throw(_("Pass Rate must be 0 to 100%."))
 		if round((self.direct_weight or 0) + (self.indirect_weight or 0), 6) != 100:
 			frappe.throw(_("Direct and Indirect Weight must add up to 100%."))
-		if round((self.advisor_weight or 0) + (self.peer_weight or 0), 6) != 100:
-			frappe.throw(_("Advisor and Peer Weight must add up to 100%."))
-		if not 1 <= (self.complexity_min_criteria or 0) <= 7:
-			frappe.throw(_("Minimum Complexity Criteria must be 1 to 7."))
 
 
 @frappe.whitelist()

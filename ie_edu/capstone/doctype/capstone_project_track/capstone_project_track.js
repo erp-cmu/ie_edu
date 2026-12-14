@@ -1,0 +1,58 @@
+// Copyright (c) 2026, IE and contributors
+// For license information, please see license.txt
+
+const ROUND_TYPES = "Proposal\nProgressive\nFinal";
+
+frappe.ui.form.on("Capstone Project Track", {
+	setup(frm) {
+		frm.set_query("group", "projects", () => ({
+			filters: {
+				curriculum: frm.doc.curriculum,
+				academic_year: frm.doc.academic_year,
+				semester: frm.doc.semester,
+				status: ["!=", "Withdrawn"],
+			},
+		}));
+	},
+	refresh(frm) {
+		if (frm.is_new()) return;
+		frm.add_custom_button(__("Create Rounds"), () =>
+			frappe.prompt(
+				{ fieldname: "round_type", fieldtype: "Select", options: ROUND_TYPES, label: __("Round"), reqd: 1 },
+				(v) =>
+					frm.call("create_rounds", v).then((r) =>
+						frappe.show_alert(__("{0} rounds created; projects that already have this round were skipped.", [r.message])),
+					),
+				__("Create Rounds"),
+			), __("Action"));
+		frm.add_custom_button(__("Send Evaluator Links"), () =>
+			frappe.prompt(
+				[
+					{ fieldname: "round_type", fieldtype: "Select", options: ROUND_TYPES, label: __("Round"), reqd: 1 },
+					{ fieldname: "days", fieldtype: "Int", label: __("Valid for (days)"), default: 14, reqd: 1 },
+					{ fieldname: "email", fieldtype: "Check", label: __("Email evaluators who have an email address"), default: 1 },
+				],
+				(v) =>
+					frappe.call("ie_edu.capstone.sheet.send_links", { track: frm.doc.name, ...v }).then((r) => {
+						const rows = (r.message || []).map((x) => ({ student: x.evaluator, student_name: x.evaluator_name, email: x.email, emailed: x.emailed, link: x.link }));
+						ie_edu.survey.show_links(rows);
+					}),
+				__("One link per evaluator for this run and round"),
+			), __("Action"));
+		frm.add_custom_button(__("Rounds"), () => frappe.set_route("List", "Capstone Round", { track: frm.doc.name }), __("View"));
+	},
+});
+
+// Committee rows: the role decides whether Member is an IE Faculty or an External Evaluator.
+frappe.ui.form.on("Capstone Committee Member", {
+	committee_add(frm, cdt, cdn) {
+		const row = locals[cdt][cdn];
+		frappe.model.set_value(cdt, cdn, "member_type", row.role === "External Committee" ? "Capstone External Evaluator" : "IE Faculty");
+	},
+	role(frm, cdt, cdn) {
+		const row = locals[cdt][cdn];
+		frappe.model.set_value(cdt, cdn, "member_type", row.role === "External Committee" ? "Capstone External Evaluator" : "IE Faculty");
+		frappe.model.set_value(cdt, cdn, "member", null);
+		frappe.model.set_value(cdt, cdn, "member_name", null);
+	},
+});

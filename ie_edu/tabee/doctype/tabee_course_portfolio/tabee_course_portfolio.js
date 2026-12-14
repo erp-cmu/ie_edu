@@ -67,5 +67,21 @@ frappe.ui.form.on("TABEE Course Portfolio", {
 				frm.is_dirty() ? frm.save().then(run) : run();
 			}, __("Action"));
 		});
+		if (manager && frm.doc.status === "Results Draft") {
+			frm.call("is_capstone").then((r) => {
+				if (!r.message) return;
+				frm.add_custom_button(__("Compute Capstone CLO Scores"), () =>
+					frm.call("compute_capstone_scores").then((res) => {
+						frm.reload_doc();
+						const m = res.message;
+						frappe.msgprint(
+							m.pending.length
+								? __("{0} score collections written. Still pending (not every round passed): {1}", [m.collections, m.pending.join(", ")])
+								: __("{0} score collections written. No student is pending.", [m.collections]),
+						);
+					}),
+				__("Action"));
+			});
+		}
 	},
 });

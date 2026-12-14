@@ -1,0 +1,76 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "creation": "2026-12-14 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "role",
+  "rounds",
+  "member_type",
+  "member",
+  "member_name"
+ ],
+ "fields": [
+  {
+   "fieldname": "role",
+   "fieldtype": "Select",
+   "label": "Role",
+   "options": "Departmental Committee\nExternal Committee",
+   "reqd": 1,
+   "default": "Departmental Committee",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "rounds",
+   "fieldtype": "Select",
+   "label": "Rounds",
+   "options": "All Rounds\nProposal\nProgressive\nFinal",
+   "default": "All Rounds",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "member_type",
+   "fieldtype": "Link",
+   "label": "Member Type",
+   "options": "DocType",
+   "hidden": 1,
+   "read_only": 1,
+   "default": "IE Faculty"
+  },
+  {
+   "fieldname": "member",
+   "fieldtype": "Dynamic Link",
+   "label": "Member",
+   "options": "member_type",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "IE Faculty for the departmental committee, External Evaluator for the external committee."
+  },
+  {
+   "fieldname": "member_name",
+   "fieldtype": "Data",
+   "label": "Name",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 3
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-15 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Capstone",
+ "name": "Capstone Committee Member",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1
+}

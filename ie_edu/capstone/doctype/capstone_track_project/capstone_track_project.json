@@ -1,0 +1,77 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "creation": "2026-12-14 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "group",
+  "sections_label",
+  "project_title",
+  "advisor",
+  "co_advisor"
+ ],
+ "fields": [
+  {
+   "fieldname": "group",
+   "fieldtype": "Link",
+   "label": "Group",
+   "options": "Capstone Group",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "sections_label",
+   "fieldtype": "Data",
+   "label": "Sections",
+   "read_only": 1,
+   "fetch_from": "group.sections_label",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "project_title",
+   "fieldtype": "Small Text",
+   "label": "Project",
+   "read_only": 1,
+   "fetch_from": "group.project_title",
+   "in_list_view": 1,
+   "columns": 4
+  },
+  {
+   "fieldname": "advisor",
+   "fieldtype": "Link",
+   "label": "Advisor",
+   "options": "IE Faculty",
+   "read_only": 1,
+   "fetch_from": "group.advisor",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "co_advisor",
+   "fieldtype": "Link",
+   "label": "Co-advisor",
+   "options": "IE Faculty",
+   "read_only": 1,
+   "fetch_from": "group.co_advisor",
+   "in_list_view": 1,
+   "columns": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-14 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Capstone",
+ "name": "Capstone Track Project",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1
+}
