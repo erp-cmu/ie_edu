@@ -171,3 +171,44 @@ def pi_label(pi_name: str) -> str:
 def course_labels(courses) -> dict[str, str]:
 	rows = frappe.get_all("Course", {"name": ["in", list(courses) or [""]]}, ["name", "abbreviation"])
 	return {r.name: f"{r.name} {r.abbreviation}" if r.abbreviation else r.name for r in rows}
+
+
+def indirect_values(curriculum: str, academic_year: str) -> dict[str, frappe._dict]:
+	"""Indirect value per PI from the year's submitted Indirect Assessments. Each instrument's score is
+	converted linearly to 0-4; a PI measured by several instruments gets their mean. The % at pass level
+	is known only for in-system surveys."""
+	from ie_edu.tabee.survey import to_level
+
+	rows = frappe.db.sql(
+		"""select a.measure, a.source, a.scale_min, a.scale_max, i.pi, i.score, i.percent_pass
+		from `tabTABEE Indirect Assessment` a
+		join `tabTABEE Indirect Assessment Item` i on i.parent = a.name and i.parenttype = 'TABEE Indirect Assessment'
+		where a.curriculum = %s and a.academic_year = %s and a.docstatus = 1""",
+		(curriculum, academic_year),
+		as_dict=True,
+	)
+	by_pi: dict[str, list] = {}
+	for r in rows:
+		by_pi.setdefault(r.pi, []).append(r)
+	values = {}
+	for pi, items in by_pi.items():
+		levels = [to_level(i.score, i.scale_min, i.scale_max) for i in items]
+		percents = [i.percent_pass for i in items if i.source == "In-system"]
+		values[pi] = frappe._dict(
+			average=round(sum(levels) / len(levels), 4),
+			percent_pass=round(sum(percents) / len(percents), 4) if percents else None,
+			measures=sorted({i.measure for i in items}),
+		)
+	return values
+
+
+def overall_average(direct: float | None, indirect: float | None, policy) -> float | None:
+	"""Weighted mean of the direct and indirect averages (0-4) with the policy's weights. With only one
+	of them, that one is the overall value."""
+	if direct is None and indirect is None:
+		return None
+	if indirect is None:
+		return direct
+	if direct is None:
+		return indirect
+	return round((policy.direct_weight * direct + policy.indirect_weight * indirect) / 100, 4)

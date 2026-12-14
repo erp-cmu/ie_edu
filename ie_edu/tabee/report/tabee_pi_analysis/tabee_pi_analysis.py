@@ -3,7 +3,8 @@
 
 """Per PI: the direct value under a chosen method (or all methods), the CLOs and courses behind it, and
 how its course mapping changed from the previous year. Uses portfolios with submitted results.
-Indirect and overall values arrive with the Indirect Assessment (phase 4)."""
+Indirect values come from submitted Indirect Assessments (converted to 0-4); the overall average weighs
+direct and indirect with the year's policy."""
 
 import frappe
 from frappe import _
@@ -13,12 +14,15 @@ from ie_edu.tabee.analysis import (
 	clo_results,
 	course_labels,
 	curriculum_pis,
+	indirect_values,
+	overall_average,
 	pi_values,
 	policy_rules,
 	portfolio_mapping,
 	previous_year,
 	with_summary,
 )
+from ie_edu.tabee.utils import get_policy
 
 ALL = "All methods"
 
@@ -31,6 +35,8 @@ def execute(filters=None):
 	methods = METHODS if f.method == ALL else (f.method or rules.method,)
 	rows = with_summary(clo_results(f.curriculum, f.academic_year), rules.pass_level, rules.pass_rate)
 	values = {m: pi_values(rows, m, rules.pass_level, rules.pass_rate) for m in methods}
+	indirect = indirect_values(f.curriculum, f.academic_year)
+	policy = get_policy(f.curriculum, f.academic_year)
 
 	last = previous_year(f.academic_year)
 	now_map, last_map = (
@@ -69,6 +75,16 @@ def execute(filters=None):
 				row[f"{key}_failed"] = v.failed
 			else:
 				row[f"{key}_result"] = _("No data")
+		ind = indirect.get(pi.name)
+		if ind:
+			row.update(
+				indirect_average=ind.average,
+				indirect_percent=ind.percent_pass,
+				indirect_measures=", ".join(ind.measures),
+			)
+		row["overall_average"] = overall_average(
+			main.average if main else None, ind.average if ind else None, policy
+		)
 		now, before = courses_of(now_map, pi.name), courses_of(last_map, pi.name)
 		if last and (now or before):
 			changes = [f"+{labels.get(c, c)}" for c in sorted(now - before)]
@@ -109,8 +125,34 @@ def execute(filters=None):
 		{"fieldname": "failed_clos", "label": _("Failed CLOs"), "fieldtype": "Int", "width": 90},
 		{"fieldname": "students", "label": _("Student Results"), "fieldtype": "Int", "width": 110},
 		{"fieldname": "courses", "label": _("Courses"), "fieldtype": "Data", "width": 220},
-		{"fieldname": "indirect", "label": _("Indirect"), "fieldtype": "Data", "width": 80},
-		{"fieldname": "overall", "label": _("Overall"), "fieldtype": "Data", "width": 80},
+		{
+			"fieldname": "indirect_average",
+			"label": _("Indirect Average"),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 110,
+		},
+		{
+			"fieldname": "indirect_percent",
+			"label": _("Indirect % at L{0}+").format(rules.pass_level),
+			"fieldtype": "Percent",
+			"width": 120,
+		},
+		{
+			"fieldname": "indirect_measures",
+			"label": _("Indirect Measures"),
+			"fieldtype": "Data",
+			"width": 160,
+		},
+		{
+			"fieldname": "overall_average",
+			"label": _("Overall Average ({0}/{1})").format(
+				int(policy.direct_weight), int(policy.indirect_weight)
+			),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 150,
+		},
 	]
 	if last:
 		columns.append(
@@ -139,5 +181,14 @@ def execute(filters=None):
 		},
 		{"label": _("Failed PIs"), "value": failed, "indicator": "Red" if failed else "Green"},
 	]
-	message = None if rows else _("No portfolio has submitted results for this year yet.")
+	summary.insert(
+		2,
+		{
+			"label": _("PIs with indirect data"),
+			"value": len(indirect),
+			"indicator": "Blue",
+			"datatype": "Data",
+		},
+	)
+	message = None if rows or indirect else _("No portfolio has submitted results for this year yet.")
 	return columns, out, message, None, summary

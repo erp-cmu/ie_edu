@@ -2,7 +2,7 @@
 # For license information, please see license.txt
 
 """Per PI: the default-method direct value for the year, whether it is deficient, and the trend over
-past years (each year judged by its own policy). Overall values join in phase 4."""
+past years (each year judged by its own policy), with the indirect and overall averages for the year."""
 
 import frappe
 from frappe import _
@@ -10,6 +10,8 @@ from frappe import _
 from ie_edu.tabee.analysis import (
 	clo_results,
 	curriculum_pis,
+	indirect_values,
+	overall_average,
 	pi_values,
 	policy_rules,
 	with_summary,
@@ -34,6 +36,8 @@ def execute(filters=None):
 		by_year[year] = pi_values(rows, policy.default_pi_method, policy.pass_level, policy.pass_rate)
 
 	current = by_year.get(f.academic_year, {})
+	indirect = indirect_values(f.curriculum, f.academic_year)
+	policy = get_policy(f.curriculum, f.academic_year)
 	out, deficient = [], 0
 	for pi in curriculum_pis(f.curriculum):
 		v = current.get(pi.name)
@@ -44,6 +48,9 @@ def execute(filters=None):
 			deficient += v.failed
 		else:
 			row["result"] = _("No data")
+		ind = indirect.get(pi.name)
+		row["indirect"] = ind.average if ind else None
+		row["overall"] = overall_average(v.average if v else None, row["indirect"], policy)
 		for year in years:
 			past = by_year.get(year, {}).get(pi.name)
 			row[f"y{year}"] = past.percent_pass if past else None
@@ -61,6 +68,20 @@ def execute(filters=None):
 			"width": 90,
 		},
 		{"fieldname": "result", "label": _("Result"), "fieldtype": "Data", "width": 100},
+		{
+			"fieldname": "indirect",
+			"label": _("Indirect Avg"),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 90,
+		},
+		{
+			"fieldname": "overall",
+			"label": _("Overall Avg"),
+			"fieldtype": "Float",
+			"precision": 2,
+			"width": 90,
+		},
 		*[
 			{"fieldname": f"y{y}", "label": _("{0} %").format(y), "fieldtype": "Percent", "width": 80}
 			for y in years

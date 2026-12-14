@@ -223,7 +223,7 @@ next starts. Old `EDU`/`CAP` doctypes stay until phase 7, so nothing breaks whil
 | 1 | Academics: Curriculum, Course, Student (+ registrar import), Section, Academic Year, Grading Scale, Assessment Tool; `Instructor` role; `ie_custom` dependency; one-time link framework; new IE EDU sidebar and icon. Built 2026-12-13 on ic2-dev (not yet committed). |
 | 2 | TABEE core: PO, TK, PI (import from the PI design sheet), Assessment Policy, Course Portfolio with workflow and field ownership, Score Collection, validation. Built 2026-12-13 on ic2-dev (not yet committed). |
 | 3 | TABEE reports: CLO Results, PI Analysis, PI Executive Summary, Mapping Change, Student Progress. Built 2026-12-13 on ic2-dev (not yet committed). |
-| 4 | Indirect: Survey Instrument, Exit Survey invitations and responses, Indirect Assessment (Manual and In-system). |
+| 4 | Indirect: Survey Instrument, Exit Survey invitations and responses, Indirect Assessment (Manual and In-system). Built 2026-12-14 on ic2-dev (not yet committed). |
 | 5 | Capstone: groups and import, advisor load, exam sessions, rounds, Capstone Plan, evaluations, CLO scoring, submissions and PDF compression, Complexity Review and print format. |
 | 6 | Frontend (Vue + Tailwind + daisyUI + TanStack Query + jspreadsheet; no frappe-ui): faculty syllabus and results forms, evaluator sheets, Exit Survey page; Word output with docxtpl. |
 | 7 | Migration: import the CSVs, retire old doctypes and `edu_ie`, remove `ie_capstone_project`, verify; then repeat on ic2-prod. |
@@ -404,6 +404,40 @@ Phase 3 as built (TABEE sidebar → Reports; staff roles only):
 - Fix: students from another curriculum are now left out of the counts a Score Collection writes to the
   CLO result (they stay in the collection, flagged), as decided under Faculty forms.
 
+Phase 4 as built (TABEE sidebar → Indirect; staff roles only, Instructor can read instruments):
+
+- **TABEE Survey Instrument** (named `<curriculum>-<measure>`, measure Exit Survey or Employer Survey,
+  matching the PI Assignment's indirect ticks): scale min/max, conducted by, run in system (Exit Survey
+  only), title and introduction for the survey page, one question per PI (no PI twice; PI must be in the
+  curriculum). **Fill Questions from PI Assignment** adds a question for each ticked PI, starting from
+  the PI description (to be reworded as "I can ..."). BA-IEL-2023 has both instruments: Exit Survey with
+  27 questions (0–4, in system) and Employer Survey (0–4, manual).
+- **TABEE Survey Invitation** (one per instrument + year + student, status Not Sent / Sent / Responded).
+  **Invite Students** on the instrument invites the curriculum's active students admitted in a chosen
+  year (default academic year − 3); unwanted invitations are deleted by hand.
+  **Send Links** (list bulk action or form button) creates a one-time link per invitation (Access Link,
+  purpose Exit Survey, single use, 14 days by default), revokes the invitation's earlier links, emails it
+  when the student has an email, and shows all links once with a CSV download for on-site sessions.
+  Without an outgoing email account (ic2-dev today) links are still created and a message says no email
+  was sent. No student has an email address yet: the registrar file had none.
+- **Guest API** for the survey page (page itself in phase 6): `ie_edu.tabee.survey.get_survey(token)`
+  and `submit_survey(token, scores)` (POST; scores keyed by question number; every question required;
+  rate-limited). A used link answers "already answered"; an expired or revoked one says so.
+- **TABEE Survey Response**: written by the survey page, or typed in by staff from a paper form
+  (**Load Questions**). One per student per instrument and year; scores within the scale. Saving it marks
+  the invitation Responded and closes its links; deleting it reopens the invitation.
+- **TABEE Indirect Assessment** (submittable, one per instrument + year): **In-system** fills one item per
+  PI from the responses (average on the instrument's scale, % of answers at or above the year's pass level
+  after conversion to 0–4, number of answers; respondents and invited) and refreshes on submit;
+  **Manual** gets one row per ticked PI (**Add PIs from PI Assignment**) and staff type the average
+  score; % is not entered. Scores are checked against the scale on submit.
+- **Reports:** indirect value per PI = mean over the year's submitted Indirect Assessments of the score
+  converted linearly to 0–4; % at pass level only from in-system surveys. PI Analysis shows Indirect
+  Average, Indirect % and Indirect Measures; PI Executive Summary shows Indirect Avg. Both show an
+  **Overall Average** = direct weight × direct average + indirect weight × indirect average (70/30),
+  or whichever exists alone. **Pass/fail is judged on the direct % only** (decided 2026-12-14); the
+  indirect and overall averages are for information.
+
 Shared pieces (sidebar, `Instructor` role, one-time links) live in the Academics module; `edu_ie` is not
 renamed, only deleted in phase 7.
 
@@ -440,6 +474,12 @@ clone of ic2-prod, so the export scripts are tested on real data.
 
 ## Open questions
 
+- [ ] Exit Survey anonymity: responses are confidential, not anonymous (staff managers can see each
+      student's answers; instructors cannot; reports show totals only). Kept this way 2026-12-14.
+      Option for later: drop the student from the response and keep only "Responded" on the invitation.
+- [ ] Exit Survey wording: questions start as the PI descriptions; reword as self-ratings.
+- [ ] Student email addresses: none in the registrar file. Links can be handed out on site; add emails
+      (for example CMU account addresses) if emailing is wanted.
 - [ ] Employer Survey: the university is revising the form, so its questions and PI mapping may change.
       Revisit the mapping when the new form is out.
 - [ ] Master and PhD modules, after discussion with the department chair. Includes a graduate course

@@ -1,0 +1,157 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "creation": "2026-12-14 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "curriculum",
+  "measure",
+  "conducted_by",
+  "column_break_1",
+  "scale_min",
+  "scale_max",
+  "run_in_system",
+  "page_section",
+  "title_th",
+  "title_en",
+  "intro",
+  "questions_section",
+  "questions"
+ ],
+ "fields": [
+  {
+   "fieldname": "curriculum",
+   "fieldtype": "Link",
+   "label": "Curriculum",
+   "options": "Curriculum",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "measure",
+   "fieldtype": "Select",
+   "label": "Indirect Measure",
+   "options": "Exit Survey\nEmployer Survey",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Matches the Exit Survey / Employer Survey ticks of the PI Assignment."
+  },
+  {
+   "fieldname": "conducted_by",
+   "fieldtype": "Select",
+   "label": "Conducted By",
+   "options": "Department\nFaculty\nUniversity",
+   "default": "Department"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "scale_min",
+   "fieldtype": "Int",
+   "label": "Scale Min",
+   "default": "0",
+   "reqd": 1
+  },
+  {
+   "fieldname": "scale_max",
+   "fieldtype": "Int",
+   "label": "Scale Max",
+   "default": "4",
+   "reqd": 1
+  },
+  {
+   "fieldname": "run_in_system",
+   "fieldtype": "Check",
+   "label": "Run in System",
+   "description": "Students answer through a one-time link. Otherwise staff enter results by hand."
+  },
+  {
+   "fieldname": "page_section",
+   "fieldtype": "Section Break",
+   "label": "Survey Page",
+   "depends_on": "run_in_system"
+  },
+  {
+   "fieldname": "title_th",
+   "fieldtype": "Data",
+   "label": "Title (TH)"
+  },
+  {
+   "fieldname": "title_en",
+   "fieldtype": "Data",
+   "label": "Title (EN)"
+  },
+  {
+   "fieldname": "intro",
+   "fieldtype": "Text",
+   "label": "Introduction",
+   "description": "Shown above the questions."
+  },
+  {
+   "fieldname": "questions_section",
+   "fieldtype": "Section Break",
+   "label": "Questions"
+  },
+  {
+   "fieldname": "questions",
+   "fieldtype": "Table",
+   "label": "Questions",
+   "options": "TABEE Survey Instrument Question"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-14 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TABEE",
+ "name": "TABEE Survey Instrument",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "EDU Manager",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Instructor",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "print": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:{curriculum}-{measure}",
+ "naming_rule": "Expression",
+ "title_field": "measure",
+ "track_changes": 1,
+ "description": "A survey used as an indirect measure, with one question per PI."
+}

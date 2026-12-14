@@ -1,0 +1,72 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "creation": "2026-12-14 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "pi",
+  "item",
+  "score",
+  "percent_pass",
+  "responses"
+ ],
+ "fields": [
+  {
+   "fieldname": "pi",
+   "fieldtype": "Link",
+   "label": "PI",
+   "options": "TABEE PI",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Small Text",
+   "label": "Item / Question",
+   "in_list_view": 1,
+   "columns": 4
+  },
+  {
+   "fieldname": "score",
+   "fieldtype": "Float",
+   "label": "Average Score",
+   "precision": "2",
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "On the instrument's scale."
+  },
+  {
+   "fieldname": "percent_pass",
+   "fieldtype": "Percent",
+   "label": "% at Pass Level",
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "Computed from responses (in-system only).",
+   "read_only": 1
+  },
+  {
+   "fieldname": "responses",
+   "fieldtype": "Int",
+   "label": "Responses",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-14 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TABEE",
+ "name": "TABEE Indirect Assessment Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1
+}
