@@ -29,7 +29,7 @@ add_to_apps_screen = [
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/ie_edu/css/ie_edu.css"
-app_include_js = "/assets/ie_edu/js/survey_links.js"
+app_include_js = "ie_edu_desk.bundle.js"
 
 # The frontend (built from frontend/ into www/edu.html): every /edu/... path is one Vue app.
 website_route_rules = [{"from_route": "/edu/<path:app_path>", "to_route": "edu"}]

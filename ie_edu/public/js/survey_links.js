@@ -21,6 +21,23 @@ ie_edu.links.send_field = (who) => ({
 });
 ie_edu.links.wants_email = (v) => (v.send === EMAIL ? 1 : 0);
 
+// A CSV that Excel opens correctly: UTF-8 with a byte order mark (BOM), so Thai is readable.
+ie_edu.links.download_csv = (data, filename) => {
+	const cell = (v) => {
+		const t = String(v ?? "");
+		return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+	};
+	const text = data.map((row) => row.map(cell).join(",")).join("\r\n");
+	const blob = new Blob(["\ufeff" + text], { type: "text/csv;charset=utf-8" });
+	const a = document.createElement("a");
+	a.href = URL.createObjectURL(blob);
+	a.download = `${filename}.csv`;
+	document.body.appendChild(a);
+	a.click();
+	a.remove();
+	setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
 // rows: objects with `link`, `email`, `emailed`, `message`; columns: [{ key, label }] shown before the link.
 // The CSV holds the columns, email, emailed, link and a ready-made message (last, for convenience).
 ie_edu.links.show = ({ title, filename, columns, rows, empty }) => {
@@ -67,7 +84,7 @@ ie_edu.links.show = ({ title, filename, columns, rows, empty }) => {
 					r.message || "",
 				]),
 			];
-			frappe.tools.downloadify(data, null, filename);
+			ie_edu.links.download_csv(data, filename);
 		},
 	});
 	d.$wrapper.on("click", "[data-copy]", (e) => {

@@ -8,6 +8,7 @@
   "round",
   "group",
   "round_type",
+  "curriculum",
   "academic_year",
   "semester",
   "column_break_1",
@@ -45,6 +46,16 @@
    "read_only": 1,
    "fetch_from": "round.round_type",
    "in_list_view": 1
+  },
+  {
+   "fieldname": "curriculum",
+   "fieldtype": "Link",
+   "label": "Curriculum",
+   "options": "Curriculum",
+   "fetch_from": "round.curriculum",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
   },
   {
    "fieldname": "academic_year",
@@ -129,7 +140,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-15 21:00:00.000000",
+ "modified": "2026-12-16 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Capstone",
  "name": "Capstone Evaluation",

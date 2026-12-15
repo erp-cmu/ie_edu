@@ -7,6 +7,7 @@
  "field_order": [
   "group",
   "project_title",
+  "curriculum",
   "academic_year",
   "round",
   "column_break_1",
@@ -36,6 +37,16 @@
    "label": "Project",
    "read_only": 1,
    "fetch_from": "group.project_title"
+  },
+  {
+   "fieldname": "curriculum",
+   "fieldtype": "Link",
+   "label": "Curriculum",
+   "options": "Curriculum",
+   "fetch_from": "group.curriculum",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
   },
   {
    "fieldname": "academic_year",
@@ -128,7 +139,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-15 21:00:00.000000",
+ "modified": "2026-12-16 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Capstone",
  "name": "Capstone Complexity Review",

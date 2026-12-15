@@ -658,6 +658,10 @@ Phase 6 plan (agreed 2026-12-15, steps in order; each step usable and tested bef
   accents and the TABEE badge in Viridian green #286428. Bigger text for older faculty: grid 15 px,
   CLO Details table 16 px, CLO dialog 18 px with its own language toggle. A **CLO Details** heading
   sits above the reference rubric table. Document IDs are labelled (Group, Round, Evaluation).
+- **Curriculum on evaluations and reviews** (2026-12-16): Capstone Evaluation (from the round) and
+  Capstone Complexity Review (from the group) carry a read-only Curriculum, a list column and filter,
+  so reports and spreadsheets can filter by curriculum when two undergraduate curricula run at once.
+  Existing records were filled in. (Group, Round, Track and Plan already had it.)
 - **Evaluators are fixed** (2026-12-15): Capstone Evaluation's round, evaluator role and evaluator, and
   Complexity Review's group, round, reviewer role and reviewer, are read-only and the server refuses
   changes after creation. To change who evaluates, change the round's committee (or the group's
