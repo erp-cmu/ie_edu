@@ -676,7 +676,8 @@ Phase 6 plan (agreed 2026-12-15, steps in order; each step usable and tested bef
 
 **Next (where work stopped, 2026-12-15):** user check of 6c in the browser with the test track
 PT-2569-1-78 (groups CG-2569-1-076 and -077, sections 791 to 793, "TEST" projects; delete after);
-then 6d (short design for review first) and 6e. 6a to 6c are not committed yet.
+then 6d (short design for review first) and 6e. 6a to 6c are not committed yet. The 6d draft is in
+"Faculty forms" → "6d design (draft 2026-12-16, for review)".
 - **Missing portfolio content for the university forms** (added in 6d): textbooks and references,
   weekly schedule (week, topic, lecture and practice hours), grade floors, grade distribution per
   section, statistics.
@@ -792,9 +793,9 @@ Only staff can reopen a submitted stage.
 
 - **Semester:** portfolios are keyed by course + curriculum + academic year + semester (`IEL_69_1` =
   2569, semester 1).
-- **Shared vs TABEE data:** university-form content (schedule, references, grading) goes in an Academics
-  doctype `Course Syllabus` per course offering, reusable by Master/PhD; `TABEE Course Portfolio` links to
-  it and holds PIs, CLOs, rubric, items and results. Faculty see one form.
+- **Shared vs TABEE data** (revised 2026-12-16): university-form content (schedule, references,
+  grading, results) lives on the `TABEE Course Portfolio`, using child tables and functions shared from
+  Academics; no separate `Course Syllabus` doctype. See "6d design" below. Faculty see one form.
 - **Frappe Workflow** for the states above, instead of a single submit.
 - **jspreadsheet CE** (MIT) for the grid; all validation on the server.
 - **docxtpl** for Word output from the university templates with `{{ }}` and loop tags. Generated files
@@ -859,6 +860,127 @@ every IE department student: bachelor, master and doctoral, regular and special 
 ### Open questions
 
 - [ ] None open; capstone rounds continue below.
+
+### 6d design (draft 2026-12-16, for review)
+
+**What the example forms show** (`docs/_no_commit/tabee_forms`, 19 courses of 2569; semester 1 has
+8 filled TABEE_2; the semester 2 TABEE_2 still hold the template's sample numbers; 255491 has TABEE_1
+only). The layout is the same in every course; only the way faculty fill it varies.
+
+- **Errors a system removes:** CLO averages above 4 (IOM 3.86 to 4.29), count columns shifted by a cell
+  (Thermo, OR), CLO2 labelled CLO1, average grade typed as a letter (OR), % written four ways
+  ("94%", "ร้อยละ 94", "90.48%", "94"), grade floors with gaps or overlaps (70-79 then ≥ 80 leaves
+  79.5; Lab 2 has D 44-49 and F ≤ 44; IOM's A is blank), empty template rows printed
+  ("อื่นๆ (Others): ……", "…………"), sample numbers left in.
+- **Variety to support:** week ranges ("3-4", "18-19"); a date column (Thermo) or notes instead of
+  hours (Manu); lab-only courses (hours in the lab column; capstone 144); a tool split into sub-items with
+  their own % (Lab 2: tensile test 5 %, report parts 10 %, 5 %); a tool linked to several CLOs or to
+  none; the item as text ("Tensile testing", "B7") or a number; a note per CLO on how levels 0-4 were
+  set ("Quiz 2, 15 points: 0 to < 3 is 0, ..."); a CLO measured on a sample (Thermo "n=10"); two people
+  named as coordinator (Stats, Motion); venues per section with lecture or lab, room, day and time;
+  a grading-policy paragraph (usually one of two standard sentences).
+- **Not carried over:** the one-cell box of old course objectives in four forms (IOM, QC, Simulation,
+  Logistics), a leftover of an earlier template.
+
+**Data** (decided 2026-12-16: no new parent doctype)
+
+The university-form content lives **on the TABEE Course Portfolio**. A separate doctype would add a
+level (portfolio → offering → tables), a second record per course to keep in step, and joins in
+reports, for reuse nobody needs yet. Master and PhD programs, if they need forms, get their own
+portfolio doctype (their own states, rules, outcome framework and Word templates), so TABEE never
+changes for them; what is generic is shared underneath:
+
+- **Shared child tables in Academics** (neutral names; Frappe lets several parents use one child
+  doctype):
+  - **Course Schedule Week:** week (text, so "3-4" works), topic (text), lecture hours (number), lab
+    hours (number), note (text). Totals summed and shown; no check against 45 hours.
+  - **Course Grade Floor:** grade (A, B+, B, C+, C, D+, D; F is below D), minimum total. Strictly
+    decreasing, 0 to 100; printed as "≥ 72", "68 – < 72", ..., "< 33", so gaps and overlaps cannot
+    happen. S/U courses: one floor for S.
+  - **Course Result Row:** student ID, name, section, total (0-100), grade, non-IE (ID not in the
+    Student list), other curriculum.
+- **Shared logic** in `academics/course_results.py` (plain functions, no doctype inheritance): grade
+  from total and floors, floor checks; grade distribution per section (A to F, W, total, average
+  grade) and statistics (students without W, mean, SD, minimum, maximum of the total); checking a pasted
+  grid (ID format, duplicates, non-IE, totals 0-100); a docxtpl wrapper that fills a template and
+  returns the Word file. Settings that may differ (grade scale, non-letter grades) are parameters, not
+  TABEE special cases; if a graduate form outgrows them it copies the function and TABEE is unaffected.
+- **Already shared:** Access Link, the "How to send" dialog with its CSV, and the frontend pieces
+  (spreadsheet grid, paste from Excel, cell marks, TH/EN labels).
+- **On the TABEE Course Portfolio** (new fields):
+  - Syllabus tab: main references and recommended documents (text, one per line); venues (one text
+    field, written as faculty write them now); weekly schedule (Course Schedule Week); grading policy
+    (text, the two standard sentences offered as a start); grade floors (Course Grade Floor);
+    **Additional CLOs** (wording only, no PI, printed, never in PI values).
+  - Assessment plan: an optional **Note** column to label repeated tools (Lab 2: "Tensile test",
+    "Report: metallography"). The plan already allows one tool for several CLOs (`1,2`), for none
+    (blank) and the same tool on several rows.
+  - Results tab: results rows (Course Result Row) plus the CLO levels per student (TABEE-only, kept on
+    the portfolio side); grade distribution and statistics (computed, read-only).
+- **Results submit** turns the grid into one **Score Collection** per CLO (source Faculty Form, IE
+  students of the curriculum with a level), fills the CLO Result counts, and fills the distribution
+  and statistics. Draft saves keep the grid on the portfolio only.
+
+**Faculty page** `/edu/faculty/<token>`, in the order of the university forms:
+
+1. A header with the course, semester, status, who you are and whether you are the coordinator.
+2. **Syllabus tab** (TABEE_1):
+   - General information, read-only with "ask the staff to change": code, name, credits, course type,
+     teaching method, assessment type, prerequisite, curriculum, lecturers and coordinator.
+   - Sections and venues; references.
+   - Description (read-only); CLOs, one per assigned PI with the PI shown read-only, wording TH and EN;
+     additional CLOs.
+   - Weekly schedule as a grid (week, topic, lecture hours, lab hours, note; paste from Excel works),
+     with the hour totals.
+   - PO mapping, read-only (derived from the PIs).
+   - Assessment plan as a grid: tool (from Assessment Tools), %, CLOs, note; must total 100 %.
+   - Grading policy and grade floors.
+3. **Results tab** (TABEE_2), open from Results Draft:
+   - Grid `Student ID | Section | CLO1 ... CLOn | Total | Grade`. Grade fills from the floors;
+     faculty may type W (or another non-letter grade) over it.
+   - Marks on cells: unknown ID (non-IE), other curriculum, duplicate, level not 0-4, total out of
+     range, a grade that does not match the floors.
+   - Live summary: per CLO counts 0-4, number assessed, average, % at 2 and above, pass or fail;
+     grade distribution per section; statistics.
+   - Per CLO: rubric levels 0-4 (TH and EN, either is enough), tool, item, note on the levels,
+     discussion (required below the pass rate); course discussion.
+4. **Save** (any lecturer, any time in a draft state) and **Submit** (coordinator only, runs the
+   existing checks). Download Word comes in 6e.
+
+**Links:** one link per lecturer per portfolio and stage (Syllabus or Results); sent from the
+portfolio (or its list) with the same "How to send" dialog (copy by default). Prefill: a new portfolio copies last year's content
+for the same course and curriculum (references, schedule, plan, rubric, grading, floors, CLO wording
+for the same PI).
+
+**Capstone (255491):** the syllabus tab only (CLOs, rubric and the plan per round come from the
+Capstone Plan, read-only); results come from the capstone module, so no results grid.
+
+**Decided 2026-12-16:** everything on the portfolio (no Course Offering doctype); shared child tables
+and functions in Academics as above; a Note column on the assessment plan; schedule columns week,
+topic, lecture hours, lab hours, note, with totals but no hours check.
+
+**Decided 2026-12-16 (review answers):**
+
+- **Links:** one link per lecturer **per portfolio** and stage (Syllabus or Results), not one per term;
+  staff hand them out (LINE) or email them with the "How to send" dialog, as for capstone evaluators.
+- **Rubric** stays in the **results** stage, as now.
+- **Rubric language:** TH and EN per level, like the capstone; a level is filled when either language
+  is (the shared `capstone/rubric.py` helpers move to Academics and serve both). The existing single
+  `level_0..4` text becomes the EN (or TH) column.
+- **One coordinator** per course (two named in the examples is most likely a mistake).
+- **Grades:** A, B+, B, C+, C, D+, D, F, W, I, V; S and U for S/U courses. W, I and V carry no CLO
+  levels and are left out of the statistics; the grade distribution shows I and V columns only when
+  used.
+- **Logged-in faculty** (no link): later.
+- **Sampling:** none of the examples measures a CLO on a sample (Thermo's "n=10" is the whole class of
+  10; Simulation's CLO1 and CLO2 counts of 10 against 16 graded students repeat each other, a copy
+  error). Every CLO covers the whole class except W.
+
+**Questions for review**
+
+1. A student with no level for a CLO (for example missed the exam): (a) every IE student without W, I
+   or V needs a level for every CLO (a missed exam is 0; submit lists blank cells), or (b) blank allowed
+   as "not assessed" with n shown per CLO? Leaning (a).
 
 ## Capstone rounds (draft)
 
