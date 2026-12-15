@@ -7,7 +7,7 @@ from frappe.model.document import Document
 from frappe.utils import now_datetime
 
 from ie_edu.capstone import rounds
-from ie_edu.capstone.types import person_name, type_for
+from ie_edu.capstone.people import fixed_after_creation, person_name, type_for
 
 
 class CapstoneEvaluation(Document):
@@ -21,8 +21,8 @@ class CapstoneEvaluation(Document):
 
 	def validate(self):
 		self.evaluator_type = type_for(self.evaluator_role)
-		if not self.evaluator_name:
-			self.evaluator_name = person_name(self.evaluator_type, self.evaluator)
+		fixed_after_creation(self, ("round", "evaluator_role", "evaluator"))
+		self.evaluator_name = person_name(self.evaluator_type, self.evaluator)
 		if self.status == "Pending" and not self.is_new():
 			self.sync_cells()
 		cells = {(c.student or None, c.field): c for c in rounds.expected_cells(self)}

@@ -4,7 +4,11 @@ import { lang } from "@/lib/i18n";
 
 <template>
 	<div class="join">
-		<button class="btn join-item btn-sm" :class="{ 'btn-active': lang === 'th' }" @click="lang = 'th'">ไทย</button>
-		<button class="btn join-item btn-sm" :class="{ 'btn-active': lang === 'en' }" @click="lang = 'en'">EN</button>
+		<button class="btn join-item btn-sm" :class="{ 'btn-active': lang === 'th' }" @click="lang = 'th'">
+			ไทย
+		</button>
+		<button class="btn join-item btn-sm" :class="{ 'btn-active': lang === 'en' }" @click="lang = 'en'">
+			EN
+		</button>
 	</div>
 </template>

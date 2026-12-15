@@ -31,6 +31,8 @@
   "people_tab",
   "members",
   "committee",
+  "submissions_tab",
+  "submissions",
   "evaluation_tab",
   "clo_rows",
   "ie_fields",
@@ -211,6 +213,18 @@
    "options": "Capstone Committee Member"
   },
   {
+   "fieldname": "submissions_tab",
+   "fieldtype": "Tab Break",
+   "label": "Submissions"
+  },
+  {
+   "fieldname": "submissions",
+   "fieldtype": "Table",
+   "label": "Submissions",
+   "options": "Capstone Round Submission",
+   "description": "Files the group submitted for this round, uploaded by staff (PDF, private). Evaluators open them from their sheet."
+  },
+  {
    "fieldname": "evaluation_tab",
    "fieldtype": "Tab Break",
    "label": "What Is Evaluated"
@@ -237,7 +251,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-14 23:00:00.000000",
+ "modified": "2026-12-16 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Capstone",
  "name": "Capstone Round",

@@ -27,7 +27,8 @@
    "label": "Round",
    "options": "Capstone Round",
    "reqd": 1,
-   "in_standard_filter": 1
+   "in_standard_filter": 1,
+   "read_only": 1
   },
   {
    "fieldname": "group",
@@ -70,7 +71,8 @@
    "options": "Departmental Committee\nExternal Committee\nAdvisor\nStudent",
    "reqd": 1,
    "in_list_view": 1,
-   "in_standard_filter": 1
+   "in_standard_filter": 1,
+   "read_only": 1
   },
   {
    "fieldname": "evaluator_type",
@@ -86,7 +88,9 @@
    "label": "Evaluator",
    "options": "evaluator_type",
    "reqd": 1,
-   "in_standard_filter": 1
+   "in_standard_filter": 1,
+   "read_only": 1,
+   "description": "Set when the evaluation is generated from the round. To change evaluators, change the round's committee (or the group's advisors) and use Update Evaluations."
   },
   {
    "fieldname": "evaluator_name",
@@ -125,7 +129,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-15 09:00:00.000000",
+ "modified": "2026-12-15 21:00:00.000000",
  "modified_by": "Administrator",
  "module": "Capstone",
  "name": "Capstone Evaluation",

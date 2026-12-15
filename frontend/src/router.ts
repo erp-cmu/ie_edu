@@ -7,8 +7,9 @@ export const router = createRouter({
 		{ path: "/survey/:token", component: () => import("./pages/SurveyPage.vue"), props: true },
 		{
 			path: "/capstone/:token",
-			component: () => import("./pages/ComingSoon.vue"),
-			props: { what: ["แบบประเมินโครงงาน", "Capstone evaluation"] },
+			component: () => import("./pages/CapstonePage.vue"),
+			props: true,
+			meta: { wide: true },
 		},
 		{
 			path: "/faculty/:token",
@@ -18,3 +19,10 @@ export const router = createRouter({
 		{ path: "/:pathMatch(.*)*", component: () => import("./pages/NotFound.vue") },
 	],
 });
+
+declare module "vue-router" {
+	interface RouteMeta {
+		/** use the full screen width (pages with grids) */
+		wide?: boolean;
+	}
+}

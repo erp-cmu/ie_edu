@@ -8,7 +8,14 @@ from frappe import _
 from frappe.rate_limiter import rate_limit
 from frappe.utils import add_days, cint, now_datetime
 
-from ie_edu.academics.access import DEFAULT_DAYS, create_link, get_link, mark_used, revoke_links
+from ie_edu.academics.access import (
+	DEFAULT_DAYS,
+	create_link,
+	get_link,
+	mark_used,
+	revoke_links,
+	thai_date,
+)
 from ie_edu.academics.access import _hash as hash_token
 from ie_edu.tabee.utils import get_policy, is_manager, pi_sort_key
 
@@ -76,14 +83,15 @@ def invite_students(instrument: str, academic_year: str, year_admitted: int) -> 
 
 
 @frappe.whitelist()
-def send_links(invitations: list | str, days: int = DEFAULT_DAYS, email: int = 1) -> list[dict]:
+def send_links(invitations: list | str, days: int = DEFAULT_DAYS, email: int = 0) -> list[dict]:
 	"""Create a fresh one-time link for each invitation that has no response yet, and email it when the
 	student has an email address. Earlier links of the invitation are revoked. Links are returned once,
 	so staff can hand them out at an on-site session; they are never stored."""
 	if not is_manager():
 		frappe.throw(_("Only staff can send survey links."), frappe.PermissionError)
 	names = frappe.parse_json(invitations) if isinstance(invitations, str) else invitations
-	out, email_ready = [], None
+	out, email_ready, titles = [], None, {}
+	expires = thai_date(add_days(now_datetime(), cint(days)))
 	for name in names:
 		inv = frappe.get_doc(INVITATION, name)
 		if inv.status == "Responded":
@@ -114,14 +122,24 @@ def send_links(invitations: list | str, days: int = DEFAULT_DAYS, email: int = 1
 				"emailed": 1 if emailed else inv.emailed,
 			}
 		)
+		if inv.instrument not in titles:
+			titles[inv.instrument] = _survey_title(inv.instrument)
+		title = titles[inv.instrument]
 		out.append(
 			{
 				"invitation": inv.name,
 				"student": inv.student,
 				"student_name": inv.student_name,
+				"survey": title,
+				"academic_year": inv.academic_year,
+				"expires": expires,
 				"email": inv.email,
 				"emailed": emailed,
 				"link": url,
+				"message": (
+					f"เรียน {inv.student_name or inv.student} ขอความกรุณาตอบ{title} ปีการศึกษา "
+					f"{inv.academic_year} ได้ที่ลิงก์ {url} (ใช้ได้ครั้งเดียว ถึงวันที่ {expires})"
+				),
 			}
 		)
 	if email_ready is False:
@@ -132,11 +150,15 @@ def send_links(invitations: list | str, days: int = DEFAULT_DAYS, email: int = 1
 	return out
 
 
-def _email_link(inv, url: str, days: int) -> None:
+def _survey_title(instrument: str) -> str:
 	inst = frappe.db.get_value(
-		"TABEE Survey Instrument", inv.instrument, ["measure", "title_th", "title_en"], as_dict=True
+		"TABEE Survey Instrument", instrument, ["measure", "title_th", "title_en"], as_dict=True
 	)
-	title = inst.title_th or inst.title_en or inst.measure
+	return inst.title_th or inst.title_en or inst.measure
+
+
+def _email_link(inv, url: str, days: int) -> None:
+	title = _survey_title(inv.instrument)
 	frappe.sendmail(
 		recipients=[inv.email],
 		subject=title,

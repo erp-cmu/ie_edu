@@ -8,7 +8,7 @@ says, for one evaluation, which cells the evaluator fills: it drives the evaluat
 import frappe
 from frappe import _
 
-from ie_edu.capstone.types import person_name, type_for
+from ie_edu.capstone.people import person_name, type_for
 
 LETTER_GRADES = ("A", "B+", "B", "C+", "C", "D+", "D", "F")
 PASS_FAIL = ("Pass", "Fail")
@@ -60,15 +60,17 @@ def expected_cells(evaluation, round_doc=None) -> list[frappe._dict]:
 			if f.evaluator != role:
 				continue
 			kind = kinds[f.field_type]
+			# a range applies only to numbers, and only when one is set (both 0 means none)
+			lo, hi = (
+				(f.min_value, f.max_value)
+				if kind == "number" and (f.min_value or f.max_value)
+				else (None, None)
+			)
 			if f.applies_to == "Each Student":
 				for m in members:
-					add(m.student, f.label, kind, f.required, lo=f.min_value, hi=f.max_value)
+					add(m.student, f.label, kind, f.required, lo=lo, hi=hi)
 			else:
-				add(None, f.label, kind, f.required, lo=f.min_value, hi=f.max_value)
-				if f.applies_to == "Group, per member optional":
-					# a member's cell overrides the group value; empty means "same as the group"
-					for m in members:
-						add(m.student, f.label, kind, False, lo=f.min_value, hi=f.max_value)
+				add(None, f.label, kind, f.required, lo=lo, hi=hi)
 
 	tick = {
 		"Departmental Committee": "committee",

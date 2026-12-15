@@ -12,7 +12,8 @@
   "min_value",
   "max_value",
   "applies_to",
-  "required"
+  "required",
+  "guideline"
  ],
  "fields": [
   {
@@ -71,10 +72,11 @@
    "fieldname": "applies_to",
    "fieldtype": "Select",
    "label": "Applies To",
-   "options": "Group\nGroup, per member optional\nEach Student",
+   "options": "Group\nEach Student",
    "default": "Group",
    "in_list_view": 1,
-   "columns": 2
+   "columns": 2,
+   "description": "Group: one value per project. Each Student: one value per member (to give everyone the same, copy it down the column in the sheet)."
   },
   {
    "fieldname": "required",
@@ -82,11 +84,17 @@
    "label": "Required",
    "in_list_view": 1,
    "columns": 1
+  },
+  {
+   "fieldname": "guideline",
+   "fieldtype": "Small Text",
+   "label": "Guideline",
+   "description": "Shown to evaluators under the sheet, for example what each letter grade or score means."
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-14 20:00:00.000000",
+ "modified": "2026-12-15 23:00:00.000000",
  "modified_by": "Administrator",
  "module": "Capstone",
  "name": "Capstone Plan Field",

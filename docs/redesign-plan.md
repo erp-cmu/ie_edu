@@ -469,7 +469,12 @@ phase 6; their server side is ready.
   advise or co-advise. **Create Rounds** (choose the round) makes a round for each project without one;
   re-rounds come from the failed round and keep its track. **Send Evaluator Links** (choose the round):
   one link per evaluator with pending evaluations in the track, covering all their evaluations of the run
-  and round type, shown once with a CSV, emailed when an address exists.
+  and round type, shown once with a CSV. **Sending (decided 2026-12-16):** faculty rarely answer
+  these emails and staff remind them by private LINE message, so both Send Evaluator Links and Send
+  Survey Links ask *How to send*: **Show links to copy** (default, no email) or Email and show links.
+  The links dialog lists code, name, role per group, groups and expiry, with a Copy link button per
+  row; the CSV has the same columns plus email, emailed, link and a ready-made Thai message as the last
+  column. Links are still shown only once (only the hash is stored): download the CSV right away.
 - **Capstone Round:** copies members from the group, committee from the track and its part of the
   plan (CLO rows, IE-Project fields, required submissions); creates the evaluations (one per evaluator:
   each committee member, the advisor and the co-advisor, each student when peer/self CLOs are assessed) and, in the plan's
@@ -507,10 +512,10 @@ evaluation, values, submit)`, `download_submission(token, submission)`.
   passes with every mandatory criterion and at least the plan's minimum; the group's result is the
   majority of submitted reviews. **Complex Problem Check** report: criteria × projects, each cell met /
   reviews, then reviews passed and the project result.
-- **Capstone Submission:** PDF only, private files only; uploaded by/on recorded; staff may enter
-  submitted on and days late. Nightly job (`daily_long`) compresses pending files with Ghostscript as
-  planned (300 s limit per file; status Compressed / Not Smaller / Failed with a note; File size and hash
-  updated). `max_file_size` is 100 MB on ic2-dev; Ghostscript is installed on ic2-dev (check ic2-prod).
+- **Submissions:** first built as a Capstone Submission doctype with its own compression fields;
+  replaced on 2026-12-16 by a Submissions table on the round and site-wide compression in `ie_custom`
+  (see Submissions below). `max_file_size` is 100 MB on ic2-dev; Ghostscript is installed on ic2-dev
+  (check ic2-prod).
 
 Shared pieces (sidebar, `Instructor` role, one-time links) live in the Academics module; `edu_ie` is not
 renamed, only deleted in phase 7.
@@ -557,6 +562,9 @@ Phase 6 plan (agreed 2026-12-15, steps in order; each step usable and tested bef
 - **Development:** `cd apps/ie_edu && yarn dev`, then open http://localhost:8090/edu/ (port 8080 is the
   Frappe studio dev server). `/api`, `/assets`, `/files` and `/private` are proxied to the bench
   (`BENCH_URL`, default http://localhost:8000; site from `FRAPPE_SITE`, default ic2).
+- **Font:** Noto Sans Thai, bundled from `@fontsource-variable/noto-sans-thai` (no request to Google
+  Fonts); `@theme { --font-sans: "Noto Sans Thai Variable", ... }` in `src/style.css` makes it the font
+  of every page.
 - The page carries `<meta name="referrer" content="no-referrer">`, so the link token in the address is
   never sent to other sites. History mode (not hash) was kept: clean addresses, and the access links
   already use `/edu/<purpose>/<token>`.
@@ -579,9 +587,92 @@ Phase 6 plan (agreed 2026-12-15, steps in order; each step usable and tested bef
   links point at the public address (ic2-dev gives `http://ic2/...`).
 - Checked in the browser by the user with a test link (2026-12-15); test data deleted.
 
-**Next (where work stopped, 2026-12-15):** 6c, evaluator sheets at `/edu/capstone/<token>` on the ready
-server side (`capstone/sheet.py`: `get_sheet`, `save_sheet`, `download_submission`). Then 6d (short
-design for review first) and 6e. 6a and 6b (frontend, survey page, `get_survey` change) are not committed yet.
+6c as built (2026-12-15):
+
+- **Evaluator sheet page** `/edu/capstone/<token>`: one link covers the person's whole round type in
+  the run. The page has one section per role the person holds (an advisor of one group may sit on the
+  committee of another: "As advisor", "As departmental committee", "As external committee", "Self and
+  peer evaluation"), each with its own columns:
+  - a **group list**: sections and project, submitted files (open as PDF through
+    `download_submission`), status (cells still to fill / Submitted / Round closed) and a **Submit**
+    button per group;
+  - a **grid** (jspreadsheet CE): Group and Student columns frozen on the left, one column per field
+    (Pass/Fail and letter grades as drop-downs, numbers and CLO levels typed, comments wrapped).
+    Rows: one per group for the committee; one per student for the advisor; for a
+    student, their own row ("self") first, then each groupmate. Cells not asked of the person are
+    hatched and read-only; submitted groups and decided rounds are read-only. Pasting from Excel works;
+    formulas are off (values are data).
+  - notes under the grid: each CLO's artifact (from the plan), CLO 0 to 4 with decimals, and for the
+    advisor "grade each student; copy or drag a value down to repeat it".
+- **Checks on the page** mirror the server's (`rounds.check_value`): an invalid cell turns red with the
+  reason as a tooltip; on Submit, empty required cells are outlined. **Save** (bottom bar, with the
+  count of unsaved changes) sends only valid cells, so one bad entry does not block the rest; the
+  browser warns before leaving with unsaved changes. Submit saves and submits one group after a
+  confirmation; only staff can reopen.
+- **Server:** `get_sheet` also returns `evaluator_id`, `evaluator_type` and the allowed letter grades
+  and Pass/Fail values. Fix: a Number field with no range set (min and max both 0) is no longer limited
+  to 0; ranges apply only to numbers.
+- **Tested** through the API: draft save, out-of-range value refused, submit with gaps refused with
+  the list, full submit, edit after submit refused, another person's evaluation refused, advisor's
+  per-member grade saved.
+- Frontend tooling: Prettier (`yarn format`, tabs, width 110, Tailwind class sorting).
+- **After the first browser review (2026-12-15):** pages with grids use the full screen width (route
+  meta `wide`; the survey stays in a narrow column). The grid has a fixed height filling the window
+  (at least 400 px) and scrolls inside it, with blank read-only rows below the data so drop-down lists
+  have room. The empty drop-down choice shows "—". **One tab per role** (a badge counts unsaved changes
+  per tab; Save in the bottom bar saves every tab). Each group row shows its **document IDs**: group,
+  round and the evaluation the values are saved into; the header shows the evaluator's ID.
+- **IE-Project and TABEE apart** (2026-12-15): in each role tab the sheet shows two grids, IE-Project on
+  top (pass/fail, grades, numbers, comments) and TABEE below
+  (CLO levels 0 to 4, one row per student for the advisor and students, one per group for the
+  committee), each with its own headers and notes. A part with no columns is not shown (a student's
+  sheet has only TABEE). Values, checks, Save and Submit are shared: Submit covers both parts of the
+  evaluation. Each grid is as tall as its rows plus six blank rows (room for drop-downs), at most most of
+  the window.
+- **Rubrics** (decided 2026-12-15): with many evaluators the rubric must exist before scoring, so it
+  lives in the Capstone Plan (the portfolio workflow is unchanged).
+  - **CLOs table:** the generic rubric, Level 0 to 4, each in Thai and English (`level_<n>_th/_en`).
+  - **CLO Assessments table:** the same fields as an override for one CLO in one round. Blank means the
+    CLO's rubric; filled in, it replaces the whole rubric (no mixing per level).
+  - A level counts as filled when either language has text; the other can follow later. A **Rubric**
+    column shows Complete / Partial / Missing (CLOs) and Generic / Override / Missing (assessments).
+    An incomplete override is refused on save; missing rubrics only warn on the plan.
+  - **Creating a round** (Create Rounds, Restart, Re-round) copies the rubric in effect into the round's
+    CLO rows (`Capstone Round CLO`), so later plan edits do not change a round under way, and is
+    **refused** when a CLO scored in that round has no complete rubric.
+  - **Sheet:** clicking a CLO column header opens a dialog with that CLO's statement, what is assessed
+    and its levels (information only). Under the TABEE grid a reference table shows every CLO of the
+    grid: first column the CLO with its statement and artifact, then levels 0 to 4 (Thai or English by
+    the toggle, scrolls sideways); selecting a CLO cell highlights its row. Rounds copy the CLO
+    statements too (`clo_th`, `clo_en` on Capstone Round CLO), so what evaluators read is fixed per round.
+  - **IE-Project guideline:** one optional text per IE-Project field (for example what each letter grade
+    or Report score means), copied into rounds and shown under the IE-Project grid.
+  - **Fill Portfolio** also copies the generic rubric into the portfolio's rubric (Thai and English on
+    separate lines in its one text per level), only for CLOs whose portfolio rubric is still empty.
+  - **Start:** the old app's rubric (EDU Course CI Rubric `255491-IEL-2023-2026`, English, CLOs 1 to 4)
+    was loaded as the generic rubric of CLOs 1 to 4 in CP-BA-IEL-2023-2569 (to be reviewed against the
+    new CLO wording). CLOs 5 to 13 have **mock** rubrics (every level starts with "[Mock]", Thai and
+    English) so Progressive and Final rounds can be tested; replace them with real ones.
+- **Look (2026-12-16):** CMU colours as a daisyUI theme `cmu`: header in Dok Rak purple #9E76B4 with
+  dark text (white on it reads poorly, 3.7:1), buttons and links in a darker shade #5B3A75 (9:1),
+  accents and the TABEE badge in Viridian green #286428. Bigger text for older faculty: grid 15 px,
+  CLO Details table 16 px, CLO dialog 18 px with its own language toggle. A **CLO Details** heading
+  sits above the reference rubric table. Document IDs are labelled (Group, Round, Evaluation).
+- **Evaluators are fixed** (2026-12-15): Capstone Evaluation's round, evaluator role and evaluator, and
+  Complexity Review's group, round, reviewer role and reviewer, are read-only and the server refuses
+  changes after creation. To change who evaluates, change the round's committee (or the group's
+  advisors) and use Update Evaluations. The evaluator/reviewer name is refreshed on every save.
+- **How a link finds its evaluations:** an Access Link (purpose Capstone Evaluation) names a person
+  (IE Faculty, External Evaluator or Student) and a stage (`<year>/<semester> <round type>`); only the
+  token's SHA-256 hash is stored. Each request lists the evaluations that match the person and stage at
+  that moment, so evaluations added later appear without a new link.
+- **State pattern:** no Pinia. Server data lives in TanStack Query; page state (values, unsaved
+  changes, checks, save and submit) lives in a composable per page (`useEvaluatorSheet(token)`), and
+  components only display. A composable can become a Pinia store later if a page needs it.
+
+**Next (where work stopped, 2026-12-15):** user check of 6c in the browser with the test track
+PT-2569-1-78 (groups CG-2569-1-076 and -077, sections 791 to 793, "TEST" projects; delete after);
+then 6d (short design for review first) and 6e. 6a to 6c are not committed yet.
 - **Missing portfolio content for the university forms** (added in 6d): textbooks and references,
   weekly schedule (week, topic, lecture and practice hours), grade floors, grade distribution per
   section, statistics.
@@ -618,6 +709,9 @@ clone of ic2-prod, so the export scripts are tested on real data.
 | 3     | EDU Course CI and child tables                                                            | TABEE Course Portfolio |
 | 4     | EDU Eval Collection                                                                       | TABEE Score Collection |
 | 5     | CAP Group, Eval, Eval Complex and child tables                                            | Capstone doctypes      |
+
+Capstone conversion rule: an old advisor grade given to the whole group becomes each member's grade;
+a member who already has their own grade keeps it.
 
 ## Open questions
 
@@ -859,30 +953,51 @@ round.
 Students submit outside the system; **staff upload** the files to the round for the record. Files belong
 to the round, so a re-round has its own files and the failed round keeps the old ones.
 
-| Doctype                                  | Holds                                                                                                                                                                                                         |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Submissions section of the Capstone Plan | document type, required; initially **Report** and **Slides**, both PDF                                                                                                                                        |
-| Capstone Submission                      | round, document type, file (private, PDF), uploaded by, uploaded on, submitted on (optional, entered by staff), days late (optional, entered by staff), original size, compressed size, compressed (yes / no) |
+| Where                                    | Holds                                                                                              |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Submissions section of the Capstone Plan | document type, required; initially **Report** and **Slides**, both PDF                             |
+| **Submissions** table on Capstone Round  | document type (one of the round's types), file (private PDF), submitted on, days late, note (all but the file optional) |
 
-- Staff can replace a file; the new file replaces the old one.
+Decided 2026-12-16: the files live on the round (a "Submissions" tab, like the portfolio's Evidence
+table); the separate Capstone Submission doctype was removed (no data). Uploaded by/on come from the
+File record.
+
+- Saving the round refuses a file that is not a private PDF or whose type is not one of the round's
+  submission types; a required type with no file only warns while the round is open.
 - Staff may record when the group actually submitted and how many days late it was; both are optional
   and for the record only (no effect on scores).
-- Evaluator sheets show a link to each group's files; files are private and served only through the
-  evaluator's link or to logged-in staff.
+- Evaluator sheets show a badge per file (Report, Slides); files are private and served only through
+  the evaluator's link (`download_submission`, checked against the rounds on that sheet) or to
+  logged-in staff.
 - The final report of each passed Final round is listed in the Capstone portfolio evidence.
 - **Large files:** upload limit 100 MB (site setting `max_file_size`; Frappe's default is 10 MB).
-- **Compression:** a scheduled job (Frappe scheduler, nightly) compresses new capstone PDFs in place,
-  ported from the user's script (`docs/_no_commit/pdf_compress.sh`): Ghostscript `pdfwrite`,
-  `-dPDFSETTINGS=/ebook`, `-dCompatibilityLevel=1.4`, written to a temporary file first. Changes from the
-  script:
-  - the "already compressed" mark is a field on Capstone Submission instead of a log file;
-  - the result is kept only when Ghostscript exits without error, the file is smaller, and it opens
-    as a PDF; otherwise the original stays and the file is marked so it is not retried every night;
-  - a time limit per file, so one bad PDF cannot block the run;
-  - the File record's size and content hash are updated after replacing the file.
-    The original is replaced, not kept. Ghostscript must be installed on ic2-prod and ic2-dev.
+- **Compression is site-wide, in `ie_custom`** (decided 2026-12-16), not part of capstone: see
+  "Site-wide PDF compression" below.
 
-### Group changes### Group changes
+### Site-wide PDF compression (`ie_custom`)
+
+A nightly job (`daily_long`, `ie_custom.pdf_compress.run`) compresses every PDF attachment of the
+site, whatever document it belongs to, ported from the user's script (`docs/_no_commit/pdf_compress.sh`):
+Ghostscript `pdfwrite`, `-dPDFSETTINGS=/ebook`, `-dCompatibilityLevel=1.4`, written to a temporary file.
+
+- Goes through Frappe's **File** records (public and private), one physical file at a time (several
+  File records can share one file); after replacing a file it updates the size and content hash of
+  every File record that points at it.
+- **PDF Compression Log** (IE Custom module): file URL, status (Compressed / Not Smaller / Skipped /
+  Failed), pages, sizes before and after, % saved, note, original and current content hash. A file is
+  processed once; a changed file (new hash) is processed again. No custom fields on File.
+- **Rules:** digitally signed PDFs (a signature dictionary, `/ByteRange`) and encrypted ones are
+  skipped; the result replaces the original only when Ghostscript succeeds within 300 s, the output is
+  smaller and has the same number of pages; otherwise the original stays. No minimum size. The
+  original is not kept.
+- Each run stops after a time budget (60 minutes), so a backlog is worked through over several nights.
+- **Tested** on generated files (2026-12-16): a 3-page scan-like PDF went from 5.7 MB to 1.7 MB
+  (71 % saved, 3 pages); a "signed" PDF was skipped. Test files deleted.
+- **On ic2-dev the scheduled job is paused** (Scheduled Job Type `ie_custom.pdf_compress.run`,
+  stopped) until the user decides to let it run on the existing PDFs (60 files, about 34 MB), because
+  the originals are replaced. Every site with `ie_custom` gets the job once migrated.
+
+### Group changes
 
 Members are copied into each round when it is created, so later changes to the group do not rewrite
 past rounds.
@@ -929,7 +1044,7 @@ IE-Project and TABEE columns sit side by side, so each evaluator fills one sheet
 | ---------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------- |
 | Departmental committee | one per group                      | Group, Project, Advisor, Pass/Fail, Grade, Report (0–5), Comment, one column per CLO (0–4)      |
 | External committee     | one per group                      | Group, Project, one column per assigned CLO (0–4), Comment                                      |
-| Advisor                | one per student, grouped by group  | Group, Student, Grade (group default, can differ per student), one column per CLO (0–4), Reason |
+| Advisor                | one per student, grouped by group  | Group, Student, Grade (each student), one column per CLO (0–4) |
 | Student                | one per groupmate, plus a self row | Groupmate (or Self), one column per peer/self-evaluated CLO (0–4)                               |
 
 Columns come from the round's evaluations, so a Capstone Plan change adds or removes columns for rounds created after it.
@@ -959,8 +1074,10 @@ Columns come from the round's evaluations, so a Capstone Plan change adds or rem
   advisors and co-advisors, never a project's own advisors. Their pass/fail votes count in the majority.
 - The co-advisor is treated like the advisor: individual TABEE scores (averaged with the advisor's),
   IE-Project grade (both recorded, not averaged), complexity review, and committee for other projects.
-- The advisor's IE-Project grade is one grade for the group with an optional different grade per member
-  (Applies To "Group, per member optional"; an empty member cell means the group grade).
+- The advisor grades **each student** (IE-Project Grade, Applies To "Each Student", required), so the
+  advisor thinks about every member; repeating one grade takes a copy or a drag in the sheet. Applies To
+  has only Group and Each Student (the earlier "Group, per member optional" was removed 2026-12-15, and
+  ic2-dev's plan, rounds and evaluations were converted). No Reason column.
 - **Results wait for every group.** A staff action "Compute Capstone CLO Scores" on the 255491 portfolio
   can run at any time: it scores students whose required rounds have all passed, lists the pending
   ones, and recalculates its score collections on each run. Submit Results is refused while any
@@ -969,7 +1086,8 @@ Columns come from the round's evaluations, so a Capstone Plan change adds or rem
 
 ### Open questions
 
-- [ ] None open.
+- [ ] Real rubrics for CLOs 5 to 13 of CP-BA-IEL-2023-2569 (now "[Mock]" placeholders), and a review
+      of CLOs 1 to 4 (old English rubric, no Thai yet) against the new CLO wording.
 
 ## Groups, advisors and sections
 

@@ -8,11 +8,11 @@ External Evaluator or Student); its stage names the run and round type."""
 import frappe
 from frappe import _
 from frappe.rate_limiter import rate_limit
-from frappe.utils import cint
+from frappe.utils import add_days, cint, now_datetime
 
-from ie_edu.academics.access import DEFAULT_DAYS, create_link, get_link, revoke_links
-from ie_edu.capstone import rounds
-from ie_edu.capstone.types import EMAIL_FIELD
+from ie_edu.academics.access import DEFAULT_DAYS, create_link, get_link, revoke_links, thai_date
+from ie_edu.capstone import rounds, rubric
+from ie_edu.capstone.people import EMAIL_FIELD
 from ie_edu.tabee.utils import is_manager
 
 PURPOSE = "Capstone Evaluation"
@@ -27,7 +27,7 @@ def _email(doctype: str, name: str) -> str | None:
 
 
 @frappe.whitelist()
-def send_links(track: str, round_type: str, days: int = DEFAULT_DAYS, email: int = 1) -> list[dict]:
+def send_links(track: str, round_type: str, days: int = DEFAULT_DAYS, email: int = 0) -> list[dict]:
 	"""One link per evaluator with pending evaluations in the track's rounds of this type. The link
 	covers all their evaluations of the run and round type (other tracks included). Earlier links for
 	the same run and round type are revoked. Links are returned once."""
@@ -43,11 +43,21 @@ def send_links(track: str, round_type: str, days: int = DEFAULT_DAYS, email: int
 	evaluations = frappe.get_all(
 		"Capstone Evaluation",
 		{"round": ["in", track_rounds or [""]], "status": "Pending"},
-		["name", "evaluator_type", "evaluator", "evaluator_name", "round"],
+		["name", "evaluator_type", "evaluator", "evaluator_name", "round", "evaluator_role"],
 	)
-	people = {}
+	labels = dict(
+		frappe.get_all(
+			"Capstone Round", {"name": ["in", track_rounds or [""]]}, ["name", "sections_label"], as_list=True
+		)
+	)
+	people, work = {}, {}
 	for e in evaluations:
-		people.setdefault((e.evaluator_type, e.evaluator), e.evaluator_name)
+		key = (e.evaluator_type, e.evaluator)
+		people.setdefault(key, e.evaluator_name)
+		pair = (labels.get(e.round) or e.round, e.evaluator_role)
+		if pair not in work.setdefault(key, []):
+			work[key].append(pair)
+	expires = thai_date(add_days(now_datetime(), cint(days)))
 	out, email_ready = [], None
 	for (doctype, name), person_name in sorted(people.items()):
 		revoke_links(doctype, name, stage)
@@ -70,14 +80,24 @@ def send_links(track: str, round_type: str, days: int = DEFAULT_DAYS, email: int
 			except frappe.OutgoingEmailError:
 				frappe.clear_last_message()
 				email_ready = False
+		pairs = sorted(work[(doctype, name)])
+		groups = ", ".join(dict.fromkeys(g for g, _r in pairs))
+		roles = "; ".join(f"{g}: {r}" for g, r in pairs)
 		out.append(
 			{
 				"evaluator": name,
 				"evaluator_name": person_name,
 				"type": doctype,
+				"roles": roles,
+				"groups": groups,
+				"expires": expires,
 				"email": address,
 				"emailed": emailed,
 				"link": url,
+				"message": (
+					f"เรียน {person_name} ขอความกรุณาประเมินโครงงาน ({round_type}) กลุ่ม {groups} "
+					f"ได้ที่ลิงก์ {url} (ใช้ได้ถึงวันที่ {expires})"
+				),
 			}
 		)
 	if email_ready is False:
@@ -140,12 +160,32 @@ def get_sheet(token: str) -> dict:
 					}
 					for c in rounds.expected_cells(e, r)
 				],
-				"submissions": frappe.get_all(
-					"Capstone Submission", {"round": r.name}, ["name", "document_type", "uploaded_on"]
-				),
+				"clos": {
+					rounds.clo_label(c.clo_number): {"th": c.clo_th, "en": c.clo_en, "artifact": c.artifact}
+					for c in r.clo_rows
+				},
+				"rubrics": {
+					rounds.clo_label(c.clo_number): rubric.levels(c) for c in r.clo_rows if rubric.has_any(c)
+				},
+				"guidelines": {
+					f.label: f.guideline
+					for f in r.ie_fields
+					if f.evaluator == e.evaluator_role and f.guideline
+				},
+				"submissions": [
+					{"name": x.name, "document_type": x.document_type, "submitted_on": x.submitted_on}
+					for x in r.submissions
+				],
 			}
 		)
-	return {"evaluator": link.recipient_name, "round_type": round_type, "sheets": sheets}
+	return {
+		"evaluator": link.recipient_name,
+		"evaluator_id": link.reference_name,
+		"evaluator_type": link.reference_doctype,
+		"round_type": round_type,
+		"options": {"letter": list(rounds.LETTER_GRADES), "pass_fail": list(rounds.PASS_FAIL)},
+		"sheets": sheets,
+	}
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
@@ -170,13 +210,18 @@ def save_sheet(token: str, evaluation: str, values: list | str, submit: int = 0)
 def download_submission(token: str, submission: str):
 	"""Serve a group's file to an evaluator whose sheet includes the round."""
 	_link, _round_type, names = _open(token)
-	round_name = frappe.db.get_value("Capstone Submission", submission, "round")
+	row = frappe.db.get_value(
+		"Capstone Round Submission",
+		{"name": submission, "parenttype": "Capstone Round"},
+		["parent", "file"],
+		as_dict=True,
+	)
 	rounds_on_sheet = set(
 		frappe.get_all("Capstone Evaluation", {"name": ["in", names or [""]]}, pluck="round")
 	)
-	if round_name not in rounds_on_sheet:
+	if not row or row.parent not in rounds_on_sheet:
 		raise frappe.PermissionError(_("This file is not on your sheet."))
-	url = frappe.db.get_value("Capstone Submission", submission, "file")
+	url = row.file
 	f = frappe.get_doc("File", {"file_url": url})
 	frappe.local.response.filename = f.file_name
 	frappe.local.response.filecontent = f.get_content()

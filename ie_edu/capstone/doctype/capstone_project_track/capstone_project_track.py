@@ -8,7 +8,7 @@ from frappe.model.document import Document
 from ie_edu.capstone.rounds import fill_committee_names
 
 ROUNDS = ("Proposal", "Progressive", "Final")
-from ie_edu.capstone.types import type_for
+from ie_edu.capstone.people import type_for
 
 
 class CapstoneProjectTrack(Document):

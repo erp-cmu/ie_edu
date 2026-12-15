@@ -6,7 +6,7 @@ from frappe import _
 from frappe.model.document import Document
 
 from ie_edu.capstone.doctype.capstone_plan.capstone_plan import get_plan
-from ie_edu.capstone.types import person_name, type_for
+from ie_edu.capstone.people import fixed_after_creation, person_name, type_for
 
 
 class CapstoneComplexityReview(Document):
@@ -35,6 +35,7 @@ class CapstoneComplexityReview(Document):
 
 	def validate(self):
 		self.reviewer_type = type_for(self.reviewer_role)
+		fixed_after_creation(self, ("group", "round", "reviewer_role", "reviewer"))
 		self.reviewer_name = person_name(self.reviewer_type, self.reviewer)
 		for item in self.items:
 			if item.meets and not (item.justification or "").strip():

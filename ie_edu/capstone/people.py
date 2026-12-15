@@ -25,3 +25,18 @@ def type_for(role: str) -> str:
 
 def person_name(doctype: str, name: str | None) -> str | None:
 	return frappe.db.get_value(doctype, name, NAME_FIELD[doctype]) if name else None
+
+
+def fixed_after_creation(doc, fields: tuple[str, ...]) -> None:
+	"""Refuse changes to fields that are set when the record is generated (who evaluates what)."""
+	if doc.is_new():
+		return
+	before = doc.get_doc_before_save()
+	if not before:
+		return
+	for field in fields:
+		if doc.get(field) != before.get(field):
+			frappe.throw(
+				_("{0} cannot be changed after the record is created.").format(_(doc.meta.get_label(field))),
+				title=_("Not allowed"),
+			)

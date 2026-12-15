@@ -5,6 +5,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+from ie_edu.capstone import rubric
 from ie_edu.tabee.utils import validate_bachelor
 
 ROUNDS = ("Proposal", "Progressive", "Final")
@@ -17,7 +18,7 @@ DEFAULT_FIELDS = [
 	("Departmental Committee", "Grade", "Letter Grade", None, None, "Group", 1),
 	("Departmental Committee", "Report", "Number", 0, 5, "Group", 1),
 	("Departmental Committee", "Comment", "Text", None, None, "Group", 0),
-	("Advisor", "Grade", "Letter Grade", None, None, "Group, per member optional", 1),
+	("Advisor", "Grade", "Letter Grade", None, None, "Each Student", 1),
 	("External Committee", "Comment", "Text", None, None, "Group", 0),
 ]
 DEFAULT_SUBMISSIONS = ["Report", "Slides"]
@@ -95,6 +96,41 @@ class CapstonePlan(Document):
 			if f.field_type == "Number" and (f.max_value or 0) <= (f.min_value or 0):
 				frappe.throw(_("IE-Project row {0}: Max must be greater than Min.").format(f.idx))
 
+		self._check_rubrics()
+
+	def _check_rubrics(self):
+		"""Set each row's rubric status. An override must be complete; missing rubrics only warn here
+		(creating a round refuses them)."""
+		clos = {c.clo_number: c for c in self.clos}
+		for c in self.clos:
+			c.rubric_status = (
+				"Complete" if rubric.is_complete(c) else "Partial" if rubric.has_any(c) else "Missing"
+			)
+		missing = []
+		for a in self.clo_assessments:
+			if rubric.has_any(a):
+				if not rubric.is_complete(a):
+					frappe.throw(
+						_(
+							"CLO Assessment row {0} (CLO {1}, {2}): the override rubric needs every level 0 to 4 "
+							"in Thai or English. Clear it to use the CLO's rubric."
+						).format(a.idx, a.clo_number, a.round_type)
+					)
+				a.rubric_status = "Override"
+			elif a.clo_number in clos and rubric.is_complete(clos[a.clo_number]):
+				a.rubric_status = "Generic"
+			else:
+				a.rubric_status = "Missing"
+				missing.append(f"CLO {a.clo_number} ({a.round_type})")
+		if missing:
+			frappe.msgprint(
+				_("No complete rubric yet for {0}. Rounds cannot be created until they have one.").format(
+					", ".join(missing)
+				),
+				indicator="orange",
+				alert=True,
+			)
+
 	def clo_assessments_for(self, round_type: str) -> list:
 		return [r for r in self.clo_assessments if r.round_type == round_type]
 
@@ -124,6 +160,15 @@ class CapstonePlan(Document):
 				for c in self.clos
 			],
 		)
+		# the generic rubric goes into CLOs whose portfolio rubric is still empty; nothing is overwritten
+		filled = {r.clo_number for r in p.rubric if any(r.get(f"level_{i}") for i in rubric.LEVELS)}
+		existing = {r.clo_number: r for r in p.rubric}
+		for c in self.clos:
+			if c.clo_number in filled or not rubric.has_any(c):
+				continue
+			row = existing.get(c.clo_number) or p.append("rubric", {"clo_number": c.clo_number})
+			for i in rubric.LEVELS:
+				row.set(f"level_{i}", rubric.portfolio_text(c, i))
 		p.set(
 			"assessment_plan",
 			[

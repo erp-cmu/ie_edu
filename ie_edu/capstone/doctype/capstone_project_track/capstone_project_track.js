@@ -29,15 +29,33 @@ frappe.ui.form.on("Capstone Project Track", {
 			frappe.prompt(
 				[
 					{ fieldname: "round_type", fieldtype: "Select", options: ROUND_TYPES, label: __("Round"), reqd: 1 },
+					ie_edu.links.send_field(__("evaluators")),
 					{ fieldname: "days", fieldtype: "Int", label: __("Valid for (days)"), default: 14, reqd: 1 },
-					{ fieldname: "email", fieldtype: "Check", label: __("Email evaluators who have an email address"), default: 1 },
 				],
 				(v) =>
-					frappe.call("ie_edu.capstone.sheet.send_links", { track: frm.doc.name, ...v }).then((r) => {
-						const rows = (r.message || []).map((x) => ({ student: x.evaluator, student_name: x.evaluator_name, email: x.email, emailed: x.emailed, link: x.link }));
-						ie_edu.survey.show_links(rows);
-					}),
-				__("One link per evaluator for this run and round"),
+					frappe
+						.call("ie_edu.capstone.sheet.send_links", {
+							track: frm.doc.name,
+							round_type: v.round_type,
+							days: v.days,
+							email: ie_edu.links.wants_email(v),
+						})
+						.then((r) =>
+							ie_edu.links.show({
+								title: __("{0} Evaluator Links ({1})", [(r.message || []).length, v.round_type]),
+								filename: `evaluator_links_${v.round_type}`,
+								columns: [
+									{ key: "evaluator", label: __("Code") },
+									{ key: "evaluator_name", label: __("Evaluator") },
+									{ key: "roles", label: __("Role") },
+									{ key: "groups", label: __("Groups") },
+									{ key: "expires", label: __("Expires") },
+								],
+								rows: r.message || [],
+								empty: __("No links created: nobody has a pending evaluation in these rounds."),
+							}),
+						),
+				__("One link per evaluator for this run and round. Earlier links for it stop working."),
 			), __("Action"));
 		frm.add_custom_button(__("Rounds"), () => frappe.set_route("List", "Capstone Round", { track: frm.doc.name }), __("View"));
 	},

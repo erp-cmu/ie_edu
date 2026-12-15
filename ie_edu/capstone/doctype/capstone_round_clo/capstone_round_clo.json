@@ -6,6 +6,8 @@
  "engine": "InnoDB",
  "field_order": [
   "clo_number",
+  "clo_th",
+  "clo_en",
   "pi",
   "same_for_group",
   "advisor",
@@ -13,7 +15,19 @@
   "external",
   "peer",
   "self_rating",
-  "artifact"
+  "artifact",
+  "rubric_section",
+  "level_0_th",
+  "level_1_th",
+  "level_2_th",
+  "level_3_th",
+  "level_4_th",
+  "rubric_column_break",
+  "level_0_en",
+  "level_1_en",
+  "level_2_en",
+  "level_3_en",
+  "level_4_en"
  ],
  "fields": [
   {
@@ -22,6 +36,18 @@
    "label": "CLO",
    "in_list_view": 1,
    "columns": 1
+  },
+  {
+   "fieldname": "clo_th",
+   "fieldtype": "Small Text",
+   "label": "CLO (TH)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "clo_en",
+   "fieldtype": "Small Text",
+   "label": "CLO (EN)",
+   "read_only": 1
   },
   {
    "fieldname": "pi",
@@ -79,11 +105,71 @@
    "label": "Assessed On",
    "in_list_view": 1,
    "columns": 1
+  },
+  {
+   "fieldname": "rubric_section",
+   "fieldtype": "Section Break",
+   "label": "Rubric",
+   "description": "The rubric in effect, copied from the plan when the round was created."
+  },
+  {
+   "fieldname": "level_0_th",
+   "fieldtype": "Small Text",
+   "label": "Level 0 (TH)"
+  },
+  {
+   "fieldname": "level_1_th",
+   "fieldtype": "Small Text",
+   "label": "Level 1 (TH)"
+  },
+  {
+   "fieldname": "level_2_th",
+   "fieldtype": "Small Text",
+   "label": "Level 2 (TH)"
+  },
+  {
+   "fieldname": "level_3_th",
+   "fieldtype": "Small Text",
+   "label": "Level 3 (TH)"
+  },
+  {
+   "fieldname": "level_4_th",
+   "fieldtype": "Small Text",
+   "label": "Level 4 (TH)"
+  },
+  {
+   "fieldname": "rubric_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "level_0_en",
+   "fieldtype": "Small Text",
+   "label": "Level 0 (EN)"
+  },
+  {
+   "fieldname": "level_1_en",
+   "fieldtype": "Small Text",
+   "label": "Level 1 (EN)"
+  },
+  {
+   "fieldname": "level_2_en",
+   "fieldtype": "Small Text",
+   "label": "Level 2 (EN)"
+  },
+  {
+   "fieldname": "level_3_en",
+   "fieldtype": "Small Text",
+   "label": "Level 3 (EN)"
+  },
+  {
+   "fieldname": "level_4_en",
+   "fieldtype": "Small Text",
+   "label": "Level 4 (EN)"
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-14 20:00:00.000000",
+ "modified": "2026-12-15 23:30:00.000000",
  "modified_by": "Administrator",
  "module": "Capstone",
  "name": "Capstone Round CLO",

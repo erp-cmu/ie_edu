@@ -6,9 +6,9 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import getdate, today
 
-from ie_edu.capstone import rounds
+from ie_edu.capstone import rounds, rubric
 from ie_edu.capstone.doctype.capstone_plan.capstone_plan import get_plan
-from ie_edu.capstone.types import type_for
+from ie_edu.capstone.people import type_for
 
 
 class CapstoneRound(Document):
@@ -72,12 +72,18 @@ class CapstoneRound(Document):
 		plan = get_plan(group_value(self.group, "curriculum"), group_value(self.group, "academic_year"))
 		clos = {c.clo_number: c for c in plan.clos}
 		self.set("clo_rows", [])
+		no_rubric = []
 		for a in plan.clo_assessments_for(self.round_type):
 			c = clos[a.clo_number]
+			source = rubric.effective(a, c)
+			if not rubric.is_complete(source):
+				no_rubric.append(str(a.clo_number))
 			self.append(
 				"clo_rows",
 				{
 					"clo_number": a.clo_number,
+					"clo_th": c.clo_th,
+					"clo_en": c.clo_en,
 					"pi": c.pi,
 					"same_for_group": c.same_for_group,
 					"advisor": a.advisor,
@@ -86,7 +92,16 @@ class CapstoneRound(Document):
 					"peer": a.peer,
 					"self_rating": a.self_rating,
 					"artifact": a.artifact,
+					**rubric.values(source),
 				},
+			)
+		if no_rubric:
+			frappe.throw(
+				_(
+					"Capstone Plan {0} has no complete rubric for CLO {1} in the {2} round. Evaluators need it "
+					"before scoring: fill it in the plan first."
+				).format(plan.name, ", ".join(no_rubric), self.round_type),
+				title=_("Rubric missing"),
 			)
 		self.set("ie_fields", [])
 		for f in plan.fields_for(self.round_type):
@@ -105,6 +120,7 @@ class CapstoneRound(Document):
 
 	def validate(self):
 		rounds.fill_committee_names(self)
+		self._check_submissions()
 		own = {self.advisor, self.co_advisor} - {None, ""}
 		for c in self.committee:
 			if c.member in own:
@@ -165,6 +181,34 @@ class CapstoneRound(Document):
 		)
 		new.insert()
 		return new.name
+
+	def _check_submissions(self):
+		"""Files are private PDFs of one of the round's submission types; missing required ones only warn."""
+		types = {t.document_type for t in self.submission_types}
+		for row in self.submissions:
+			if row.document_type not in types:
+				frappe.throw(
+					_("Submissions row {0}: {1} is not a submission type of this round ({2}).").format(
+						row.idx, row.document_type, ", ".join(sorted(types)) or "-"
+					)
+				)
+			if not (row.file or "").lower().endswith(".pdf"):
+				frappe.throw(_("Submissions row {0}: upload a PDF file.").format(row.idx))
+			if not row.file.startswith("/private/"):
+				frappe.throw(
+					_(
+						"Submissions row {0}: upload the file as private; capstone files are served only to "
+						"staff and evaluators."
+					).format(row.idx)
+				)
+		have = {row.document_type for row in self.submissions}
+		missing = [
+			t.document_type for t in self.submission_types if t.required and t.document_type not in have
+		]
+		if missing and self.status == "Open" and not self.is_new():
+			frappe.msgprint(
+				_("Still to upload: {0}.").format(", ".join(missing)), indicator="orange", alert=True
+			)
 
 	@frappe.whitelist()
 	def cancel_round(self, reason: str):

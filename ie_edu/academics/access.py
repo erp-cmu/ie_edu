@@ -9,7 +9,7 @@ import secrets
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, get_url, now_datetime
+from frappe.utils import add_days, get_url, getdate, now_datetime
 
 DEFAULT_DAYS = 14
 
@@ -19,6 +19,15 @@ ROUTES = {
 	"Capstone Evaluation": "/edu/capstone/",
 	"Exit Survey": "/edu/survey/",
 }
+
+
+THAI_MONTHS = "ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.".split()
+
+
+def thai_date(value) -> str:
+	"""29 ธ.ค. 2569: a date as staff write it in messages (Buddhist year)."""
+	d = getdate(value)
+	return f"{d.day} {THAI_MONTHS[d.month - 1]} {d.year + 543}"
 
 
 def _hash(token: str) -> str:

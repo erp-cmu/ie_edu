@@ -155,9 +155,7 @@ after_install = "ie_edu.setup.after_install"
 # Scheduled Tasks
 # ---------------
 
-scheduler_events = {
-	"daily_long": ["ie_edu.capstone.compress.run"],
-}
+# PDF compression runs site-wide from ie_custom (ie_custom.pdf_compress).
 
 # scheduler_events = {
 # 	"all": [

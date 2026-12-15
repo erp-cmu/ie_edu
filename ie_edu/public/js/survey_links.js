@@ -1,49 +1,117 @@
 // Copyright (c) 2026, IE and contributors
 // For license information, please see license.txt
 
-// Send one-time survey links for invitations and show them once, for on-site sessions.
+// Create links (survey invitations, capstone evaluators) and show them once, to copy or download.
+// Staff usually pass the links on themselves (LINE), so emailing is opt-in.
 frappe.provide("ie_edu.survey");
+frappe.provide("ie_edu.links");
+
+const SHOW = __("Show links to copy");
+const EMAIL = __("Email and show links");
+
+// The "How to send" field shared by the dialogs that create links.
+ie_edu.links.send_field = (who) => ({
+	fieldname: "send",
+	fieldtype: "Select",
+	label: __("How to send"),
+	options: [SHOW, EMAIL].join("\n"),
+	default: SHOW,
+	reqd: 1,
+	description: __("Email goes only to {0} who have an email address.", [who]),
+});
+ie_edu.links.wants_email = (v) => (v.send === EMAIL ? 1 : 0);
+
+// rows: objects with `link`, `email`, `emailed`, `message`; columns: [{ key, label }] shown before the link.
+// The CSV holds the columns, email, emailed, link and a ready-made message (last, for convenience).
+ie_edu.links.show = ({ title, filename, columns, rows, empty }) => {
+	if (!rows.length) {
+		frappe.msgprint(empty || __("No links created."));
+		return;
+	}
+	const esc = frappe.utils.escape_html;
+	const head = columns.map((c) => `<th>${esc(c.label)}</th>`).join("");
+	const body = rows
+		.map(
+			(r, i) => `<tr>${columns.map((c) => `<td>${esc(String(r[c.key] ?? ""))}</td>`).join("")}
+			<td>${r.emailed ? `<span class="indicator-pill green">${__("Emailed")}</span>` : ""}</td>
+			<td style="white-space:nowrap"><button class="btn btn-xs btn-default" data-copy="${i}">${__("Copy link")}</button></td>
+			<td class="text-muted small" style="word-break:break-all">${esc(r.link)}</td></tr>`,
+		)
+		.join("");
+	const d = new frappe.ui.Dialog({
+		title,
+		size: "extra-large",
+		fields: [
+			{
+				fieldname: "note",
+				fieldtype: "HTML",
+				options: `<p class="text-muted small">${__(
+					"Links are shown only once. Download the CSV now; it also has a ready-made message per person.",
+				)}</p>`,
+			},
+			{
+				fieldname: "t",
+				fieldtype: "HTML",
+				options: `<div style="overflow-x:auto"><table class="table table-sm"><thead><tr>${head}<th></th><th></th><th>${__("Link")}</th></tr></thead><tbody>${body}</tbody></table></div>`,
+			},
+		],
+		primary_action_label: __("Download CSV"),
+		primary_action() {
+			const data = [
+				[...columns.map((c) => c.label), "Email", "Emailed", "Link", "Message"],
+				...rows.map((r) => [
+					...columns.map((c) => r[c.key] ?? ""),
+					r.email || "",
+					r.emailed ? "Yes" : "No",
+					r.link,
+					r.message || "",
+				]),
+			];
+			frappe.tools.downloadify(data, null, filename);
+		},
+	});
+	d.$wrapper.on("click", "[data-copy]", (e) => {
+		frappe.utils.copy_to_clipboard(rows[e.currentTarget.dataset.copy].link);
+	});
+	d.show();
+};
 
 ie_edu.survey.send_links = (invitations, after) => {
 	const d = new frappe.ui.Dialog({
 		title: __("Send Survey Links"),
 		fields: [
+			ie_edu.links.send_field(__("students")),
 			{ fieldname: "days", fieldtype: "Int", label: __("Valid for (days)"), default: 14, reqd: 1 },
-			{ fieldname: "email", fieldtype: "Check", label: __("Email students who have an email address"), default: 1 },
-			{ fieldname: "info", fieldtype: "HTML", options: `<p class="text-muted small">${__(
-				"Earlier links of these invitations stop working. Links are shown once: download them now if you hand them out on site.",
-			)}</p>` },
+			{
+				fieldname: "info",
+				fieldtype: "HTML",
+				options: `<p class="text-muted small">${__("Earlier links of these invitations stop working.")}</p>`,
+			},
 		],
 		primary_action_label: __("Create Links"),
 		primary_action(v) {
-			frappe.call("ie_edu.tabee.survey.send_links", { invitations, days: v.days, email: v.email }).then((r) => {
-				d.hide();
-				ie_edu.survey.show_links(r.message || []);
-				after && after();
-			});
+			frappe
+				.call("ie_edu.tabee.survey.send_links", { invitations, days: v.days, email: ie_edu.links.wants_email(v) })
+				.then((r) => {
+					d.hide();
+					ie_edu.survey.show_links(r.message || []);
+					after && after();
+				});
 		},
 	});
 	d.show();
 };
 
-ie_edu.survey.show_links = (rows) => {
-	if (!rows.length) {
-		frappe.msgprint(__("No links created: every selected student has already responded."));
-		return;
-	}
-	const esc = frappe.utils.escape_html;
-	const body = rows
-		.map((r) => `<tr><td>${esc(r.student)}</td><td>${esc(r.student_name || "")}</td><td>${r.emailed ? __("Emailed") : ""}</td><td><a href="${esc(r.link)}" target="_blank">${esc(r.link)}</a></td></tr>`)
-		.join("");
-	const d = new frappe.ui.Dialog({
+ie_edu.survey.show_links = (rows) =>
+	ie_edu.links.show({
 		title: __("{0} Survey Links", [rows.length]),
-		size: "extra-large",
-		fields: [{ fieldname: "t", fieldtype: "HTML", options: `<table class="table table-sm"><thead><tr><th>${__("Student")}</th><th>${__("Name")}</th><th></th><th>${__("Link")}</th></tr></thead><tbody>${body}</tbody></table>` }],
-		primary_action_label: __("Download CSV"),
-		primary_action() {
-			const data = [["Student", "Name", "Email", "Emailed", "Link"], ...rows.map((r) => [r.student, r.student_name, r.email || "", r.emailed ? "Yes" : "No", r.link])];
-			frappe.tools.downloadify(data, null, "survey_links");
-		},
+		filename: "survey_links",
+		columns: [
+			{ key: "student", label: __("Student") },
+			{ key: "student_name", label: __("Name") },
+			{ key: "survey", label: __("Survey") },
+			{ key: "expires", label: __("Expires") },
+		],
+		rows,
+		empty: __("No links created: every selected student has already responded."),
 	});
-	d.show();
-};

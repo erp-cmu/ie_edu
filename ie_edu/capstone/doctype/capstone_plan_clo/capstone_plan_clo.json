@@ -9,7 +9,20 @@
   "pi",
   "clo_th",
   "clo_en",
-  "same_for_group"
+  "same_for_group",
+  "rubric_status",
+  "rubric_section",
+  "level_0_th",
+  "level_1_th",
+  "level_2_th",
+  "level_3_th",
+  "level_4_th",
+  "rubric_column_break",
+  "level_0_en",
+  "level_1_en",
+  "level_2_en",
+  "level_3_en",
+  "level_4_en"
  ],
  "fields": [
   {
@@ -48,11 +61,80 @@
    "in_list_view": 1,
    "columns": 2,
    "description": "Every member gets the committee's group score; no advisor spread."
+  },
+  {
+   "fieldname": "rubric_status",
+   "fieldtype": "Data",
+   "label": "Rubric",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "Complete / Partial / Missing"
+  },
+  {
+   "fieldname": "rubric_section",
+   "fieldtype": "Section Break",
+   "label": "Rubric",
+   "description": "The CLO's rubric for every round, also copied into the course portfolio. A level is filled when it has Thai or English text; the other language can follow later."
+  },
+  {
+   "fieldname": "level_0_th",
+   "fieldtype": "Small Text",
+   "label": "Level 0 (TH)"
+  },
+  {
+   "fieldname": "level_1_th",
+   "fieldtype": "Small Text",
+   "label": "Level 1 (TH)"
+  },
+  {
+   "fieldname": "level_2_th",
+   "fieldtype": "Small Text",
+   "label": "Level 2 (TH)"
+  },
+  {
+   "fieldname": "level_3_th",
+   "fieldtype": "Small Text",
+   "label": "Level 3 (TH)"
+  },
+  {
+   "fieldname": "level_4_th",
+   "fieldtype": "Small Text",
+   "label": "Level 4 (TH)"
+  },
+  {
+   "fieldname": "rubric_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "level_0_en",
+   "fieldtype": "Small Text",
+   "label": "Level 0 (EN)"
+  },
+  {
+   "fieldname": "level_1_en",
+   "fieldtype": "Small Text",
+   "label": "Level 1 (EN)"
+  },
+  {
+   "fieldname": "level_2_en",
+   "fieldtype": "Small Text",
+   "label": "Level 2 (EN)"
+  },
+  {
+   "fieldname": "level_3_en",
+   "fieldtype": "Small Text",
+   "label": "Level 3 (EN)"
+  },
+  {
+   "fieldname": "level_4_en",
+   "fieldtype": "Small Text",
+   "label": "Level 4 (EN)"
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-14 20:00:00.000000",
+ "modified": "2026-12-15 23:00:00.000000",
  "modified_by": "Administrator",
  "module": "Capstone",
  "name": "Capstone Plan CLO",

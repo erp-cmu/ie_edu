@@ -2,6 +2,14 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on("Capstone Round", {
+	onload(frm) {
+		// the document type of a submission is one of the round's submission types
+		frm.fields_dict.submissions.grid.update_docfield_property(
+			"document_type",
+			"options",
+			["", ...(frm.doc.submission_types || []).map((t) => t.document_type)].join("\n"),
+		);
+	},
 	refresh(frm) {
 		if (frm.is_new()) return;
 		const act = (label, fn) => frm.add_custom_button(label, fn, __("Action"));
@@ -58,7 +66,6 @@ frappe.ui.form.on("Capstone Round", {
 		const view = (label, doctype) =>
 			frm.add_custom_button(label, () => frappe.set_route("List", doctype, { round: frm.doc.name }), __("View"));
 		view(__("Evaluations"), "Capstone Evaluation");
-		view(__("Submissions"), "Capstone Submission");
 	},
 });
 

@@ -74,6 +74,11 @@
   dependencies:
     tslib "^2.4.0"
 
+"@fontsource-variable/noto-sans-thai@^5.3.1":
+  version "5.3.1"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/noto-sans-thai/-/noto-sans-thai-5.3.1.tgz#0b5a9bc960feece47fa64b9d414e0dcb773f930a"
+  integrity sha512-w3kLdkCq+uaRyNgc1b1htsGcAU4xYEg2VaZ/Y85UVhf1X8zh5Pzekv5K6OOORLFkfJTkcJ6EH1gHa9Cufc7/Og==
+
 "@jridgewell/gen-mapping@^0.3.5":
   version "0.3.13"
   resolved "https://registry.yarnpkg.com/@jridgewell/gen-mapping/-/gen-mapping-0.3.13.tgz#6342a19f44347518c93e43b1ac69deb3c4656a1f"
@@ -107,6 +112,86 @@
   dependencies:
     "@jridgewell/resolve-uri" "^3.1.0"
     "@jridgewell/sourcemap-codec" "^1.4.14"
+
+"@jspreadsheet/formula@^2.0.2":
+  version "2.0.2"
+  resolved "https://registry.yarnpkg.com/@jspreadsheet/formula/-/formula-2.0.2.tgz#e0529f275c086fd7d34179b50450a98aeb56fd58"
+  integrity sha512-PDQYf9REQA53I7tVYkvkeyQxrd5jcjUeHgItYnRpjN2QiIQwawSqBDtGGEVQTSboTG+JwgGCuhvOpj7FxeKwew==
+
+"@jsuites/utils@^6.0.3", "@jsuites/utils@^6.2.1":
+  version "6.2.1"
+  resolved "https://registry.yarnpkg.com/@jsuites/utils/-/utils-6.2.1.tgz#f26163c697d70dd0b2976047cf29b86d4be34536"
+  integrity sha512-vFWehHvXNqH0e6/hyOrZGh0/dQjs5gQsyDQQ+JXRry+4XYdaP09hoT6ezWlsWMn2YnPOSKDl5KO7Y+MoonC2vA==
+
+"@lemonadejs/calendar@^5.9.3":
+  version "5.9.3"
+  resolved "https://registry.yarnpkg.com/@lemonadejs/calendar/-/calendar-5.9.3.tgz#715035e56dd12add45328859a95cc6cf310ace9e"
+  integrity sha512-kUK2WLuIVN9H1r79CEk0hQ0KG2tfe3zjcsVAoxZwGZJXHlmx9bF5jNh+G7aiT/gDmt2lehllt3Ng0Yv0JWF0Ig==
+  dependencies:
+    "@jsuites/utils" "^6.0.3"
+    "@lemonadejs/modal" "^5.8.0"
+    lemonadejs "^5.3.6"
+
+"@lemonadejs/color@^5.8.0":
+  version "5.8.0"
+  resolved "https://registry.yarnpkg.com/@lemonadejs/color/-/color-5.8.0.tgz#98dfe3f5b97194a997529d155e6f5938bf166629"
+  integrity sha512-ep9yJAgRvRPrrx56p/3hGVctqcXgc5F3wJtefjvwKJv/CVMY19clZ3+vRoZm7Ndth6kN8h+Q6Pu5EkHkl/WLZQ==
+  dependencies:
+    "@lemonadejs/modal" "^5.8.0"
+    "@lemonadejs/tabs" "^5.8.0"
+    lemonadejs "^5.3.2"
+
+"@lemonadejs/contextmenu@^5.8.6":
+  version "5.8.6"
+  resolved "https://registry.yarnpkg.com/@lemonadejs/contextmenu/-/contextmenu-5.8.6.tgz#faab4269c10b23cb1678e954deca8ffee9759a05"
+  integrity sha512-P23vy2Cnng3A/rpwyE12eOTqD1CO1J5Isa58I+Neh321Udzuc2MgKIkt4OqF3pSYhgou/Rrfj8T4iJnC5zgppg==
+  dependencies:
+    "@lemonadejs/modal" "^5.8.4"
+    lemonadejs "^5.3.6"
+
+"@lemonadejs/dropdown@^5.8.4":
+  version "5.8.4"
+  resolved "https://registry.yarnpkg.com/@lemonadejs/dropdown/-/dropdown-5.8.4.tgz#2b0f71270be434db5a1fa449e9312431a153071e"
+  integrity sha512-pLJeu1EhbTI/mP9mfqxNVUaug2AKnK7RJu6mcPjhmlqeOtCN5NKlQ9L2ig1nxNvxJYIigM6EMn+J+dD/amegiw==
+  dependencies:
+    "@lemonadejs/modal" "^5.8.3"
+    lemonadejs "^5.3.6"
+
+"@lemonadejs/modal@^5.8.0", "@lemonadejs/modal@^5.8.3", "@lemonadejs/modal@^5.8.4":
+  version "5.8.4"
+  resolved "https://registry.yarnpkg.com/@lemonadejs/modal/-/modal-5.8.4.tgz#96d4e4436ab67f8d06a2825d5fe6a27addd0768d"
+  integrity sha512-DDuPtWEkap3JQRl7gyly0t9vcf8lztMTfnA03Ggr4dVSrW0PX9beFrYCVsylcL45dv+bI9Xjw0oxwCIyjWU2+w==
+  dependencies:
+    lemonadejs "^5.3.6"
+
+"@lemonadejs/rating@^5.8.1":
+  version "5.8.1"
+  resolved "https://registry.yarnpkg.com/@lemonadejs/rating/-/rating-5.8.1.tgz#587f657c1ed21aea5e1c5a139da3ad59b12c888f"
+  integrity sha512-g/FJVJ/ay1BmcdqHDHX/2CHBQ1vBViJipWuEMdsqnwbnGGpkKf2q5Ml3xI2GMwCVw8ovvcy/++3UP1xs9GLyMQ==
+  dependencies:
+    lemonadejs "^5.3.2"
+
+"@lemonadejs/switch@^5.8.0":
+  version "5.8.0"
+  resolved "https://registry.yarnpkg.com/@lemonadejs/switch/-/switch-5.8.0.tgz#45a2160806e4626e9391cd98c8b5a34cb286fbdd"
+  integrity sha512-EpqK5iCpQj3o1bN8wW+jka6O4aMIKP5IbLXtD9iTv/ipasyQgxz2oZNkHD8yS6JrpGffSd87FNi37qm/XcJN3w==
+  dependencies:
+    lemonadejs "^5.3.2"
+
+"@lemonadejs/tabs@^5.8.0":
+  version "5.8.0"
+  resolved "https://registry.yarnpkg.com/@lemonadejs/tabs/-/tabs-5.8.0.tgz#7ea855680aeb6c634bf1015920a91cc9bf0f2dae"
+  integrity sha512-nyqHOVwqKnFvqOxwidT5VFzKuFJ/Bzdfvqs7QY30LK9CXK3MrQBgLrijpQOTL3Als1Qp6qp3Q0HRQqUsLARhyA==
+  dependencies:
+    lemonadejs "^5.3.2"
+
+"@lemonadejs/topmenu@^5.8.1":
+  version "5.8.1"
+  resolved "https://registry.yarnpkg.com/@lemonadejs/topmenu/-/topmenu-5.8.1.tgz#483ea27a7e236575b23772636a2d8614ea510340"
+  integrity sha512-gyvkB4t1bosypX+AhGSNZb3ITXOtd2P3rup1fS6KN/RXloxDv21TivkffOXmHAU4DrhgIHEWK5lcg/xpvsC9SA==
+  dependencies:
+    "@lemonadejs/contextmenu" "^5.8.6"
+    lemonadejs "^5.3.6"
 
 "@napi-rs/wasm-runtime@^1.2.2":
   version "1.3.0"
@@ -699,6 +784,40 @@ jiti@^2.7.0:
   resolved "https://registry.yarnpkg.com/jiti/-/jiti-2.7.0.tgz#974228f2f4ca2bc21885a1797b45fea68e950c64"
   integrity sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==
 
+jspreadsheet-ce@^5.0.4:
+  version "5.0.4"
+  resolved "https://registry.yarnpkg.com/jspreadsheet-ce/-/jspreadsheet-ce-5.0.4.tgz#e2794403baf3cd61930d8503c1b87798f6065499"
+  integrity sha512-ra1JI1n+tEGgRMzTzNkPZjG0HZz8W6bFGAiTiHl+eYarXdRmS5qDc/ua3l2ev7oZ6Og9kjfrXYHVLUWiVc308w==
+  dependencies:
+    "@jspreadsheet/formula" "^2.0.2"
+    jsuites "^5.12.0"
+
+jsuites@^5.12.0:
+  version "5.13.5"
+  resolved "https://registry.yarnpkg.com/jsuites/-/jsuites-5.13.5.tgz#d9db6f8c4f0f716d96bd9d1c243e894a8f2e2407"
+  integrity sha512-cvkcpy/v5I3+IAcNPE4UP38PFCEfUQw9JI5NN61dlcXLwkD+2UTIOsRPvgMLeqI1eDWHL4AHfrbcE/+TFciUsw==
+
+jsuites@^6.7.0:
+  version "6.7.0"
+  resolved "https://registry.yarnpkg.com/jsuites/-/jsuites-6.7.0.tgz#419a805ef945bc9bdf395a08ef12b9afb3c8b3e4"
+  integrity sha512-AKc7OrHNMKDLKHbZfXiOrE1Job1HK7MaHtScbvMl74HON/gwcT2AeA8NMgv5hXVYx+Yt5BmnSo+UM6fgmcMk1A==
+  dependencies:
+    "@jsuites/utils" "^6.2.1"
+    "@lemonadejs/calendar" "^5.9.3"
+    "@lemonadejs/color" "^5.8.0"
+    "@lemonadejs/contextmenu" "^5.8.6"
+    "@lemonadejs/dropdown" "^5.8.4"
+    "@lemonadejs/modal" "^5.8.3"
+    "@lemonadejs/rating" "^5.8.1"
+    "@lemonadejs/switch" "^5.8.0"
+    "@lemonadejs/tabs" "^5.8.0"
+    "@lemonadejs/topmenu" "^5.8.1"
+
+lemonadejs@^5.3.2, lemonadejs@^5.3.6:
+  version "5.3.6"
+  resolved "https://registry.yarnpkg.com/lemonadejs/-/lemonadejs-5.3.6.tgz#10a5b1fb19c804e1617342b55ea160162041938d"
+  integrity sha512-GfmoZvCcnesiRsU9oC3OJDZ2VU+U4TsOJKD3A+rEV7dwm2IBO0xaBkLYtpgY3kcoFQjm7u5k9KSQXEtIkanjHQ==
+
 lightningcss-android-arm64@1.33.0:
   version "1.33.0"
   resolved "https://registry.yarnpkg.com/lightningcss-android-arm64/-/lightningcss-android-arm64-1.33.0.tgz#9a6841f88ae50fc83502903892b41af41bc2b907"
@@ -908,6 +1027,16 @@ postcss@^8.5.32, postcss@^8.5.34:
     nanoid "^3.3.20"
     picocolors "^1.1.1"
     source-map-js "^1.3.0"
+
+prettier-plugin-tailwindcss@^0.8.1:
+  version "0.8.1"
+  resolved "https://registry.yarnpkg.com/prettier-plugin-tailwindcss/-/prettier-plugin-tailwindcss-0.8.1.tgz#bb30f2794dbaa2ef0d36e39ebc258c8c03d8f0c3"
+  integrity sha512-iaFMYqDsE4ffdDkn5qup0j5f2aCEBFZrdrZnvu9QKTlWx/iGPeQ4HHu7b7fCPMxeo9nwQBiOAh2nSypdFYWJkw==
+
+prettier@^3.10.3:
+  version "3.10.3"
+  resolved "https://registry.yarnpkg.com/prettier/-/prettier-3.10.3.tgz#8f1122175905f7538bb46dd98520d4c256a97431"
+  integrity sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==
 
 quansync@^0.2.11:
   version "0.2.11"

@@ -16,7 +16,7 @@ const isLink = computed(
 </script>
 
 <template>
-	<div role="alert" class="alert alert-error alert-soft">
+	<div role="alert" class="alert alert-soft alert-error">
 		<div>
 			<p class="whitespace-pre-line">{{ message }}</p>
 			<p v-if="isLink" class="mt-1 text-sm">

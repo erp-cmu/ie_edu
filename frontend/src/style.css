@@ -1,8 +1,47 @@
 @import "tailwindcss";
+@import "@fontsource-variable/noto-sans-thai";
 @plugin "daisyui" {
-  themes: corporate --default;
+	themes: false;
+}
+
+/* Chiang Mai University colours (https://www.cmu.ac.th/en/cmu/symbol): Dok Rak purple #9E76B4 and
+   Viridian green #286428. Dok Rak purple is light (white on it reads poorly), so it is used as a background
+   with dark text; buttons and links use a darker shade of the same purple. */
+@plugin "daisyui/theme" {
+	name: "cmu";
+	default: true;
+	color-scheme: light;
+	--color-primary: #5b3a75;
+	--color-primary-content: #ffffff;
+	--color-secondary: #286428;
+	--color-secondary-content: #ffffff;
+	--color-accent: #9e76b4;
+	--color-accent-content: #1f1430;
+	--color-neutral: #2e2438;
+	--color-neutral-content: #ffffff;
+	--color-base-100: #ffffff;
+	--color-base-200: #f5f2f8;
+	--color-base-300: #e6dfed;
+	--color-base-content: #1f1a24;
+	--color-info: #2563eb;
+	--color-info-content: #ffffff;
+	--color-success: #286428;
+	--color-success-content: #ffffff;
+	--color-warning: #b45309;
+	--color-warning-content: #ffffff;
+	--color-error: #b91c1c;
+	--color-error-content: #ffffff;
+	/* everything but the colours is the corporate theme's, so sizes and shapes stay as before */
+	--radius-selector: 0.25rem;
+	--radius-field: 0.25rem;
+	--radius-box: 0.25rem;
+	--size-selector: 0.25rem;
+	--size-field: 0.25rem;
+	--border: 1px;
+	--depth: 0;
+	--noise: 0;
 }
 
 @theme {
-  --font-sans: "Sarabun", "Noto Sans Thai", "Leelawadee UI", "Tahoma", ui-sans-serif, system-ui, sans-serif;
+	--font-sans: "Noto Sans Thai Variable", ui-sans-serif, system-ui, sans-serif;
 }
