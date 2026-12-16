@@ -19,6 +19,7 @@ docs/redesign-plan.md, "Staging (ic2-stage)".
 
 import json
 import os
+import traceback
 
 import frappe
 from frappe.model import default_fields
@@ -112,6 +113,7 @@ def load(in_dir: str, dry_run: bool = False) -> dict:
 			frappe.db.commit()
 	except Exception:
 		frappe.db.rollback()
+		traceback.print_exc()  # bench execute hides the message of an exception
 		raise
 	return out
 

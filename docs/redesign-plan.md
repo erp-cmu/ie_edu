@@ -889,6 +889,11 @@ before ic2-prod. Decided 2026-12-16:
 
 ### Setup (and every full reset)
 
+The exact commands are in `docs/staging-setup.md`. `ie_edu.migration.staging.make_safe` does step 3
+in one call and refuses any site but ic2-stage; `staging.status` shows the state on any site. Both
+tested on ic2 2026-12-16: `make_safe` refuses ic2, and its database changes (unsent email deleted with
+its recipients, email account turned off, banner) were run on ic2 and rolled back.
+
 1. `bench --site ic2-prod backup --with-files`; copy the files to the staging server.
 2. Restore: `bench --site ic2-stage restore <db.sql.gz> --with-public-files <..> --with-private-files
    <..>`. Put prod's `encryption_key` in ic2-stage's `site_config.json` so that saved passwords decrypt.
