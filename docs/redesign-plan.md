@@ -222,11 +222,11 @@ next starts. Old `EDU`/`CAP` doctypes stay until phase 7, so nothing breaks whil
 | Phase | Scope                                                                                                                                                                                                                                                                                   |
 | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0     | Back up ic2-dev; export old EDU/CAP data to CSV (`ie_edu.migration.export_old`); branch. Done 2026-12-13.                                                                                                                                                                               |
-| 1     | Academics: Curriculum, Course, Student (+ registrar import), Section, Academic Year, Grading Scale, Assessment Tool; `Instructor` role; `ie_custom` dependency; one-time link framework; new IE EDU sidebar and icon. Built 2026-12-13 on ic2-dev (not yet committed).                  |
-| 2     | TABEE core: PO, TK, PI (import from the PI design sheet), Assessment Policy, Course Portfolio with workflow and field ownership, Score Collection, validation. Built 2026-12-13 on ic2-dev (not yet committed).                                                                         |
-| 3     | TABEE reports: CLO Results, PI Analysis, PI Executive Summary, Mapping Change, Student Progress. Built 2026-12-13 on ic2-dev (not yet committed).                                                                                                                                       |
-| 4     | Indirect: Survey Instrument, Exit Survey invitations and responses, Indirect Assessment (Manual and In-system). Built 2026-12-14 on ic2-dev (not yet committed).                                                                                                                        |
-| 5     | Capstone: groups and import, advisor load, project tracks, rounds, Capstone Plan, evaluations, CLO scoring, submissions and PDF compression, Complexity Review and print format. Built 2026-12-14 on ic2-dev (not yet committed); the complex-problem print format is a report for now. |
+| 1     | Academics: Curriculum, Course, Student (+ registrar import), Section, Academic Year, Grading Scale, Assessment Tool; `Instructor` role; `ie_custom` dependency; one-time link framework; new IE EDU sidebar and icon. Built 2026-12-13 on ic2-dev, committed.                  |
+| 2     | TABEE core: PO, TK, PI (import from the PI design sheet), Assessment Policy, Course Portfolio with workflow and field ownership, validation (Score Collection was built here and removed in 6d). Built 2026-12-13 on ic2-dev, committed.                                                                         |
+| 3     | TABEE reports: CLO Results, PI Analysis, PI Executive Summary, Mapping Change, Student Progress. Built 2026-12-13 on ic2-dev, committed.                                                                                                                                       |
+| 4     | Indirect: Survey Instrument, Exit Survey invitations and responses, Indirect Assessment (Manual and In-system). Built 2026-12-14 on ic2-dev, committed.                                                                                                                        |
+| 5     | Capstone: groups and import, advisor load, project tracks, rounds, Capstone Plan, evaluations, CLO scoring, submissions and PDF compression, Complexity Review and print format. Built 2026-12-14 on ic2-dev, committed; the complex-problem print format is a report for now. |
 | 6     | Frontend (Vue + TypeScript + Tailwind + daisyUI + TanStack Query + zod + vee-validate + jspreadsheet; no frappe-ui): Exit Survey page, evaluator sheets, faculty syllabus and results forms; Word output with docxtpl. Steps 6a–6e below.                                               |
 | 7     | Migration: import the CSVs, retire old doctypes and `edu_ie`, remove `ie_capstone_project`, verify; then repeat on ic2-prod.                                                                                                                                                            |
 
@@ -408,8 +408,8 @@ Phase 3 as built (TABEE sidebar → Reports; staff roles only):
   output (phase 6) should print the final plan with the reason.
   Submitting the syllabus now requires every CLO to appear in the assessment plan. The CLO Results
   report shows both columns.
-- Fix: students from another curriculum are now left out of the counts a Score Collection writes to the
-  CLO result (they stay in the collection, flagged), as decided under Faculty forms.
+- Fix: students from another curriculum are left out of the CLO counts built from pasted levels (they
+  stay in the pasted rows, flagged), as decided under Faculty forms.
 
 Phase 4 as built (TABEE sidebar → Indirect; staff roles only, Instructor can read instruments):
 
@@ -680,10 +680,12 @@ Phase 6 plan (agreed 2026-12-15, steps in order; each step usable and tested bef
   changes, checks, save and submit) lives in a composable per page (`useEvaluatorSheet(token)`), and
   components only display. A composable can become a Pinia store later if a page needs it.
 
-**Next (where work stopped, 2026-12-15):** user check of 6c in the browser with the test track
-PT-2569-1-78 (groups CG-2569-1-076 and -077, sections 791 to 793, "TEST" projects; delete after);
-then 6d (short design for review first) and 6e. 6a to 6c are not committed yet. The 6d draft is in
-"Faculty forms" → "6d design (draft 2026-12-16, for review)".
+**Next (where work stopped, 2026-12-16):** 6a to 6d are built and committed. 6d's remaining step is a
+full run in the browser on a fresh portfolio (syllabus submit, approve, results submit). Then 6e (Word
+output), then phase 7. All test data on ic2-dev was deleted on 2026-12-16 (every capstone group, track,
+round, evaluation and complexity review, all portfolios, all access links, test sections 791-793 and
+the test PDF; the Capstone Plan was kept), after a backup
+(`sites/ic2/private/backups/20261216_145404-ic2-*`). Make new test records for the next checks.
 - **Missing portfolio content for the university forms** (added in 6d): textbooks and references,
   weekly schedule (week, topic, lecture and practice hours), grade floors, grade distribution per
   section, statistics.
@@ -718,7 +720,7 @@ clone of ic2-prod, so the export scripts are tested on real data.
 | 1     | EDU Curriculum, Course, Student, Section, Evaluation Year, Score Scaling, Assessment Tool | Academics doctypes     |
 | 2     | EDU PO, TK, PI                                                                            | TABEE PO, TK, PI       |
 | 3     | EDU Course CI and child tables                                                            | TABEE Course Portfolio |
-| 4     | EDU Eval Collection                                                                       | not migrated (counts only) |
+| 4     | EDU Eval Collection                                                                       | not migrated (decided 2026-12-16: the portfolio's CLO counts carry the results) |
 | 5     | CAP Group, Eval, Eval Complex and child tables                                            | Capstone doctypes      |
 
 Capstone conversion rule: an old advisor grade given to the whole group becomes each member's grade;
