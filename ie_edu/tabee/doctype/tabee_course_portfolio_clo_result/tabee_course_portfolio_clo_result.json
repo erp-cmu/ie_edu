@@ -7,7 +7,6 @@
  "field_order": [
   "clo_number",
   "source",
-  "score_collection",
   "measured_section",
   "assessment_tool",
   "assessment_item",
@@ -41,16 +40,9 @@
    "fieldname": "source",
    "fieldtype": "Select",
    "label": "Source",
-   "options": "Manual\nScore Collection",
+   "options": "Manual\nPasted Results\nCapstone",
    "default": "Manual",
    "permlevel": 1
-  },
-  {
-   "fieldname": "score_collection",
-   "fieldtype": "Link",
-   "label": "Score Collection",
-   "options": "TABEE Score Collection",
-   "read_only": 1
   },
   {
    "fieldname": "measured_section",

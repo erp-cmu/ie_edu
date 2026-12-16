@@ -13,6 +13,8 @@ from ie_edu.academics.access import (
 	create_link,
 	get_link,
 	mark_used,
+	open_links,
+	reveal,
 	revoke_links,
 	thai_date,
 )
@@ -85,13 +87,12 @@ def invite_students(instrument: str, academic_year: str, year_admitted: int) -> 
 @frappe.whitelist()
 def send_links(invitations: list | str, days: int = DEFAULT_DAYS, email: int = 0) -> list[dict]:
 	"""Create a fresh one-time link for each invitation that has no response yet, and email it when the
-	student has an email address. Earlier links of the invitation are revoked. Links are returned once,
-	so staff can hand them out at an on-site session; they are never stored."""
+	student has an email address. Earlier links of the invitation are revoked. Anyone who can open an
+	invitation can show its link again later (`get_links`)."""
 	if not is_manager():
 		frappe.throw(_("Only staff can send survey links."), frappe.PermissionError)
 	names = frappe.parse_json(invitations) if isinstance(invitations, str) else invitations
 	out, email_ready, titles = [], None, {}
-	expires = thai_date(add_days(now_datetime(), cint(days)))
 	for name in names:
 		inv = frappe.get_doc(INVITATION, name)
 		if inv.status == "Responded":
@@ -124,29 +125,52 @@ def send_links(invitations: list | str, days: int = DEFAULT_DAYS, email: int = 0
 		)
 		if inv.instrument not in titles:
 			titles[inv.instrument] = _survey_title(inv.instrument)
-		title = titles[inv.instrument]
-		out.append(
-			{
-				"invitation": inv.name,
-				"student": inv.student,
-				"student_name": inv.student_name,
-				"survey": title,
-				"academic_year": inv.academic_year,
-				"expires": expires,
-				"email": inv.email,
-				"emailed": emailed,
-				"link": url,
-				"message": (
-					f"เรียน {inv.student_name or inv.student} ขอความกรุณาตอบ{title} ปีการศึกษา "
-					f"{inv.academic_year} ได้ที่ลิงก์ {url} (ใช้ได้ครั้งเดียว ถึงวันที่ {expires})"
-				),
-			}
-		)
+		out.append(_row(inv, titles[inv.instrument], url, add_days(now_datetime(), cint(days)), emailed))
 	if email_ready is False:
 		frappe.msgprint(
 			_("No outgoing email account is set up, so no email was sent. Hand out the links instead."),
 			indicator="orange",
 		)
+	return out
+
+
+def _row(inv, title: str, url: str | None, expires_on, emailed=False) -> dict:
+	expires = thai_date(expires_on) if expires_on else ""
+	return {
+		"invitation": inv.name,
+		"student": inv.student,
+		"student_name": inv.student_name,
+		"survey": title,
+		"academic_year": inv.academic_year,
+		"expires": expires,
+		"email": inv.email,
+		"emailed": emailed,
+		"link": url,
+		"message": url
+		and (
+			f"เรียน {inv.student_name or inv.student} ขอความกรุณาตอบ{title} ปีการศึกษา "
+			f"{inv.academic_year} ได้ที่ลิงก์ {url} (ใช้ได้ครั้งเดียว ถึงวันที่ {expires})"
+		),
+	}
+
+
+@frappe.whitelist()
+def get_links(invitations: list | str) -> list[dict]:
+	"""The working link of each invitation the user can open and that has no response yet. Each link
+	shown is logged on its Access Link."""
+	names = frappe.parse_json(invitations) if isinstance(invitations, str) else invitations
+	out, titles = [], {}
+	for name in names:
+		inv = frappe.get_doc(INVITATION, name)
+		inv.check_permission("read")
+		if inv.status == "Responded":
+			continue
+		links = open_links({"reference_doctype": INVITATION, "reference_name": inv.name, "purpose": PURPOSE})
+		if not links:
+			continue
+		if inv.instrument not in titles:
+			titles[inv.instrument] = _survey_title(inv.instrument)
+		out.append(_row(inv, titles[inv.instrument], reveal(links[0]), links[0].expires_on))
 	return out
 
 

@@ -6,7 +6,8 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import getdate, today
 
-from ie_edu.capstone import rounds, rubric
+from ie_edu.academics import rubric
+from ie_edu.capstone import rounds
 from ie_edu.capstone.doctype.capstone_plan.capstone_plan import get_plan
 from ie_edu.capstone.people import type_for
 

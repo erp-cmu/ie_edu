@@ -61,10 +61,10 @@ name.
 | ↳ TABEE Course Portfolio CLO            | EDU Course CI CLO         | CLO number, description (TH/EN)                                                                                                                                                             |
 | ↳ TABEE Course Portfolio PI Map         | EDU Course CI CLO PI Map  | CLO number, PI, CLO description (display only)                                                                                                                                              |
 | ↳ TABEE Course Portfolio Rubric         | EDU Course CI Rubric      | CLO number, level 0–4 descriptions                                                                                                                                                          |
-| ↳ TABEE Course Portfolio CLO Result     | EDU Course CI Eval        | CLO number, assessment tool, question, **source** (Manual / Score Collection), counts at levels 0–4, total, average, % at level 2 or above, discussion                                      |
+| ↳ TABEE Course Portfolio CLO Result     | EDU Course CI Eval        | CLO number, assessment tool, question, **source** (Manual / Pasted Results / Capstone), counts at levels 0–4, total, average, % at level 2 or above, discussion                                      |
 | ↳ TABEE Course Portfolio Evidence       | ABET and file slots       | type (raw scores / student work / other), CLO number, file, note                                                                                                                            |
-| TABEE Score Collection (submittable)    | EDU Eval Collection       | portfolio, CLO number, grading scale, source (Excel / Capstone)                                                                                                                             |
-| ↳ TABEE Score Collection Row            | EDU Eval Collection Table | student, section, raw score, score 0–4                                                                                                                                                      |
+| ~~TABEE Score Collection~~ (removed)    | EDU Eval Collection       | portfolio, CLO number, grading scale, source (Excel / Capstone)                                                                                                                             |
+| ~~↳ TABEE Score Collection Row~~        | EDU Eval Collection Table | student, section, raw score, score 0–4                                                                                                                                                      |
 | TABEE Survey Instrument                 | new                       | name, conducted by (Faculty / Department), scale min, scale max, run in system (yes / no)                                                                                                   |
 | ↳ TABEE Survey Instrument Question      | new                       | question (TH/EN), PI                                                                                                                                                                        |
 | TABEE Survey Invitation                 | new                       | instrument, curriculum, academic year, graduate, email, one-time token, sent on, expires on, responded on. The emailed link opens a public survey page with no login.                       |
@@ -105,10 +105,7 @@ truth.
 | TABEE Course Portfolio         | Every mapped PI belongs to the portfolio's curriculum; no duplicate CLO–PI pair                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | TABEE Course Portfolio         | On submit: every CLO has a PI mapping and a result                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | CLO Result (Manual)            | Counts are 0 or more; total = sum of counts                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| CLO Result (Score Collection)  | Read-only; filled from the submitted Score Collection                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| TABEE Score Collection         | Portfolio exists; CLO number exists in it; one collection per portfolio + CLO                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| TABEE Score Collection Row     | Score 0–4; no duplicate student; section is one of the portfolio's sections                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| TABEE Score Collection Row     | Student's curriculum differs from the portfolio's → warning, not an error                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| CLO Result (Pasted / Capstone) | Counts set on every save from the pasted results, or by capstone scoring                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | TABEE Indirect Assessment Item | PI belongs to the same curriculum; score within the instrument's scale                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | Capstone Evaluation            | Each value fits its cell: Pass/Fail, a letter grade (A to F), a number within the field's range, CLO scores 0–4; only cells asked of this evaluator; submitting requires every required cell                                                                                                                                                                                                                                                                                                                |
 | TABEE Assessment Policy        | One per curriculum + academic year; direct + indirect weights = 100%; pass level 0–4; pass rate 0–100%                                                                                                                                                                                                                                                                                                                                                                                                      |
@@ -122,9 +119,8 @@ stored; reports compute them from submitted portfolios and indirect assessments.
 
 ```mermaid
 flowchart LR
-    excel[Excel raw scores] --> sc[Score Collection<br/>0–4 per student per CLO]
-    cap[Capstone evaluations] --> sc
-    sc --> res[Portfolio CLO Result<br/>counts, average, % at 2+]
+    paste[Faculty form paste<br/>0–4 per student per CLO] --> res[Portfolio CLO Result<br/>counts, average, % at 2+]
+    cap[Capstone evaluations] -- counts --> res
     docx[Instructor docx] -- manual counts --> res
     res --> pid[PI direct<br/>with fail flag]
     survey[Surveys] --> ia[Indirect Assessment<br/>item scores, own scale]
@@ -132,21 +128,28 @@ flowchart LR
     ia --> pio
 ```
 
-1. **Excel raw scores:** staff import raw scores into a Score Collection for one portfolio and CLO. The
-   grading scale converts each raw score to a level 0–4.
-2. **Capstone:** the Capstone module combines departmental committee, external committee, advisor and peer scores into one score per
-   student per CLO, then creates or updates a Score Collection with source Capstone.
+1. **Faculty form:** faculty paste one row per student (levels 0–4 per CLO, total, grade) into the
+   portfolio's Results table; every save sets each CLO Result's counts (source Pasted Results).
+2. **Capstone:** the Capstone module combines departmental committee, external committee, advisor and
+   peer scores into one score per student per CLO, and Compute Capstone CLO Scores writes the counts of
+   whole levels into the CLO Results (source Capstone). The per-student scores stay in the evaluations.
 3. **Instructor docx:** staff type the counts at each level into a CLO Result row with source Manual.
    These rows count toward PI values but carry no student data. Manual entry can be switched off later.
-4. **Submit:** submitting a Score Collection fills its CLO Result row (counts, average, % at level 2 or
-   above). Cancelling it clears the row.
+4. **PI reports** count only portfolios in Results Submitted or Approved.
 5. **Surveys:** the Exit Survey (graduating students) runs in the system: students get a one-time link by email and answer a TABEE Survey Response, and
    submitting the Indirect Assessment (source In-system) averages the answers per question. External
    surveys are entered by hand (source Manual). Both are on the instrument's own scale; reports convert
    them to 0–4.
 
-Student progress comes from Score Collection rows: student × course × CLO × year, linked to PIs through
-the portfolio's mapping.
+Student progress comes from the pasted Results rows of submitted portfolios: student × course × CLO ×
+year, linked to PIs through the CLO table. The capstone course keeps only counts, so it is not in
+student progress for now.
+
+**Score Collection removed (2026-12-16).** It held a second copy of the per-student levels (one record
+per CLO, from Excel, Capstone or the faculty form). No Excel import of earlier years is needed, the
+pasted Results already hold the levels, and capstone keeps its per-student scores in the evaluations,
+so the CLO Result counts are now set directly. Revisit if per-student capstone levels are needed in
+reports.
 
 ## Reports and settings
 
@@ -160,7 +163,7 @@ the default set in the year's Assessment Policy.
 | PI Analysis                          | curriculum, academic year, **method**, direct / indirect / overall | Per PI: value under the chosen method, contributing CLOs and courses, failed CLO count, mapping change from the previous year                                                                                                                                                                  |
 | PI Executive Summary                 | curriculum, academic year                                          | Per PI: default-method value, deficient flag, trend over past years                                                                                                                                                                                                                            |
 | Mapping Change                       | curriculum, academic year                                          | Per course portfolio: CLO–PI pairs added, removed and kept versus last year, stability %                                                                                                                                                                                                       |
-| Student Progress                     | curriculum, student                                                | Per student: CLO levels by course and year, rolled up by PI (Score Collection data only)                                                                                                                                                                                                       |
+| Student Progress                     | curriculum, student                                                | Per student: CLO levels by course and year, rolled up by PI (pasted results only)                                                                                                                                                                                                           |
 | Complex Problem Check (print format) | curriculum, academic year                                          | For inspectors, in the TABEE form layout: criteria 1–7 as rows, one column per project, each cell the number of reviewers marking it met (for example 2/3), then reviews passed and the project result (pass / fail / undecided); a detail page lists each reviewer's marks and justifications |
 
 ### Initial PI methods (direct)
@@ -248,9 +251,18 @@ Phase 1 as built:
   Students keep their **Program** (ภาคปกติ / ภาคพิเศษ, from GROUP); both programs share a curriculum.
   The uploaded file holds personal data (citizen ID, birthday, phone), so it is deleted as soon as the
   import finishes; the import record keeps only the counts and log.
-- **Access Link:** stores only a hash of the token; purpose (Faculty Form / Capstone Evaluation / Exit
-  Survey), reference document, stage, recipient, expiry (14 days), single use, revoked. Staff can extend
-  or revoke from the form. Code: `ie_edu/academics/access.py`.
+- **Access Link:** stores a hash of the token (checked on every visit) and a copy encrypted with the site
+  key (`token_encrypted`); purpose (Faculty Form / Capstone Evaluation / Exit Survey), reference
+  document, stage, recipient, expiry (14 days), single use, revoked. Staff can extend or revoke from the
+  form. Code: `ie_edu/academics/access.py`.
+- **Showing links again (decided 2026-12-16):** with several staff sending links, a show-once list
+  invited passing CSVs around (chat, public Drive). Now anyone who can open the record behind a link
+  (portfolio, capstone track, survey invitation) can show its working links again: **View → Faculty
+  Links / Evaluator Links**, **Show Link(s)** on invitations. Each showing adds an "Link shown to …"
+  comment on the Access Link. The CSV export was removed; the dialog has Copy link and Copy message (a
+  ready-made Thai message). Links made before this change cannot be shown (hash only): send new ones.
+  The encryption protects a database copy, not a server where the site key is also taken, so backups
+  that include `site_config.json` stay private.
 - **Grading Scale** keeps Threshold and Linear methods and converts a raw score to 0–4.
 - **Navigation:** each module has its own sidebar, named after the module (Frappe v16 uses the sidebar
   named after a module as that module's home): **Academics** (Students, Programs, Setup) and **TABEE**
@@ -314,10 +326,7 @@ Phase 2 as built:
   read-only for instructors (permission level 1). Instructors save only in a draft stage; once the
   syllabus is submitted its CLOs, assessment plan and rubric stay fixed. Instructors see only portfolios
   where they are a lecturer (lecturer → IE Faculty → Employee → User).
-- **TABEE Score Collection** (one per portfolio + CLO, submittable): student, section, raw score or
-  level. With a Grading Scale, raw scores are converted; otherwise levels are entered. Submitting fills
-  the portfolio's CLO Result (counts at whole levels, average, % at pass level, pass/fail from the
-  policy); cancelling clears it. Students from another curriculum are flagged.
+- ~~TABEE Score Collection~~ (removed 2026-12-16; see "Scores to PI pipeline").
 - The university-form content (schedule, references, grading floors) comes with the faculty forms in
   phase 6.
 - Plant is two separate courses: 255448 in BA-IEL-2023 and 255328 in the 2026 IEL revision. The
@@ -342,7 +351,7 @@ Phase 3 as built (TABEE sidebar → Reports; staff roles only):
   year and this year, added, removed, kept and stability % (kept ÷ all pairs in either year).
 - **TABEE Student Progress** (curriculum, optional student and year): with a student, every CLO level by
   year and course with its PI; without, one row per student and one column per PI (average whole
-  level) plus the number of PIs below the pass level. Submitted score collections only.
+  level) plus the number of PIs below the pass level. Pasted results of submitted portfolios only.
 - **Exam / Assignment and Question No. on each CLO Result** (as in TABEE_2): the specific question(s)
   or task that measure the CLO, not the whole exam, plus "How Levels 0-4 Were Set". Moved here from
   the CLO rows of the syllabus. Opening results creates one result row per CLO; faculty fill these
@@ -352,8 +361,8 @@ Phase 3 as built (TABEE sidebar → Reports; staff roles only):
   submitting results refuses it.
 - **Sections and rubric belong to results** (they are in TABEE_2, not TABEE_1). Sections are not known
   when the syllabus is written and change in the first week, so the portfolio header has no sections:
-  the Results tab's Sections table is rebuilt from the section column of submitted score collections
-  (distinct students per section; source Score Collection), and staff add Manual rows for results
+  the Results tab's Sections table is rebuilt from the section column of the pasted results (source
+  Pasted Results) or by capstone scoring (source Capstone), and staff add Manual rows for results
   entered as counts. The rubric moved to the Results tab: faculty may revise it until results are
   submitted, and Submit Results (not Submit Syllabus) requires levels 0-4 for every CLO.
 - **Completeness: scores and evidence.** TABEE needs, per CLO with a PI, student work samples: 2 high,
@@ -376,9 +385,8 @@ Phase 3 as built (TABEE sidebar → Reports; staff roles only):
   is submitted the portfolio must always keep exactly one coordinator. Staff can still edit their own fields (lecturers, PI
   Assignment link; linking one that would add CLOs asks for Reopen Syllabus first). Faculty see no Save
   button outside the two draft stages.
-- **Reopen Syllabus instead of cancel-amend.** Cancel-amend would rename the portfolio and force
-  cancelling its score collections. Staff can instead reopen the syllabus from Syllabus Submitted or
-  Results Draft; everything entered is kept (results, score collections, rubric), CLOs become
+- **Reopen Syllabus instead of cancel-amend.** Cancel-amend would rename the portfolio. Staff can instead reopen the syllabus from Syllabus Submitted or
+  Results Draft; everything entered is kept (results, rubric), CLOs become
   editable, and the syllabus is submitted again. Each Submit Syllabus adds a row to "Submitted
   Syllabus Versions" (version, when, who, CLOs with PIs, plan), so inspectors and the Word output can
   show what changed. Faculty cannot reopen.
@@ -416,7 +424,7 @@ Phase 4 as built (TABEE sidebar → Indirect; staff roles only, Instructor can r
   year (default academic year − 3); unwanted invitations are deleted by hand.
   **Send Links** (list bulk action or form button) creates a one-time link per invitation (Access Link,
   purpose Exit Survey, single use, 14 days by default), revokes the invitation's earlier links, emails it
-  when the student has an email, and shows all links once with a CSV download for on-site sessions.
+  when the student has an email, and shows the links to copy (shown again later with Show Links).
   Without an outgoing email account (ic2-dev today) links are still created and a message says no email
   was sent. No student has an email address yet: the registrar file had none.
 - **Guest API** for the survey page (page itself in phase 6): `ie_edu.tabee.survey.get_survey(token)`
@@ -469,12 +477,11 @@ phase 6; their server side is ready.
   advise or co-advise. **Create Rounds** (choose the round) makes a round for each project without one;
   re-rounds come from the failed round and keep its track. **Send Evaluator Links** (choose the round):
   one link per evaluator with pending evaluations in the track, covering all their evaluations of the run
-  and round type, shown once with a CSV. **Sending (decided 2026-12-16):** faculty rarely answer
+  and round type. **Sending (decided 2026-12-16):** faculty rarely answer
   these emails and staff remind them by private LINE message, so both Send Evaluator Links and Send
   Survey Links ask *How to send*: **Show links to copy** (default, no email) or Email and show links.
   The links dialog lists code, name, role per group, groups and expiry, with a Copy link button per
-  row; the CSV has the same columns plus email, emailed, link and a ready-made Thai message as the last
-  column. Links are still shown only once (only the hash is stored): download the CSV right away.
+  row and a Copy message button (a ready-made Thai message). View → Evaluator Links shows them again.
 - **Capstone Round:** copies members from the group, committee from the track and its part of the
   plan (CLO rows, IE-Project fields, required submissions); creates the evaluations (one per evaluator:
   each committee member, the advisor and the co-advisor, each student when peer/self CLOs are assessed) and, in the plan's
@@ -505,9 +512,8 @@ phase 6; their server side is ready.
 evaluation, values, submit)`, `download_submission(token, submission)`.
 - **CLO scores:** `ie_edu.capstone.scoring` as planned. A student who was removed in their latest round
   has left the course: neither scored nor pending. On the 255491 portfolio (Results Draft), **Compute
-  Capstone CLO Scores** writes one Score Collection (source Capstone) per CLO, raw score = decimal score,
-  replacing earlier ones by cancel and amend, and sets each CLO result to Capstone Tools / "See detailed
-  assessment table". Submit Results is refused while any student is pending.
+  Capstone CLO Scores** writes the counts of whole levels into each CLO result (source Capstone; Score
+  Collection removed 2026-12-16) and sets it to Capstone Tools / "See detailed assessment table". Submit Results is refused while any student is pending.
 - **Complexity Review:** one item per active criterion; justification required when met; the review
   passes with every mandatory criterion and at least the plan's minimum; the group's result is the
   majority of submitted reviews. **Complex Problem Check** report: criteria × projects, each cell met /
@@ -527,7 +533,7 @@ Phase 6 plan (agreed 2026-12-15, steps in order; each step usable and tested bef
 | 6a   | **Frontend shell** in `ie_edu/frontend`, built into the app's assets and served at `/edu/…` (the routes the access links already use) by one www page and a route rule. Thai/English labels.                                                                                                                                                                    | none                                                               |
 | 6b   | **Exit Survey page** `/edu/survey/<token>`: one question per row, choice on the instrument's scale, every question required, submit once.                                                                                                                                                                                                                       | ready (`tabee/survey.py`)                                          |
 | 6c   | **Evaluator sheets** `/edu/capstone/<token>`: one jspreadsheet grid per round with the columns in "Evaluator sheets" below; save draft, submit, open submissions (PDF); validation errors shown on the cells.                                                                                                                                                   | ready (`capstone/sheet.py`)                                        |
-| 6d   | **Faculty forms** `/edu/faculty/<token>`: syllabus (CLOs, assessment plan, textbooks and references, weekly schedule, grade floors) and results (paste student ID, section, total, CLO levels; the system builds Score Collections, grade distribution per section and statistics); only the course coordinator confirms; logged-in faculty use the same pages. | to build, with new portfolio fields; short design for review first |
+| 6d   | **Faculty forms** `/edu/faculty/<token>`: syllabus (CLOs, assessment plan, textbooks and references, weekly schedule, grade floors) and results (paste student ID, section, total, CLO levels; the system builds the CLO counts, grade distribution per section and statistics); only the course coordinator confirms; logged-in faculty use the same pages. | to build, with new portfolio fields; short design for review first |
 | 6e   | **Word output** with docxtpl: TABEE_1 (syllabus) and TABEE_2 (results) from blank copies of the university forms with Jinja tags, downloadable from the portfolio.                                                                                                                                                                                              | to build                                                           |
 
 - **Stack:** Vue 3 + TypeScript, Vite, Tailwind 4 + daisyUI 5, TanStack Query (server state), vue-router,
@@ -702,7 +708,7 @@ clone of ic2-prod, so the export scripts are tested on real data.
    removed from the site and bench. Running `uninstall-app` while it still owns doctypes would delete
    them along with their data.
 7. **Import** the CSVs in dependency order: Academics, then TABEE outcomes (PO, TK, PI), then
-   portfolios, then Score Collections, then Capstone. Re-attach evidence files.
+   portfolios (with their CLO result counts), then Capstone. Re-attach evidence files.
 8. **Verify** record counts against the export, open sample portfolios and capstone evaluations, and run
    each report.
 9. **Repeat on ic2-prod** in a maintenance window, after the ic2-dev run is signed off.
@@ -712,7 +718,7 @@ clone of ic2-prod, so the export scripts are tested on real data.
 | 1     | EDU Curriculum, Course, Student, Section, Evaluation Year, Score Scaling, Assessment Tool | Academics doctypes     |
 | 2     | EDU PO, TK, PI                                                                            | TABEE PO, TK, PI       |
 | 3     | EDU Course CI and child tables                                                            | TABEE Course Portfolio |
-| 4     | EDU Eval Collection                                                                       | TABEE Score Collection |
+| 4     | EDU Eval Collection                                                                       | not migrated (counts only) |
 | 5     | CAP Group, Eval, Eval Complex and child tables                                            | Capstone doctypes      |
 
 Capstone conversion rule: an old advisor grade given to the whole group becomes each member's grade;
@@ -757,7 +763,7 @@ rejects changes to them (Frappe `permlevel`: committee fields at level 1, writab
 | Main and recommended references                                                                                    | Faculty         | Course Syllabus                                                  |
 | Weekly schedule (week, topic, lecture hours, lab hours)                                                            | Faculty         | Course Syllabus child table                                      |
 | CLO statements (TH/EN), exactly one CLO per assigned PI                                                            | Faculty         | portfolio CLO table; the PI is fixed by the committee            |
-| Additional CLOs (no PI)                                                                                            | Faculty         | separate table; printed in the syllabus, never used in PI values |
+| Faculty's own CLOs (no PI)                                                                                         | Faculty         | portfolio CLO table, row without a PI; rubric and results, never in PI values|
 | Assessment plan: tool, % of grade, CLO measured                                                                    | Faculty         | portfolio; prefilled from last year                              |
 | Grading policy text                                                                                                | Faculty         | Course Syllabus                                                  |
 | Rubric levels 0–4 per CLO                                                                                          | Faculty         | portfolio rubric                                                 |
@@ -781,7 +787,7 @@ rejects changes to them (Frappe `permlevel`: committee fields at level 1, writab
    floors; faculty type W (or other non-letter grades) over it. The server checks: ID format, duplicates,
    levels are whole numbers 0–4, total 0–100. Each ID is matched to the Student list (see Student list
    below).
-4. Submit → the server creates the Score Collections, fills CLO Results, grade distribution per section
+4. Save fills CLO Results; submit checks them, with the grade distribution per section
    and statistics (mean, SD, min, max of total, excluding W). Faculty add the discussions and download
    `TABEE_2` as Word.
 5. **Committee reviews** and approves, or sends back with a comment.
@@ -844,7 +850,9 @@ every IE department student: bachelor, master and doctoral, regular and special 
 ### Decisions
 
 - Faculty write CLO wording; exactly one CLO per committee-assigned PI; a CLO never covers several PIs.
-- CLOs without a PI go in a separate **Additional CLO** table and never count toward PI values.
+- CLOs without a PI are rows of the same CLO table (no separate table, as decided in phase 3). They
+  get the same rubric, levels for every student, tool, item and discussion as CLOs with a PI, but
+  never count toward PI values.
 - Faculty paste levels 0–4 per CLO and a total score out of 100; the system does not convert raw scores.
   Letter grades come from the total and the faculty's grade floors.
 - One paste per portfolio: shared courses usually have different instructors per curriculum.
@@ -905,21 +913,20 @@ changes for them; what is generic is shared underneath:
   grid (ID format, duplicates, non-IE, totals 0-100); a docxtpl wrapper that fills a template and
   returns the Word file. Settings that may differ (grade scale, non-letter grades) are parameters, not
   TABEE special cases; if a graduate form outgrows them it copies the function and TABEE is unaffected.
-- **Already shared:** Access Link, the "How to send" dialog with its CSV, and the frontend pieces
+- **Already shared:** Access Link, the "How to send" and links dialogs, and the frontend pieces
   (spreadsheet grid, paste from Excel, cell marks, TH/EN labels).
 - **On the TABEE Course Portfolio** (new fields):
   - Syllabus tab: main references and recommended documents (text, one per line); venues (one text
     field, written as faculty write them now); weekly schedule (Course Schedule Week); grading policy
-    (text, the two standard sentences offered as a start); grade floors (Course Grade Floor);
-    **Additional CLOs** (wording only, no PI, printed, never in PI values).
+    (text, the two standard sentences offered as a start); grade floors (Course Grade Floor).
   - Assessment plan: an optional **Note** column to label repeated tools (Lab 2: "Tensile test",
     "Report: metallography"). The plan already allows one tool for several CLOs (`1,2`), for none
     (blank) and the same tool on several rows.
   - Results tab: results rows (Course Result Row) plus the CLO levels per student (TABEE-only, kept on
     the portfolio side); grade distribution and statistics (computed, read-only).
-- **Results submit** turns the grid into one **Score Collection** per CLO (source Faculty Form, IE
-  students of the curriculum with a level), fills the CLO Result counts, and fills the distribution
-  and statistics. Draft saves keep the grid on the portfolio only.
+- **Every save** sets the CLO Result counts from the grid (IE students of the curriculum, not W, I or
+  V) and fills the distribution and statistics; submit checks them. (The draft had Score Collections
+  per CLO; dropped 2026-12-16.)
 
 **Faculty page** `/edu/faculty/<token>`, in the order of the university forms:
 
@@ -929,7 +936,7 @@ changes for them; what is generic is shared underneath:
      teaching method, assessment type, prerequisite, curriculum, lecturers and coordinator.
    - Sections and venues; references.
    - Description (read-only); CLOs, one per assigned PI with the PI shown read-only, wording TH and EN;
-     additional CLOs.
+     faculty add or remove their own CLOs (no PI) in Syllabus Draft.
    - Weekly schedule as a grid (week, topic, lecture hours, lab hours, note; paste from Excel works),
      with the hour totals.
    - PO mapping, read-only (derived from the PIs).
@@ -981,6 +988,62 @@ topic, lecture hours, lab hours, note, with totals but no hours check.
 1. A student with no level for a CLO (for example missed the exam): (a) every IE student without W, I
    or V needs a level for every CLO (a missed exam is 0; submit lists blank cells), or (b) blank allowed
    as "not assessed" with n shown per CLO? Leaning (a).
+
+Decided (a): a missed exam is 0. Built 2026-12-15.
+
+### 6d build notes
+
+- **Shared (Academics):** `academics/rubric.py` (moved from capstone), `academics/course_results.py`
+  (grade scales by grading type, floors, grade from total, distribution, statistics), child doctypes
+  Course Schedule Week, Course Grade Floor, Course Result Row. TABEE adds only its own children
+  (rubric now `level_i_th` / `level_i_en`; plan gets Note). The Additional CLO table of the
+  draft was dropped again (2026-12-16): CLOs without a PI are rows of the CLO table.
+- **Result rows:** (now split, see below) CLO levels sit in `outcome_levels` (readable JSON, `{"CLO1": 4, "CLO2": 3}`; read and written only through `course_results.read_levels` / `write_levels`) so the
+  table does not change with the number of CLOs. `non_ie` and `other_curriculum` are set from Student on
+  save; both count in grades and statistics, never in CLOs.
+- **Submit results** checks the rows (floors, totals, every counted student has every CLO level), then
+  the existing checks (tool, item, rubric, discussion when below the pass rate). The counts are already
+  set by each save (source Pasted Results); the capstone course is skipped (its counts come from
+  capstone scoring and the grid has no CLO columns there). The link page shows the same problems.
+- **Links:** Access Link purpose "Faculty Form", reference the portfolio, stage
+  `"<Syllabus|Results>|<IE Faculty>"`. One per lecturer and stage; a new one revokes the lecturer's
+  earlier link for that stage. Any lecturer saves; only the coordinator submits. Desk: Action → Send
+  Faculty Links (show links to copy or email); View → Faculty Links shows them again.
+- **CLO numbers:** the link page adds and removes CLOs without a PI (`set_faculty_clos`); CLOs with a
+  PI cannot be removed. CLOs are always numbered 1..n (no gaps, decided 2026-12-16): after a removal
+  the later ones move up, and the plan, rubric, CLO results, evidence checks and result levels follow.
+  Submitted syllabus versions keep the numbers they had. On results submit, Faculty Form Score
+  Collections of CLO numbers that no longer exist are cancelled.
+- **Prefill:** a new portfolio copies venues, references, grading policy, schedule, the CLOs without a PI,
+  floors, and CLO wording, plan and rubric matched by PI, from the latest earlier term of the same course
+  and curriculum ("Started from …" comment). `flags.no_prefill` turns it off.
+- **Page:** `/edu/faculty/<token>`; grids are jspreadsheet (`DataGrid.vue`), paste from Excel.
+- **Results split (2026-12-16):** grades and CLO levels are pasted separately (different people may
+  keep them), into two Academics tables on the portfolio: **Course Grade Row** (`grades`: student,
+  section, total, grade) and **Course CLO Level Row** (`clo_levels`: student, section, levels JSON),
+  matched by student ID. A grade W, I or V leaves the student out of the CLO counts; a student missing
+  from the grades counts. **Per CLO automatic rule:** a CLO with any pasted level gets its counts from
+  the paste (source Pasted Results); a CLO without takes counts typed on the page (source Manual), as
+  faculty did in the old system. Only the capstone course's counts stay staff/scoring-only.
+- **Blocking vs warnings:** submit needs, per CLO, a result, the tool and question, a rubric (0-4, either
+  language) and a discussion when below the pass rate, plus the plan and PI-mapping checks. Everything
+  else is a warning: no grade floors, missing totals or grades, students in one table but not the other,
+  missing levels (a missed exam is 0), levels for W/I/V students, a tool the plan does not list. Wrong
+  values (level 5, total 120, unknown grade, bad ID) still stop the save. The results stage no longer
+  edits the assessment plan (no "reason the plan changed").
+- **Desk tabs of the portfolio** (internal, numbered so more can follow): General Information (course,
+  term, status, PI Assignment, lecturers); Syllabus 1 (CLOs, assessment plan, submitted versions);
+  Syllabus 2 (venues, references, grading policy, weekly schedule); Results 1 (rubric, CLO levels, CLO
+  results); Results 2 (grade floors, grades, distribution, statistics);
+  Results 3 (course discussion, evidence, evidence checklist, completeness). The plan snapshot fields and "reason the plan changed" were
+  removed, and so were the Sections table and Students Assessed (nothing read them; the grade
+  distribution in Results 2 already lists sections). Each Submitted Syllabus Version keeps version, when and who, plus one `snapshot` JSON of
+  Syllabus 1 as submitted: CLOs (number, PI label, Thai and English wording) and the plan (tool, %, CLOs,
+  note). A Connections tab waits for real usage.
+- **Results page tabs** (TABEE_2 order): 1 Rubrics for CLO Evaluation; 2 CLO Evaluation (levels grid,
+  per-CLO counts, tool, question, note "หมายเหตุ", optional); 3 Course Evaluation (CMU) (floors, grades
+  grid, distribution, statistics); 4 Discussion for course improvement (recap, discussion per CLO,
+  course discussion). Tab badges: red blocks the submit, amber warns.
 
 ## Capstone rounds (draft)
 
@@ -1157,8 +1220,8 @@ For each CLO, in each passed round:
 4. No committee score for the CLO → s_i = r_i.
 5. CLO marked **same for the whole group** → s_i = μ for every member.
 
-A CLO assessed in several rounds = mean of its round scores. Scores stay decimal; the Score Collection
-(source Capstone) stores the decimal for evidence. The portfolio uses the whole-number level floor(s_i)
+A CLO assessed in several rounds = mean of its round scores. Scores stay decimal in the capstone
+evaluations, which are the evidence. The portfolio uses the whole-number level floor(s_i)
 for both the counts at 0–4 and the average, exactly like regular courses, so TABEE_2 reads the same for
 every course. Rounding down also keeps "% at level 2 or above" equal to "% with s_i ≥ 2".
 
@@ -1206,7 +1269,7 @@ Columns come from the round's evaluations, so a Capstone Plan change adds or rem
   ic2-dev's plan, rounds and evaluations were converted). No Reason column.
 - **Results wait for every group.** A staff action "Compute Capstone CLO Scores" on the 255491 portfolio
   can run at any time: it scores students whose required rounds have all passed, lists the pending
-  ones, and recalculates its score collections on each run. Submit Results is refused while any
+  ones, and recalculates the CLO counts on each run. Submit Results is refused while any
   student is pending; the completeness line shows "students pending: n". Held groups are normally
   resolved quickly, so this keeps the rule simple.
 

@@ -1,0 +1,76 @@
+{
+ "actions": [],
+ "creation": "2026-12-16 16:00:00.000000",
+ "modified": "2026-12-16 16:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "istable": 1,
+ "module": "Academics",
+ "name": "Course CLO Level Row",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "permissions": [],
+ "fields": [
+  {
+   "fieldname": "student",
+   "fieldtype": "Data",
+   "label": "Student ID",
+   "in_list_view": 1,
+   "reqd": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "student_name",
+   "fieldtype": "Data",
+   "label": "Name",
+   "in_list_view": 1,
+   "read_only": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "section",
+   "fieldtype": "Data",
+   "label": "Section",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "non_ie",
+   "fieldtype": "Check",
+   "label": "Non-IE",
+   "in_list_view": 1,
+   "read_only": 1,
+   "columns": 1,
+   "description": "The ID is not in the Student list."
+  },
+  {
+   "fieldname": "other_curriculum",
+   "fieldtype": "Check",
+   "label": "Other Curriculum",
+   "read_only": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "outcome_levels",
+   "fieldtype": "JSON",
+   "label": "CLO Levels",
+   "read_only": 1,
+   "description": "Level 0-4 per CLO, for example {\"CLO1\": 4, \"CLO2\": 3}.",
+   "in_list_view": 1,
+   "columns": 3
+  }
+ ],
+ "field_order": [
+  "student",
+  "student_name",
+  "section",
+  "non_ie",
+  "other_curriculum",
+  "outcome_levels"
+ ],
+ "description": "One student's level 0-4 for each CLO of a course offering."
+}

@@ -3,6 +3,20 @@
 
 const ROUND_TYPES = "Proposal\nProgressive\nFinal";
 
+const show_evaluator_links = (rows, round_type, empty) =>
+	ie_edu.links.show({
+		title: __("{0} Evaluator Links ({1})", [rows.length, round_type]),
+		columns: [
+			{ key: "evaluator", label: __("Code") },
+			{ key: "evaluator_name", label: __("Evaluator") },
+			{ key: "roles", label: __("Role") },
+			{ key: "groups", label: __("Groups") },
+			{ key: "expires", label: __("Expires") },
+		],
+		rows,
+		empty,
+	});
+
 frappe.ui.form.on("Capstone Project Track", {
 	setup(frm) {
 		frm.set_query("group", "projects", () => ({
@@ -41,23 +55,30 @@ frappe.ui.form.on("Capstone Project Track", {
 							email: ie_edu.links.wants_email(v),
 						})
 						.then((r) =>
-							ie_edu.links.show({
-								title: __("{0} Evaluator Links ({1})", [(r.message || []).length, v.round_type]),
-								filename: `evaluator_links_${v.round_type}`,
-								columns: [
-									{ key: "evaluator", label: __("Code") },
-									{ key: "evaluator_name", label: __("Evaluator") },
-									{ key: "roles", label: __("Role") },
-									{ key: "groups", label: __("Groups") },
-									{ key: "expires", label: __("Expires") },
-								],
-								rows: r.message || [],
-								empty: __("No links created: nobody has a pending evaluation in these rounds."),
-							}),
+							show_evaluator_links(
+								r.message || [],
+								v.round_type,
+								__("No links created: nobody has a pending evaluation in these rounds."),
+							),
 						),
 				__("One link per evaluator for this run and round. Earlier links for it stop working."),
 			), __("Action"));
 		frm.add_custom_button(__("Rounds"), () => frappe.set_route("List", "Capstone Round", { track: frm.doc.name }), __("View"));
+		frm.add_custom_button(__("Evaluator Links"), () =>
+			frappe.prompt(
+				{ fieldname: "round_type", fieldtype: "Select", options: ROUND_TYPES, label: __("Round"), reqd: 1 },
+				(v) =>
+					frappe
+						.call("ie_edu.capstone.sheet.get_links", { track: frm.doc.name, round_type: v.round_type })
+						.then((r) =>
+							show_evaluator_links(
+								r.message || [],
+								v.round_type,
+								__("No working links: nobody with a pending evaluation in these rounds has an open link."),
+							),
+						),
+				__("Show Evaluator Links"),
+			), __("View"));
 	},
 });
 

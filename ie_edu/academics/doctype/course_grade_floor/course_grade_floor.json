@@ -1,0 +1,41 @@
+{
+ "actions": [],
+ "creation": "2026-12-16 14:00:00.000000",
+ "modified": "2026-12-16 14:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "istable": 1,
+ "module": "Academics",
+ "name": "Course Grade Floor",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "permissions": [],
+ "fields": [
+  {
+   "fieldname": "grade",
+   "fieldtype": "Data",
+   "label": "Grade",
+   "in_list_view": 1,
+   "reqd": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "min_total",
+   "fieldtype": "Float",
+   "label": "Minimum Total",
+   "in_list_view": 1,
+   "reqd": 1,
+   "columns": 2,
+   "description": "The lowest total score (0-100) that earns this grade."
+  }
+ ],
+ "field_order": [
+  "grade",
+  "min_total"
+ ],
+ "description": "The lowest total score for a letter grade. Shared by course portfolios."
+}

@@ -8,9 +8,7 @@
   "version",
   "submitted_on",
   "submitted_by",
-  "clos_text",
-  "plan_text",
-  "data"
+  "snapshot"
  ],
  "fields": [
   {
@@ -39,32 +37,16 @@
    "columns": 2
   },
   {
-   "fieldname": "clos_text",
-   "fieldtype": "Text",
-   "label": "CLOs",
-   "read_only": 1,
-   "in_list_view": 1,
-   "columns": 3
-  },
-  {
-   "fieldname": "plan_text",
-   "fieldtype": "Small Text",
-   "label": "Assessment Plan",
-   "read_only": 1,
-   "in_list_view": 1,
-   "columns": 2
-  },
-  {
-   "fieldname": "data",
+   "fieldname": "snapshot",
    "fieldtype": "JSON",
-   "label": "Data",
+   "label": "Snapshot",
    "read_only": 1,
-   "hidden": 1
+   "description": "Syllabus 1 as submitted: CLOs with their PI and Thai and English wording, and the assessment plan."
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-14 12:00:00.000000",
+ "modified": "2026-12-16 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "TABEE",
  "name": "TABEE Course Portfolio Syllabus Version",

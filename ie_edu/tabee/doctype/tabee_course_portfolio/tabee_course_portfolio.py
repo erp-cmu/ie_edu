@@ -8,6 +8,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+from ie_edu.academics import course_results, rubric
 from ie_edu.tabee.analysis import pi_label
 from ie_edu.tabee.utils import (
 	faculty_name,
@@ -16,6 +17,7 @@ from ie_edu.tabee.utils import (
 	pass_rules,
 	pi_sort_key,
 	summarize_counts,
+	to_whole_level,
 )
 
 DRAFT_STATES = ("Syllabus Draft", "Results Draft")
@@ -39,19 +41,20 @@ class TABEECoursePortfolio(Document):
 		self.title = f"{self.course} {self.course_name or ''}".strip()
 		self._check_edit_rights()
 		self._link_assignment()
+		if self.is_new() and not self.flags.no_prefill:
+			self._prefill_from_last()
 		self._validate_lecturers()
-		self._validate_sections()
 		self._validate_clos()
 		self._validate_references()
 		self._validate_assessment_plan()
+		self._validate_university_form()
+		self._set_clo_counts()
 		self._compute_results()
 		self._sync_evidence_checks()
 		self._compute_progress()
 		if not self.flags.system_update and (unplanned := self._unplanned_tools()):
 			frappe.msgprint(
-				_("Saved, but results cannot be submitted until this is fixed: {0}.").format(
-					"; ".join(unplanned)
-				),
+				_("Saved. Please check: {0}.").format("; ".join(unplanned)),
 				title=_("Assessment Plan Mismatch"),
 				indicator="orange",
 			)
@@ -178,6 +181,132 @@ class TABEECoursePortfolio(Document):
 			self.append("clos", {"clo_number": next_number, "pi": pi})
 			next_number += 1
 
+	def _prefill_from_last(self):
+		"""A new portfolio starts from the latest earlier one of the same course and curriculum: the
+		university-form content, the assessment plan, the CLO wording and rubric of CLOs with the same PI,
+		and the faculty's own CLOs (no PI) when this one has none yet. Only empty parts are filled;
+		results never are."""
+		term = (str(self.academic_year), str(self.semester))
+		earlier = [
+			p
+			for p in frappe.get_all(
+				"TABEE Course Portfolio",
+				{"course": self.course, "curriculum": self.curriculum, "name": ["!=", self.name or ""]},
+				["name", "academic_year", "semester"],
+			)
+			if (str(p.academic_year), str(p.semester)) < term
+		]
+		if not earlier:
+			return
+		last = max(earlier, key=lambda p: (str(p.academic_year), str(p.semester)))
+		prev = frappe.get_doc("TABEE Course Portfolio", last.name)
+		for field in ("venues", "references_main", "references_recommended", "grading_policy"):
+			if not self.get(field):
+				self.set(field, prev.get(field))
+		for table, fields in (
+			("schedule", ("week", "topic", "lecture_hours", "lab_hours", "note")),
+			("grade_floors", ("grade", "min_total")),
+		):
+			if not self.get(table):
+				self.set(table, [{f: r.get(f) for f in fields} for r in prev.get(table)])
+		by_pi = {c.pi: c for c in prev.clos if c.pi}
+		number_of = {}
+		for clo in self.clos:
+			old = by_pi.get(clo.pi)
+			if not old:
+				continue
+			number_of[old.clo_number] = clo.clo_number
+			if not (clo.clo_th or clo.clo_en):
+				clo.clo_th, clo.clo_en = old.clo_th, old.clo_en
+		if not any(not c.pi for c in self.clos):
+			last_number = max((c.clo_number for c in self.clos), default=0)
+			for old in sorted((c for c in prev.clos if not c.pi), key=lambda c: c.clo_number):
+				last_number += 1
+				number_of[old.clo_number] = last_number
+				self.append("clos", {"clo_number": last_number, "clo_th": old.clo_th, "clo_en": old.clo_en})
+		if not self.assessment_plan:
+			for r in prev.assessment_plan:
+				listed = [int(n) for n in re.findall(r"\d+", r.clo_numbers or "")]
+				self.append(
+					"assessment_plan",
+					{
+						"assessment_tool": r.assessment_tool,
+						"percentage": r.percentage,
+						"note": r.note,
+						# CLOs follow their PI (or their place, without a PI) to the new numbers; CLOs
+						# without a match are dropped
+						"clo_numbers": ",".join(str(number_of[n]) for n in listed if n in number_of),
+					},
+				)
+		if not self.rubric:
+			for r in prev.rubric:
+				if r.clo_number in number_of:
+					self.append("rubric", {"clo_number": number_of[r.clo_number], **rubric.values(r)})
+		self.flags.prefilled_from = prev.name
+
+	# --- CLO numbers ------------------------------------------------------------------------------
+	def set_faculty_clos(self, rows: list[dict]):
+		"""CLO changes from the faculty form: the wording of every CLO, and the faculty's own CLOs (no PI)
+		added or removed; CLOs with a PI come from the committee and cannot be removed. Rows carry the
+		numbers the page used: existing CLOs keep theirs, new ones (`new`) a number above every existing
+		one. The CLOs are then numbered 1..n again, and the plan, rubric and results follow."""
+		current = {c.clo_number: c for c in self.clos}
+		incoming = {}
+		for r in rows or []:
+			n = frappe.utils.cint(r.get("clo_number"))
+			if n <= 0 or n in incoming:
+				frappe.throw(_("Each CLO needs its own number."))
+			if bool(r.get("new")) == (n in current):
+				frappe.throw(_("The CLOs changed since this page was opened; please reload it."))
+			incoming[n] = r
+		for n, clo in current.items():
+			if clo.pi and n not in incoming:
+				frappe.throw(
+					_("CLO {0} ({1}) is set by the TABEE committee and cannot be removed.").format(
+						n, pi_label(clo.pi)
+					)
+				)
+		kept = [n for n in sorted(incoming) if n in current]
+		added = [n for n in sorted(incoming) if n not in current]
+		mapping = {n: i for i, n in enumerate(kept + added, start=1)}
+		for n in kept:
+			current[n].clo_th, current[n].clo_en = incoming[n].get("clo_th"), incoming[n].get("clo_en")
+		self.set("clos", [current[n] for n in kept])
+		for n in added:
+			self.append(
+				"clos",
+				{"clo_number": n, "clo_th": incoming[n].get("clo_th"), "clo_en": incoming[n].get("clo_en")},
+			)
+		self._renumber_clos(mapping)
+
+	def _renumber_clos(self, mapping: dict[int, int]):
+		"""Move every CLO reference to its new number; references to numbers not in `mapping` (removed
+		CLOs) are dropped. The submitted syllabus versions keep the numbers they had."""
+		for clo in self.clos:
+			clo.clo_number = mapping[clo.clo_number]
+		for row in self.assessment_plan:
+			listed = [int(n) for n in re.findall(r"\d+", row.clo_numbers or "")]
+			row.clo_numbers = ",".join(str(mapping[n]) for n in listed if n in mapping)
+		for table in ("rubric", "clo_results", "evidence_checks"):
+			rows = [r for r in self.get(table) if r.clo_number in mapping]
+			for r in rows:
+				r.clo_number = mapping[r.clo_number]
+			self.set(table, rows)
+		for r in self.clo_levels:
+			if r.outcome_levels:
+				levels = course_results.read_levels(r.outcome_levels)
+				moved = {mapping[n]: v for n, v in levels.items() if n in mapping}
+				r.outcome_levels = course_results.write_levels(moved)
+		for table in ("clos", "rubric", "clo_results", "evidence_checks"):
+			rows = sorted(self.get(table), key=lambda r: r.clo_number)
+			for i, r in enumerate(rows, start=1):
+				r.idx = i
+			self.set(table, rows)
+
+	def after_insert(self):
+		if self.flags.prefilled_from:
+			self.add_comment("Info", _("Started from {0}").format(self.flags.prefilled_from))
+
 	def _mapping_problems(self) -> list[str]:
 		"""How the CLO PIs differ from the linked assignment; empty when no assignment is linked."""
 		if not self.pi_assignment:
@@ -236,9 +365,10 @@ class TABEECoursePortfolio(Document):
 					"CLOs with a PI are set by the TABEE committee: their numbers cannot change and they cannot be removed."
 				)
 			)
+		# faculty type the counts of CLOs without pasted levels; the capstone course's come from scoring
 		counts = ("clo_number", "source", "count_0", "count_1", "count_2", "count_3", "count_4")
-		if _rows(self, "clo_results", counts) != _rows(before, "clo_results", counts):
-			frappe.throw(_("CLO result counts are entered by the staff or come from score collections."))
+		if self.is_capstone() and _rows(self, "clo_results", counts) != _rows(before, "clo_results", counts):
+			frappe.throw(_("The capstone course's CLO counts come from capstone scoring."))
 
 	def _planned_tools(self, clo_number) -> set[str]:
 		"""Assessment tools the syllabus plan lists for a CLO."""
@@ -249,36 +379,38 @@ class TABEECoursePortfolio(Document):
 		}
 
 	def _add_syllabus_version(self):
-		clos = [[r.clo_number, r.pi or "", r.clo_th or "", r.clo_en or ""] for r in self.clos]
 		self.append(
 			"syllabus_versions",
 			{
 				"version": len(self.syllabus_versions) + 1,
 				"submitted_on": frappe.utils.now_datetime(),
 				"submitted_by": frappe.session.user,
-				"clos_text": "\n".join(
-					f"CLO {n}{f' ({pi_label(pi)})' if pi else ''}: {th or en}" for n, pi, th, en in clos
-				),
-				"plan_text": self.submitted_plan_text,
-				"data": json.dumps({"clos": clos, "plan": self._plan_rows()}, ensure_ascii=False),
+				"snapshot": json.dumps(self.syllabus_snapshot(), ensure_ascii=False, indent=1),
 			},
 		)
 
-	def _plan_rows(self) -> list[list]:
-		return sorted(
-			[r.assessment_tool, round(r.percentage or 0, 4), r.clo_numbers or ""]
-			for r in self.assessment_plan
-		)
-
-	def _snapshot_plan(self):
-		"""Keep the plan as submitted with the syllabus, to show later changes against it."""
-		rows = self._plan_rows()
-		self.submitted_plan = json.dumps(rows, ensure_ascii=False)
-		self.submitted_plan_text = "\n".join(f"{tool}: {pct:g}% (CLO {clos})" for tool, pct, clos in rows)
-
-	def _plan_differs(self) -> bool:
-		"""Whether the plan differs from the one kept when the syllabus was last submitted."""
-		return bool(self.submitted_plan) and json.loads(self.submitted_plan) != self._plan_rows()
+	def syllabus_snapshot(self) -> dict:
+		"""Syllabus 1 as it stands: the CLOs (PI and wording) and the assessment plan."""
+		return {
+			"clos": [
+				{
+					"clo": r.clo_number,
+					"pi": pi_label(r.pi) if r.pi else None,
+					"th": r.clo_th or None,
+					"en": r.clo_en or None,
+				}
+				for r in self.clos
+			],
+			"plan": [
+				{
+					"tool": r.assessment_tool,
+					"percent": r.percentage,
+					"clos": r.clo_numbers or "",
+					"note": r.note or None,
+				}
+				for r in self.assessment_plan
+			],
+		}
 
 	def _plan_problems(self) -> list[str]:
 		problems = [
@@ -323,35 +455,6 @@ class TABEECoursePortfolio(Document):
 			frappe.throw(
 				_("The syllabus is submitted, so this portfolio needs a coordinator. Mark one lecturer.")
 			)
-
-	def _validate_sections(self):
-		seen = set()
-		for row in self.sections:
-			if row.section in seen:
-				frappe.throw(_("Section {0} is listed twice.").format(row.section))
-			seen.add(row.section)
-
-	def sync_sections(self):
-		"""Rebuild the section list from submitted score collections (distinct students per section).
-		Manual rows for sections the collections do not cover are kept."""
-		counted = dict(
-			frappe.db.sql(
-				"""select r.section, count(distinct r.student)
-				from `tabTABEE Score Collection Row` r
-				join `tabTABEE Score Collection` sc on sc.name = r.parent
-				where sc.portfolio = %s and sc.docstatus = 1 and ifnull(r.section, '') != ''
-				group by r.section""",
-				self.name,
-			)
-		)
-		manual = [r for r in self.sections if r.source != "Score Collection" and r.section not in counted]
-		self.set("sections", [])
-		for section in sorted(counted):
-			self.append(
-				"sections", {"section": section, "students": counted[section], "source": "Score Collection"}
-			)
-		for row in sorted(manual, key=lambda r: r.section):
-			self.append("sections", {"section": row.section, "students": row.students, "source": "Manual"})
 
 	def _validate_clos(self):
 		numbers, pis = set(), set()
@@ -424,9 +527,223 @@ class TABEECoursePortfolio(Document):
 				frappe.throw(_("CLO {0}: counts cannot be negative.").format(row.clo_number))
 			row.update(summarize_counts(counts, pass_level, pass_rate))
 
+	# --- university form and pasted results --------------------------------------------------------
+	def grading_type(self) -> str | None:
+		return frappe.db.get_value("Course", self.course, "grading_type")
+
+	def _validate_university_form(self):
+		lecture = sum(r.lecture_hours or 0 for r in self.schedule)
+		lab = sum(r.lab_hours or 0 for r in self.schedule)
+		self.schedule_totals = (
+			_("Lecture {0} h, lab {1} h").format(f"{lecture:g}", f"{lab:g}") if self.schedule else None
+		)
+		grading = self.grading_type()
+		for f in self.grade_floors:
+			f.grade = (f.grade or "").strip().upper()
+		if problems := course_results.check_floors(self.grade_floors, grading):
+			frappe.throw(_("Grade floors: {0}.").format("; ".join(problems)))
+		self._validate_results(grading)
+
+	def _lookup_students(self, rows, label: str) -> list[str]:
+		"""Normalize the IDs of pasted rows and look the students up: name, non-IE (not in the Student
+		list) and another curriculum. Returns what is wrong (a missing or repeated ID)."""
+		ids = [re.sub(r"\s+", "", r.student or "") for r in rows]
+		known = {
+			s.name: s
+			for s in frappe.get_all(
+				"Student", {"name": ["in", ids or [""]]}, ["name", "full_name_th", "curriculum"]
+			)
+		}
+		problems, seen = [], set()
+		for row, sid in zip(rows, ids, strict=True):
+			row.student = sid
+			where = _("{0} row {1} ({2})").format(label, row.idx, sid or "-")
+			if not sid:
+				problems.append(_("{0}: no student ID").format(where))
+				continue
+			if sid in seen:
+				problems.append(_("{0}: the ID appears twice").format(where))
+			seen.add(sid)
+			student = known.get(sid)
+			row.non_ie = 0 if student else 1
+			row.other_curriculum = int(bool(student) and student.curriculum != self.curriculum)
+			row.student_name = student.full_name_th if student else None
+			row.section = (str(row.section).strip() if row.section is not None else "") or None
+		return problems
+
+	def _validate_results(self, grading):
+		"""Normalize the pasted grades and CLO levels, fill grades from the floors and compute the grade
+		distribution and statistics. Wrong values stop the save; anything missing is only a warning."""
+		allowed = course_results.grade_scale(grading)["allowed"]
+		problems = self._lookup_students(self.grades, _("Grades"))
+		for row in self.grades:
+			where = _("Grades row {0} ({1})").format(row.idx, row.student or "-")
+			if row.total is not None and not 0 <= row.total <= 100:
+				problems.append(_("{0}: the total must be 0 to 100").format(where))
+			row.grade = (row.grade or "").strip().upper() or course_results.grade_for(
+				row.total, self.grade_floors, grading
+			)
+			if row.grade and row.grade not in allowed:
+				problems.append(
+					_("{0}: {1} is not a grade (use {2})").format(where, row.grade, ", ".join(allowed))
+				)
+		problems += self._lookup_students(self.clo_levels, _("CLO levels"))
+		numbers = {c.clo_number for c in self.clos}
+		for row in self.clo_levels:
+			where = _("CLO levels row {0} ({1})").format(row.idx, row.student or "-")
+			clean = {}
+			for clo, value in course_results.read_levels(row.outcome_levels).items():
+				if value in (None, ""):
+					continue
+				if clo not in numbers:
+					problems.append(_("{0}: CLO {1} does not exist").format(where, clo))
+					continue
+				try:
+					level = float(value)
+				except TypeError, ValueError:
+					level = -1
+				if level not in (0, 1, 2, 3, 4):
+					problems.append(_("{0}: CLO {1} level must be 0, 1, 2, 3 or 4").format(where, clo))
+					continue
+				clean[clo] = int(level)
+			row.outcome_levels = course_results.write_levels(clean)
+		if problems:
+			frappe.throw(_("Results: {0}.").format("; ".join(problems[:20])))
+		dist = course_results.distribution(self.grades, grading) if self.grades else None
+		figures = course_results.stats(self.grades)
+		self.grade_distribution = json.dumps(dist, ensure_ascii=False) if dist else None
+		self.students_graded = figures["count"]
+		self.total_mean, self.total_sd = figures["mean"], figures["sd"]
+		self.total_min, self.total_max = figures["min"], figures["max"]
+
+	# --- CLO counts ---------------------------------------------------------------------------------
+	def _not_graded_ids(self) -> set[str]:
+		return {r.student for r in self.grades if r.grade in course_results.NOT_GRADED}
+
+	def _counted_level_rows(self) -> list:
+		"""CLO level rows that count: IE students of this curriculum the grades do not mark W, I or V
+		(a student missing from the grades counts)."""
+		skip = self._not_graded_ids()
+		return [r for r in self.clo_levels if not (r.non_ie or r.other_curriculum or r.student in skip)]
+
+	def pasted_clos(self) -> set[int]:
+		"""CLOs with at least one pasted level; their counts come from the paste, the others are typed."""
+		if self.is_capstone():
+			return set()
+		numbers = {c.clo_number for c in self.clos}
+		return {n for r in self.clo_levels for n in course_results.read_levels(r.outcome_levels)} & numbers
+
+	def _set_clo_counts(self):
+		"""Every save: counts of CLOs with pasted levels come from the paste (source Pasted Results); a
+		CLO whose pasted levels were all removed goes back to typed counts, starting from zero. The
+		capstone course's counts come from capstone scoring."""
+		if self.is_capstone():
+			return
+		pasted = self.pasted_clos()
+		counts = {n: [0] * 5 for n in pasted}
+		for r in self._counted_level_rows():
+			for number, level in course_results.read_levels(r.outcome_levels).items():
+				if number in counts:
+					counts[number][to_whole_level(level)] += 1
+		rows = {r.clo_number: r for r in self.clo_results}
+		for clo in self.clos:
+			row = rows.get(clo.clo_number)
+			if clo.clo_number in counts:
+				row = row or self.append("clo_results", {"clo_number": clo.clo_number})
+				row.source = "Pasted Results"
+				for i, n in enumerate(counts[clo.clo_number]):
+					row.set(f"count_{i}", n)
+			elif row and row.source == "Pasted Results":
+				row.source = "Manual"
+				for i in range(5):
+					row.set(f"count_{i}", 0)
+		self.set("clo_results", sorted(self.clo_results, key=lambda r: r.clo_number))
+		for i, r in enumerate(self.clo_results, start=1):
+			r.idx = i
+
+	# --- what keeps results from being submitted -----------------------------------------------------
+	def results_blocking(self) -> list[str]:
+		"""What TABEE needs before the results can be submitted: a result, the tool and question, and a
+		rubric for every CLO, a discussion for a CLO below the pass rate, and the plan and PI checks."""
+		problems = []
+		details = {r.clo_number: r for r in self.clo_results}
+		rubrics = {r.clo_number: r for r in self.rubric}
+		capstone = self.is_capstone()
+		for clo in self.clos:
+			n = clo.clo_number
+			r = details.get(n)
+			if not r or not r.total:
+				problems.append(
+					_("CLO {0} has no result yet (Compute Capstone CLO Scores)").format(n)
+					if capstone
+					else _("CLO {0} has no result: paste levels or type the counts").format(n)
+				)
+			if not (r and r.assessment_tool and (r.assessment_item or "").strip()):
+				problems.append(_("CLO {0} needs the exam or assignment and the question number").format(n))
+			if r and r.total and not r.passed and not (r.discussion or "").strip():
+				problems.append(_("CLO {0} is below the pass rate and needs a discussion").format(n))
+			if not (rubrics.get(n) and rubric.is_complete(rubrics[n])):
+				problems.append(_("CLO {0} needs rubric levels 0-4 (Thai or English)").format(n))
+		problems += self._plan_problems()
+		problems += self._mapping_problems()
+		problems += self._capstone_problems()
+		return problems
+
+	def results_warnings(self) -> list[str]:
+		"""Gaps in the university form that do not stop the submit."""
+		warnings = []
+		if self.grades and not self.grade_floors and self.grading_type() != "P":
+			warnings.append(_("no grade floors"))
+		no_grade = [r.student for r in self.grades if not r.grade]
+		if no_grade:
+			warnings.append(
+				_("{0} students have no total or grade: {1}").format(len(no_grade), _few(no_grade))
+			)
+		if self.grades and self.clo_levels:
+			graded = {r.student for r in self.grades}
+			levelled = {r.student for r in self.clo_levels}
+			if only := sorted(levelled - graded):
+				warnings.append(
+					_("{0} students have CLO levels but no grade: {1}").format(len(only), _few(only))
+				)
+			if only := sorted(graded - levelled - self._not_graded_ids()):
+				warnings.append(
+					_("{0} students have a grade but no CLO levels: {1}").format(len(only), _few(only))
+				)
+		skip = self._not_graded_ids()
+		if left := sorted(r.student for r in self.clo_levels if r.student in skip and r.outcome_levels):
+			warnings.append(
+				_("{0} students with W, I or V have CLO levels; they are left out: {1}").format(
+					len(left), _few(left)
+				)
+			)
+		pasted = self.pasted_clos()
+		blank = {}
+		for r in self._counted_level_rows():
+			levels = course_results.read_levels(r.outcome_levels)
+			for n in sorted(pasted):
+				if n not in levels:
+					blank.setdefault(n, []).append(r.student)
+		for n, students in sorted(blank.items()):
+			warnings.append(
+				_("CLO {0} has no level for {1} students ({2}); a missed exam is 0").format(
+					n, len(students), _few(students)
+				)
+			)
+		others = [r.student for r in self.clo_levels if r.non_ie or r.other_curriculum]
+		if others:
+			warnings.append(
+				_("{0} students are non-IE or from another curriculum and are not counted in CLOs").format(
+					len(others)
+				)
+			)
+		warnings += self._unplanned_tools()
+		return warnings[:20]
+
 	# --- stages ------------------------------------------------------------------------------------
 	def _require(self, *, coordinator=False):
-		if is_manager() or (coordinator and self.is_coordinator()):
+		# the faculty form sets flags.link_coordinator after checking the coordinator's link
+		if is_manager() or (coordinator and (self.is_coordinator() or self.flags.link_coordinator)):
 			return
 		frappe.throw(
 			_("Only the course coordinator or staff can do this.")
@@ -443,9 +760,7 @@ class TABEECoursePortfolio(Document):
 		self.save(ignore_permissions=True)
 		self.add_comment("Info", _("Status changed to {0}").format(to_state))
 
-	@frappe.whitelist()
-	def submit_syllabus(self):
-		self._require(coordinator=True)
+	def syllabus_problems(self) -> list[str]:
 		problems = []
 		if not any(r.is_coordinator for r in self.lecturers):
 			problems.append(_("no course coordinator"))
@@ -456,9 +771,13 @@ class TABEECoursePortfolio(Document):
 				problems.append(_("CLO {0} has no wording").format(clo.clo_number))
 		problems += self._plan_problems()
 		problems += self._mapping_problems()
-		if problems:
+		return problems
+
+	@frappe.whitelist()
+	def submit_syllabus(self):
+		self._require(coordinator=True)
+		if problems := self.syllabus_problems():
 			frappe.throw(_("Cannot submit the syllabus: {0}.").format("; ".join(problems)))
-		self._snapshot_plan()
 		self._add_syllabus_version()
 		self._move(("Syllabus Draft",), "Syllabus Submitted")
 
@@ -486,12 +805,12 @@ class TABEECoursePortfolio(Document):
 
 	@frappe.whitelist()
 	def compute_capstone_scores(self) -> dict:
-		"""Staff: recompute the capstone Score Collections from the passed rounds."""
+		"""Staff: recompute the capstone CLO counts from the passed rounds."""
 		from ie_edu.capstone import scoring
 
 		if not is_manager():
 			frappe.throw(_("Only staff can compute capstone scores."), frappe.PermissionError)
-		return scoring.write_score_collections(self.name)
+		return scoring.write_clo_counts(self.name)
 
 	@frappe.whitelist()
 	def is_capstone(self) -> bool:
@@ -502,35 +821,7 @@ class TABEECoursePortfolio(Document):
 	@frappe.whitelist()
 	def submit_results(self):
 		self._require(coordinator=True)
-		problems = []
-		results = {r.clo_number: r for r in self.clo_results}
-		for clo in self.clos:
-			r = results.get(clo.clo_number)
-			if not r or not r.total:
-				problems.append(_("CLO {0} has no result").format(clo.clo_number))
-				continue
-			if not (r.assessment_tool and (r.assessment_item or "").strip()):
-				problems.append(
-					_("CLO {0} needs the exam or assignment and the question number").format(clo.clo_number)
-				)
-			if not r.passed and not (r.discussion or "").strip():
-				problems.append(
-					_("CLO {0} is below the pass rate and needs a discussion").format(clo.clo_number)
-				)
-		rubric = {r.clo_number: r for r in self.rubric}
-		for clo in self.clos:
-			r = rubric.get(clo.clo_number)
-			if not r or not all((r.get(f"level_{i}") or "").strip() for i in range(5)):
-				problems.append(_("CLO {0} needs rubric levels 0-4").format(clo.clo_number))
-		problems += self._plan_problems()
-		problems += self._mapping_problems()
-		problems += self._unplanned_tools()
-		if self._plan_differs() and not (self.plan_change_note or "").strip():
-			problems.append(
-				_("the assessment plan changed since the syllabus was submitted; give the reason")
-			)
-		problems += self._capstone_problems()
-		if problems:
+		if problems := self.results_blocking():
 			frappe.throw(_("Cannot submit the results: {0}.").format("; ".join(problems)))
 		self._move(("Results Draft",), "Results Submitted")
 
@@ -544,7 +835,7 @@ class TABEECoursePortfolio(Document):
 	@frappe.whitelist()
 	def reopen_syllabus(self):
 		"""Send the portfolio back to Syllabus Draft to change CLOs, keeping everything entered so far
-		(results and score collections included). Each resubmission is kept as a new version."""
+		(results included). Each resubmission is kept as a new version."""
 		self._require()
 		self._move(("Syllabus Submitted", "Results Draft"), "Syllabus Draft")
 
@@ -559,32 +850,6 @@ class TABEECoursePortfolio(Document):
 			frappe.throw(_("This portfolio is already open for editing."))
 		self._move((self.status,), target)
 
-	def on_trash(self):
-		if frappe.db.exists("TABEE Score Collection", {"portfolio": self.name, "docstatus": 1}):
-			frappe.throw(_("Cancel this portfolio's submitted score collections first."))
 
-
-@frappe.whitelist()
-def create_portfolios(curriculum: str, academic_year: str, semester: str, courses: list | str) -> list[str]:
-	"""Create empty portfolios for courses (any curriculum), skipping ones that exist.
-
-	Courses in the curriculum's PI Assignment for the year get one CLO slot per assigned PI.
-	"""
-	frappe.only_for(["EDU Manager", "System Manager"])
-	if isinstance(courses, str):
-		courses = frappe.parse_json(courses)
-	created = []
-	for course in courses:
-		key = {
-			"course": course,
-			"curriculum": curriculum,
-			"academic_year": academic_year,
-			"semester": semester,
-		}
-		if frappe.db.exists("TABEE Course Portfolio", key):
-			continue
-		# linking the year's assignment and its CLO slots happens in validate
-		doc = frappe.get_doc({"doctype": "TABEE Course Portfolio", **key})
-		doc.insert()
-		created.append(doc.name)
-	return created
+def _few(ids: list[str]) -> str:
+	return ", ".join(ids[:5]) + (" ..." if len(ids) > 5 else "")

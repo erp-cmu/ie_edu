@@ -12,5 +12,10 @@ frappe.listview_settings["TABEE Survey Invitation"] = {
 			if (!names.length) return frappe.msgprint(__("Select invitations first."));
 			ie_edu.survey.send_links(names, () => listview.refresh());
 		});
+		listview.page.add_actions_menu_item(__("Show Links"), () => {
+			const names = listview.get_checked_items(true);
+			if (!names.length) return frappe.msgprint(__("Select invitations first."));
+			ie_edu.survey.get_links(names);
+		});
 	},
 };

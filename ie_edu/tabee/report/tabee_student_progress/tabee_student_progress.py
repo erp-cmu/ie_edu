@@ -11,32 +11,80 @@ import re
 import frappe
 from frappe import _
 
-from ie_edu.tabee.analysis import curriculum_pis, pi_label
+from ie_edu.academics import course_results
+from ie_edu.tabee.analysis import RESULT_STATES, curriculum_pis, pi_label
 from ie_edu.tabee.utils import pass_rules, to_whole_level
 
 
 def _levels(curriculum, student=None, academic_year=None):
-	conditions = ["p.curriculum = %(curriculum)s", "sc.docstatus = 1", "r.other_curriculum = 0"]
+	"""One row per student and CLO from the pasted CLO levels of submitted or approved portfolios (IE
+	students of this curriculum the grades do not mark W, I or V). CLOs given as typed counts, and the
+	capstone course, have no student data, so they are not here."""
+	conditions = [
+		"p.curriculum = %(curriculum)s",
+		"p.status in %(states)s",
+		"r.other_curriculum = 0",
+		"r.non_ie = 0",
+		# W, I and V in the pasted grades leave the student out of the CLOs
+		"""not exists (select 1 from `tabCourse Grade Row` g
+			where g.parent = p.name and g.parenttype = 'TABEE Course Portfolio'
+			and g.student = r.student and g.grade in %(not_graded)s)""",
+	]
 	if student:
 		conditions.append("r.student = %(student)s")
 	if academic_year:
 		conditions.append("p.academic_year = %(academic_year)s")
-	return frappe.db.sql(
+	results = frappe.db.sql(
 		f"""
-		select r.student, st.full_name_th as student_name, p.academic_year, p.semester, p.course,
-			p.course_name, sc.clo_number, c.pi, r.level, sc.name as score_collection
-		from `tabTABEE Score Collection Row` r
-		join `tabTABEE Score Collection` sc on sc.name = r.parent
-		join `tabTABEE Course Portfolio` p on p.name = sc.portfolio
-		left join `tabTABEE Course Portfolio CLO` c
-			on c.parent = p.name and c.parenttype = 'TABEE Course Portfolio' and c.clo_number = sc.clo_number
+		select r.student, st.full_name_th as student_name, p.name as portfolio, p.academic_year,
+			p.semester, p.course, p.course_name, r.outcome_levels
+		from `tabCourse CLO Level Row` r
+		join `tabTABEE Course Portfolio` p on p.name = r.parent and r.parenttype = 'TABEE Course Portfolio'
 		left join `tabStudent` st on st.name = r.student
 		where {" and ".join(conditions)}
-		order by p.academic_year, p.semester, p.course, sc.clo_number
 		""",
-		{"curriculum": curriculum, "student": student, "academic_year": academic_year},
+		{
+			"curriculum": curriculum,
+			"student": student,
+			"academic_year": academic_year,
+			"states": RESULT_STATES,
+			"not_graded": course_results.NOT_GRADED,
+		},
 		as_dict=True,
 	)
+	pis = {
+		(c.parent, c.clo_number): c.pi
+		for c in frappe.get_all(
+			"TABEE Course Portfolio CLO",
+			{
+				"parent": ["in", list({r.portfolio for r in results}) or [""]],
+				"parenttype": "TABEE Course Portfolio",
+			},
+			["parent", "clo_number", "pi"],
+		)
+	}
+	rows = []
+	for r in results:
+		for number, level in course_results.read_levels(r.outcome_levels).items():
+			key = (r.portfolio, number)
+			if key not in pis:
+				continue
+			rows.append(
+				frappe._dict(
+					student=r.student,
+					student_name=r.student_name,
+					portfolio=r.portfolio,
+					academic_year=r.academic_year,
+					semester=r.semester,
+					course=r.course,
+					course_name=r.course_name,
+					clo_number=number,
+					pi=pis[key],
+					level=float(level),
+				)
+			)
+	rows.sort(key=lambda r: (str(r.academic_year), str(r.semester), r.course, r.clo_number))
+	return rows
 
 
 def execute(filters=None):
@@ -69,11 +117,11 @@ def _detail(rows, pass_level):
 		{"fieldname": "whole", "label": _("Whole Level"), "fieldtype": "Int", "width": 90},
 		{"fieldname": "met", "label": _("At L{0}+").format(pass_level), "fieldtype": "Data", "width": 70},
 		{
-			"fieldname": "score_collection",
-			"label": _("Score Collection"),
+			"fieldname": "portfolio",
+			"label": _("Portfolio"),
 			"fieldtype": "Link",
-			"options": "TABEE Score Collection",
-			"width": 160,
+			"options": "TABEE Course Portfolio",
+			"width": 200,
 		},
 	]
 	met_pis = sum(1 for levels in by_pi.values() if sum(levels) / len(levels) >= pass_level)

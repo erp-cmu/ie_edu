@@ -16,6 +16,7 @@ import frappe
 from frappe import _
 
 from ie_edu.capstone.doctype.capstone_plan.capstone_plan import CAPSTONE_TOOL, ensure_capstone_tool, get_plan
+from ie_edu.tabee.utils import to_whole_level
 
 DETAIL_NOTE = "See detailed assessment table"
 
@@ -188,9 +189,10 @@ def pending_students(portfolio) -> list[str]:
 	return compute(portfolio.curriculum, portfolio.academic_year, portfolio.semester)["pending"]
 
 
-def write_score_collections(portfolio_name: str) -> dict:
-	"""Create or replace the Score Collection (source Capstone) of every CLO of the portfolio, and point
-	each CLO result at Capstone Tools. Raw score = decimal s_i; level = s_i (counts use its floor)."""
+def write_clo_counts(portfolio_name: str) -> dict:
+	"""Set every CLO result of the capstone portfolio from the passed rounds: the counts of whole levels
+	(the floor of each student's decimal score s_i, kept within 0-4) and the Capstone tool. The
+	per-student scores stay in the evaluations."""
 	p = frappe.get_doc("TABEE Course Portfolio", portfolio_name)
 	if not portfolio_is_capstone(p):
 		frappe.throw(_("{0} is not the capstone course of its Capstone Plan.").format(p.name))
@@ -198,42 +200,19 @@ def write_score_collections(portfolio_name: str) -> dict:
 		frappe.throw(_("Capstone scores are computed in Results Draft."))
 	result = compute(p.curriculum, p.academic_year, p.semester)
 	ensure_capstone_tool()
+	rows = {r.clo_number: r for r in p.clo_results}
 	written = 0
 	for clo in p.clos:
-		rows = [
-			{
-				"student": s,
-				"section": result["sections"].get(s),
-				"raw_score": round(v, 4),
-				"level": round(min(max(v, 0), 4), 4),
-			}
-			for s, v in sorted(result["scores"].get(clo.clo_number, {}).items())
-		]
-		existing = frappe.db.get_value(
-			"TABEE Score Collection",
-			{"portfolio": p.name, "clo_number": clo.clo_number, "docstatus": ["<", 2]},
-			["name", "docstatus"],
-			as_dict=True,
-		)
-		if existing and existing.docstatus == 1:
-			old = frappe.get_doc("TABEE Score Collection", existing.name)
-			old.cancel()
-			doc = frappe.copy_doc(old)
-			doc.amended_from = old.name
-		elif existing:
-			doc = frappe.get_doc("TABEE Score Collection", existing.name)
-		else:
-			doc = frappe.new_doc("TABEE Score Collection")
-			doc.portfolio, doc.clo_number = p.name, clo.clo_number
-		doc.source, doc.grading_scale = "Capstone", None
-		doc.set("rows", rows)
-		doc.save()
-		if rows:
-			doc.submit()
-			written += 1
-	p.reload()
-	for r in p.clo_results:
-		r.assessment_tool, r.assessment_item = CAPSTONE_TOOL, DETAIL_NOTE
+		scores = result["scores"].get(clo.clo_number, {})
+		counts = [0] * 5
+		for value in scores.values():
+			counts[to_whole_level(min(max(value, 0), 4))] += 1
+		row = rows.get(clo.clo_number) or p.append("clo_results", {"clo_number": clo.clo_number})
+		row.source = "Capstone"
+		row.assessment_tool, row.assessment_item = CAPSTONE_TOOL, DETAIL_NOTE
+		for i, n in enumerate(counts):
+			row.set(f"count_{i}", n)
+		written += bool(scores)
 	p.flags.system_update = True
 	p.save(ignore_permissions=True)
-	return {"collections": written, "pending": result["pending"]}
+	return {"clos": written, "pending": result["pending"]}

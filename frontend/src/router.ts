@@ -13,8 +13,9 @@ export const router = createRouter({
 		},
 		{
 			path: "/faculty/:token",
-			component: () => import("./pages/ComingSoon.vue"),
-			props: { what: ["แบบฟอร์มอาจารย์", "Faculty form"] },
+			component: () => import("./pages/FacultyPage.vue"),
+			props: true,
+			meta: { wide: true },
 		},
 		{ path: "/:pathMatch(.*)*", component: () => import("./pages/NotFound.vue") },
 	],

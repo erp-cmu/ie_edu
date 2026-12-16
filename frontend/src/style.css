@@ -45,3 +45,11 @@
 @theme {
 	--font-sans: "Noto Sans Thai Variable", ui-sans-serif, system-ui, sans-serif;
 }
+
+/* Noto Sans Thai keeps a deep descender (room for Thai marks below the line), so in a fixed-height
+   badge or button the text sits a little high. Trimming the line box to the cap height and the
+   baseline centres it; browsers without text-box support keep the old look. */
+.badge,
+.btn {
+	text-box: trim-both cap alphabetic;
+}

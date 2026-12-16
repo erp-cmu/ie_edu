@@ -1,8 +1,8 @@
 // Copyright (c) 2026, IE and contributors
 // For license information, please see license.txt
 
-// Create links (survey invitations, capstone evaluators) and show them once, to copy or download.
-// Staff usually pass the links on themselves (LINE), so emailing is opt-in.
+// Create and show links (faculty forms, capstone evaluators, survey invitations) to copy. Staff usually
+// pass the links on themselves (LINE), so emailing is opt-in.
 frappe.provide("ie_edu.survey");
 frappe.provide("ie_edu.links");
 
@@ -21,28 +21,13 @@ ie_edu.links.send_field = (who) => ({
 });
 ie_edu.links.wants_email = (v) => (v.send === EMAIL ? 1 : 0);
 
-// A CSV that Excel opens correctly: UTF-8 with a byte order mark (BOM), so Thai is readable.
-ie_edu.links.download_csv = (data, filename) => {
-	const cell = (v) => {
-		const t = String(v ?? "");
-		return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
-	};
-	const text = data.map((row) => row.map(cell).join(",")).join("\r\n");
-	const blob = new Blob(["\ufeff" + text], { type: "text/csv;charset=utf-8" });
-	const a = document.createElement("a");
-	a.href = URL.createObjectURL(blob);
-	a.download = `${filename}.csv`;
-	document.body.appendChild(a);
-	a.click();
-	a.remove();
-	setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
-
-// rows: objects with `link`, `email`, `emailed`, `message`; columns: [{ key, label }] shown before the link.
-// The CSV holds the columns, email, emailed, link and a ready-made message (last, for convenience).
-ie_edu.links.show = ({ title, filename, columns, rows, empty }) => {
+// rows: objects with `link`, `emailed`, `message`; columns: [{ key, label }] shown before the link.
+// `link` is empty for a link made before links were stored encrypted: it cannot be shown, send a new one.
+// The links stay in the system: anyone who can open the record can show them again (each view is logged),
+// so there is no file to save or pass on.
+ie_edu.links.show = ({ title, columns, rows, empty }) => {
 	if (!rows.length) {
-		frappe.msgprint(empty || __("No links created."));
+		frappe.msgprint(empty || __("No links."));
 		return;
 	}
 	const esc = frappe.utils.escape_html;
@@ -51,8 +36,15 @@ ie_edu.links.show = ({ title, filename, columns, rows, empty }) => {
 		.map(
 			(r, i) => `<tr>${columns.map((c) => `<td>${esc(String(r[c.key] ?? ""))}</td>`).join("")}
 			<td>${r.emailed ? `<span class="indicator-pill green">${__("Emailed")}</span>` : ""}</td>
-			<td style="white-space:nowrap"><button class="btn btn-xs btn-default" data-copy="${i}">${__("Copy link")}</button></td>
-			<td class="text-muted small" style="word-break:break-all">${esc(r.link)}</td></tr>`,
+			<td style="white-space:nowrap">${
+				r.link
+					? `<button class="btn btn-xs btn-default" data-copy="link" data-i="${i}">${__("Copy link")}</button>
+					   <button class="btn btn-xs btn-default" data-copy="message" data-i="${i}">${__("Copy message")}</button>`
+					: ""
+			}</td>
+			<td class="text-muted small" style="word-break:break-all">${
+				r.link ? esc(r.link) : esc(__("Made before links were kept; send a new link to show it."))
+			}</td></tr>`,
 		)
 		.join("");
 	const d = new frappe.ui.Dialog({
@@ -63,7 +55,7 @@ ie_edu.links.show = ({ title, filename, columns, rows, empty }) => {
 				fieldname: "note",
 				fieldtype: "HTML",
 				options: `<p class="text-muted small">${__(
-					"Links are shown only once. Download the CSV now; it also has a ready-made message per person.",
+					"Anyone who can open this record can show these links again, so there is no need to save or forward them. Each time links are shown, it is logged. Copy message gives a ready-made Thai message with the link.",
 				)}</p>`,
 			},
 			{
@@ -72,23 +64,10 @@ ie_edu.links.show = ({ title, filename, columns, rows, empty }) => {
 				options: `<div style="overflow-x:auto"><table class="table table-sm"><thead><tr>${head}<th></th><th></th><th>${__("Link")}</th></tr></thead><tbody>${body}</tbody></table></div>`,
 			},
 		],
-		primary_action_label: __("Download CSV"),
-		primary_action() {
-			const data = [
-				[...columns.map((c) => c.label), "Email", "Emailed", "Link", "Message"],
-				...rows.map((r) => [
-					...columns.map((c) => r[c.key] ?? ""),
-					r.email || "",
-					r.emailed ? "Yes" : "No",
-					r.link,
-					r.message || "",
-				]),
-			];
-			ie_edu.links.download_csv(data, filename);
-		},
 	});
 	d.$wrapper.on("click", "[data-copy]", (e) => {
-		frappe.utils.copy_to_clipboard(rows[e.currentTarget.dataset.copy].link);
+		const { copy, i } = e.currentTarget.dataset;
+		frappe.utils.copy_to_clipboard(rows[i][copy]);
 	});
 	d.show();
 };
@@ -119,10 +98,9 @@ ie_edu.survey.send_links = (invitations, after) => {
 	d.show();
 };
 
-ie_edu.survey.show_links = (rows) =>
+ie_edu.survey.show_links = (rows, empty) =>
 	ie_edu.links.show({
 		title: __("{0} Survey Links", [rows.length]),
-		filename: "survey_links",
 		columns: [
 			{ key: "student", label: __("Student") },
 			{ key: "student_name", label: __("Name") },
@@ -130,5 +108,16 @@ ie_edu.survey.show_links = (rows) =>
 			{ key: "expires", label: __("Expires") },
 		],
 		rows,
-		empty: __("No links created: every selected student has already responded."),
+		empty: empty || __("No links created: every selected student has already responded."),
 	});
+
+// Show the working links of these invitations again (anyone who can open them).
+ie_edu.survey.get_links = (invitations) =>
+	frappe
+		.call("ie_edu.tabee.survey.get_links", { invitations })
+		.then((r) =>
+			ie_edu.survey.show_links(
+				r.message || [],
+				__("No working links: these invitations were answered, never sent, or their links expired."),
+			),
+		);

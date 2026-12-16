@@ -10,8 +10,17 @@ from frappe import _
 from frappe.rate_limiter import rate_limit
 from frappe.utils import add_days, cint, now_datetime
 
-from ie_edu.academics.access import DEFAULT_DAYS, create_link, get_link, revoke_links, thai_date
-from ie_edu.capstone import rounds, rubric
+from ie_edu.academics import rubric
+from ie_edu.academics.access import (
+	DEFAULT_DAYS,
+	create_link,
+	get_link,
+	open_links,
+	reveal,
+	revoke_links,
+	thai_date,
+)
+from ie_edu.capstone import rounds
 from ie_edu.capstone.people import EMAIL_FIELD
 from ie_edu.tabee.utils import is_manager
 
@@ -26,15 +35,9 @@ def _email(doctype: str, name: str) -> str | None:
 	return frappe.db.get_value(doctype, name, EMAIL_FIELD[doctype])
 
 
-@frappe.whitelist()
-def send_links(track: str, round_type: str, days: int = DEFAULT_DAYS, email: int = 0) -> list[dict]:
-	"""One link per evaluator with pending evaluations in the track's rounds of this type. The link
-	covers all their evaluations of the run and round type (other tracks included). Earlier links for
-	the same run and round type are revoked. Links are returned once."""
-	if not is_manager():
-		frappe.throw(_("Only staff can send evaluator links."), frappe.PermissionError)
-	t = frappe.get_doc("Capstone Project Track", track)
-	stage = stage_key(t.academic_year, t.semester, round_type)
+def _evaluators(t, round_type: str):
+	"""People with pending evaluations in the track's rounds of this type: {(doctype, name): person
+	name} and {(doctype, name): [(groups label, role)]}."""
 	track_rounds = frappe.get_all(
 		"Capstone Round",
 		{"group": ["in", [p.group for p in t.projects] or [""]], "round_type": round_type},
@@ -57,7 +60,43 @@ def send_links(track: str, round_type: str, days: int = DEFAULT_DAYS, email: int
 		pair = (labels.get(e.round) or e.round, e.evaluator_role)
 		if pair not in work.setdefault(key, []):
 			work[key].append(pair)
-	expires = thai_date(add_days(now_datetime(), cint(days)))
+	return people, work
+
+
+def _row(doctype, name, person_name, pairs, round_type, url, expires_on, address, emailed=False) -> dict:
+	pairs = sorted(pairs)
+	groups = ", ".join(dict.fromkeys(g for g, _r in pairs))
+	expires = thai_date(expires_on) if expires_on else ""
+	return {
+		"evaluator": name,
+		"evaluator_name": person_name,
+		"type": doctype,
+		"roles": "; ".join(f"{g}: {r}" for g, r in pairs),
+		"groups": groups,
+		"expires": expires,
+		"email": address,
+		"emailed": emailed,
+		"link": url,
+		"message": url
+		and (
+			f"เรียน {person_name} ขอความกรุณาประเมินโครงงาน ({round_type}) กลุ่ม {groups} "
+			f"ได้ที่ลิงก์ {url} (ใช้ได้ถึงวันที่ {expires})"
+		),
+	}
+
+
+@frappe.whitelist()
+def send_links(track: str, round_type: str, days: int = DEFAULT_DAYS, email: int = 0) -> list[dict]:
+	"""One link per evaluator with pending evaluations in the track's rounds of this type. The link
+	covers all their evaluations of the run and round type (other tracks included). Earlier links for
+	the same run and round type are revoked. Anyone who can open the track can show the links again
+	later (`get_links`)."""
+	if not is_manager():
+		frappe.throw(_("Only staff can send evaluator links."), frappe.PermissionError)
+	t = frappe.get_doc("Capstone Project Track", track)
+	stage = stage_key(t.academic_year, t.semester, round_type)
+	people, work = _evaluators(t, round_type)
+	expires_on = add_days(now_datetime(), cint(days))
 	out, email_ready = [], None
 	for (doctype, name), person_name in sorted(people.items()):
 		revoke_links(doctype, name, stage)
@@ -80,31 +119,52 @@ def send_links(track: str, round_type: str, days: int = DEFAULT_DAYS, email: int
 			except frappe.OutgoingEmailError:
 				frappe.clear_last_message()
 				email_ready = False
-		pairs = sorted(work[(doctype, name)])
-		groups = ", ".join(dict.fromkeys(g for g, _r in pairs))
-		roles = "; ".join(f"{g}: {r}" for g, r in pairs)
 		out.append(
-			{
-				"evaluator": name,
-				"evaluator_name": person_name,
-				"type": doctype,
-				"roles": roles,
-				"groups": groups,
-				"expires": expires,
-				"email": address,
-				"emailed": emailed,
-				"link": url,
-				"message": (
-					f"เรียน {person_name} ขอความกรุณาประเมินโครงงาน ({round_type}) กลุ่ม {groups} "
-					f"ได้ที่ลิงก์ {url} (ใช้ได้ถึงวันที่ {expires})"
-				),
-			}
+			_row(
+				doctype,
+				name,
+				person_name,
+				work[(doctype, name)],
+				round_type,
+				url,
+				expires_on,
+				address,
+				emailed,
+			)
 		)
 	if email_ready is False:
 		frappe.msgprint(
 			_("No outgoing email account is set up, so no email was sent. Hand out the links instead."),
 			indicator="orange",
 		)
+	return out
+
+
+@frappe.whitelist()
+def get_links(track: str, round_type: str) -> list[dict]:
+	"""The working links of the evaluators who still have pending evaluations in the track's rounds of
+	this type, for anyone who can open the track. Each link shown is logged on its Access Link."""
+	t = frappe.get_doc("Capstone Project Track", track)
+	t.check_permission("read")
+	stage = stage_key(t.academic_year, t.semester, round_type)
+	people, work = _evaluators(t, round_type)
+	out = []
+	for (doctype, name), person_name in sorted(people.items()):
+		links = open_links({"reference_doctype": doctype, "reference_name": name, "stage": stage})
+		if links:
+			link = links[0]
+			out.append(
+				_row(
+					doctype,
+					name,
+					person_name,
+					work[(doctype, name)],
+					round_type,
+					reveal(link),
+					link.expires_on,
+					link.email,
+				)
+			)
 	return out
 
 

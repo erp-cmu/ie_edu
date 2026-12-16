@@ -1,0 +1,64 @@
+{
+ "actions": [],
+ "creation": "2026-12-16 14:00:00.000000",
+ "modified": "2026-12-16 14:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "istable": 1,
+ "module": "Academics",
+ "name": "Course Schedule Week",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "permissions": [],
+ "fields": [
+  {
+   "fieldname": "week",
+   "fieldtype": "Data",
+   "label": "Week",
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "For example 1, or 3-4."
+  },
+  {
+   "fieldname": "topic",
+   "fieldtype": "Small Text",
+   "label": "Topic",
+   "in_list_view": 1,
+   "columns": 5,
+   "reqd": 1
+  },
+  {
+   "fieldname": "lecture_hours",
+   "fieldtype": "Float",
+   "label": "Lecture Hours",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "lab_hours",
+   "fieldtype": "Float",
+   "label": "Lab Hours",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Data",
+   "label": "Note",
+   "in_list_view": 1,
+   "columns": 2
+  }
+ ],
+ "field_order": [
+  "week",
+  "topic",
+  "lecture_hours",
+  "lab_hours",
+  "note"
+ ],
+ "description": "A week of a course's teaching schedule (university syllabus form). Shared by course portfolios."
+}

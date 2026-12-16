@@ -25,6 +25,39 @@ function planned_tools(frm, clo_number) {
 		.map((r) => r.assessment_tool);
 }
 
+// Results 2: the grade distribution per section as a table, drawn from the stored JSON.
+function render_grade_table(frm) {
+	const field = frm.get_field("grade_table");
+	if (!field) return;
+	const dist = frm.doc.grade_distribution ? JSON.parse(frm.doc.grade_distribution) : null;
+	if (!dist) {
+		field.$wrapper.html(`<p class="text-muted small">${__("Filled in when grades are saved.")}</p>`);
+		return;
+	}
+	const esc = frappe.utils.escape_html;
+	const fmt = (v) => (v === null || v === undefined ? "-" : Number(v).toFixed(2));
+	const head = [__("Section"), ...dist.grades, __("Total"), __("Average Grade")]
+		.map((h, i) => `<th class="${i ? "text-center" : ""}">${esc(String(h))}</th>`)
+		.join("");
+	const row = (s) => {
+		const total = s.section === "Total";
+		const cells = [
+			`<td>${esc(total ? __("Total") : s.section)}</td>`,
+			...dist.grades.map((g) => `<td class="text-center">${s.counts[g] ?? 0}</td>`),
+			`<td class="text-center">${s.total}</td>`,
+			`<td class="text-center">${fmt(s.average)}</td>`,
+		].join("");
+		return `<tr${total ? ' style="font-weight:600"' : ""}>${cells}</tr>`;
+	};
+	field.$wrapper.html(`
+		<div class="table-responsive">
+			<table class="table table-bordered table-sm" style="width:auto;min-width:50%">
+				<thead><tr>${head}</tr></thead>
+				<tbody>${[...dist.sections, dist.overall].map(row).join("")}</tbody>
+			</table>
+		</div>`);
+}
+
 frappe.ui.form.on("TABEE Course Portfolio", {
 	setup(frm) {
 		frm.set_query("pi_assignment", () => ({
@@ -37,6 +70,7 @@ frappe.ui.form.on("TABEE Course Portfolio", {
 		});
 	},
 	refresh(frm) {
+		render_grade_table(frm);
 		const manager = frappe.user.has_role("EDU Manager") || frappe.user.has_role("System Manager");
 		// CLOs change only in Syllabus Draft (use Reopen Syllabus); faculty save only in a draft stage
 		frm.set_df_property("clos", "read_only", frm.is_new() || frm.doc.status === "Syllabus Draft" ? 0 : 1);
@@ -67,6 +101,52 @@ frappe.ui.form.on("TABEE Course Portfolio", {
 				frm.is_dirty() ? frm.save().then(run) : run();
 			}, __("Action"));
 		});
+		frm.add_custom_button(__("Faculty Links"), () =>
+			frappe.prompt(
+				{
+					fieldname: "stage",
+					fieldtype: "Select",
+					label: __("Form"),
+					options: "Syllabus\nResults",
+					default: frm.doc.status.startsWith("Results") || frm.doc.status === "Approved" ? "Results" : "Syllabus",
+					reqd: 1,
+				},
+				(v) =>
+					frappe
+						.call("ie_edu.tabee.faculty.get_links", { portfolio: frm.doc.name, stage: v.stage })
+						.then((r) => ie_edu.tabee.show_faculty_links(r.message || [], v.stage, __("No working links for this form. Send new ones."))),
+				__("Show Faculty Links"),
+			), __("View"));
+		if (manager) {
+			frm.add_custom_button(__("Send Faculty Links"), () =>
+				frappe.prompt(
+					[
+						{
+							fieldname: "stage",
+							fieldtype: "Select",
+							label: __("Form"),
+							options: "Syllabus\nResults",
+							default: frm.doc.status.startsWith("Results") || frm.doc.status === "Approved" ? "Results" : "Syllabus",
+							reqd: 1,
+						},
+						ie_edu.links.send_field(__("lecturers")),
+						{ fieldname: "days", fieldtype: "Int", label: __("Valid for (days)"), default: 14, reqd: 1 },
+					],
+					(v) =>
+						frappe
+							.call("ie_edu.tabee.faculty.send_links", {
+								portfolio: frm.doc.name,
+								stage: v.stage,
+								days: v.days,
+								email: ie_edu.links.wants_email(v),
+							})
+							.then((r) =>
+								ie_edu.tabee.show_faculty_links(r.message || [], v.stage),
+							),
+					__("One link per lecturer for this form. Their earlier link for it stops working."),
+				),
+			__("Action"));
+		}
 		if (manager && frm.doc.status === "Results Draft") {
 			frm.call("is_capstone").then((r) => {
 				if (!r.message) return;
@@ -76,8 +156,8 @@ frappe.ui.form.on("TABEE Course Portfolio", {
 						const m = res.message;
 						frappe.msgprint(
 							m.pending.length
-								? __("{0} score collections written. Still pending (not every round passed): {1}", [m.collections, m.pending.join(", ")])
-								: __("{0} score collections written. No student is pending.", [m.collections]),
+								? __("Counts set for {0} CLOs. Still pending (not every round passed): {1}", [m.clos, m.pending.join(", ")])
+								: __("Counts set for {0} CLOs. No student is pending.", [m.clos]),
 						);
 					}),
 				__("Action"));
@@ -85,3 +165,19 @@ frappe.ui.form.on("TABEE Course Portfolio", {
 		}
 	},
 });
+
+frappe.provide("ie_edu.tabee");
+ie_edu.tabee.show_faculty_links = (rows, stage, empty) =>
+	ie_edu.links.show({
+		title: __("{0} Faculty Links ({1})", [rows.length, stage]),
+		columns: [
+			{ key: "faculty", label: __("Code") },
+			{ key: "faculty_name", label: __("Lecturer") },
+			{ key: "coordinator", label: __("Coordinator") },
+			{ key: "course", label: __("Course") },
+			{ key: "stage", label: __("Form") },
+			{ key: "expires", label: __("Expires") },
+		],
+		rows,
+		empty,
+	});

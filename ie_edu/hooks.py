@@ -269,10 +269,8 @@ fixtures = [{"dt": "Role Profile", "filters": [["name", "in", ["IE Curriculum Ad
 
 permission_query_conditions = {
 	"TABEE Course Portfolio": "ie_edu.tabee.permissions.portfolio_query",
-	"TABEE Score Collection": "ie_edu.tabee.permissions.score_collection_query",
 }
 
 has_permission = {
 	"TABEE Course Portfolio": "ie_edu.tabee.permissions.portfolio_has_permission",
-	"TABEE Score Collection": "ie_edu.tabee.permissions.score_collection_has_permission",
 }

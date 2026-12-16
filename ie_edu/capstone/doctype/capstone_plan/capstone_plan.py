@@ -5,7 +5,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
-from ie_edu.capstone import rubric
+from ie_edu.academics import rubric
 from ie_edu.tabee.utils import validate_bachelor
 
 ROUNDS = ("Proposal", "Progressive", "Final")
@@ -161,14 +161,13 @@ class CapstonePlan(Document):
 			],
 		)
 		# the generic rubric goes into CLOs whose portfolio rubric is still empty; nothing is overwritten
-		filled = {r.clo_number for r in p.rubric if any(r.get(f"level_{i}") for i in rubric.LEVELS)}
+		filled = {r.clo_number for r in p.rubric if rubric.has_any(r)}
 		existing = {r.clo_number: r for r in p.rubric}
 		for c in self.clos:
 			if c.clo_number in filled or not rubric.has_any(c):
 				continue
 			row = existing.get(c.clo_number) or p.append("rubric", {"clo_number": c.clo_number})
-			for i in rubric.LEVELS:
-				row.set(f"level_{i}", rubric.portfolio_text(c, i))
+			row.update(rubric.values(c))
 		p.set(
 			"assessment_plan",
 			[

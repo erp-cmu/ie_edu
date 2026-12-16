@@ -20,7 +20,8 @@
   "column_break_2",
   "used_on",
   "last_opened_on",
-  "token_hash"
+  "token_hash",
+  "token_encrypted"
  ],
  "fields": [
   {
@@ -128,11 +129,21 @@
    "read_only": 1,
    "hidden": 1,
    "unique": 1
+  },
+  {
+   "fieldname": "token_encrypted",
+   "fieldtype": "Small Text",
+   "label": "Token (Encrypted)",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1,
+   "description": "Encrypted with the site key, so staff can show the link again."
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-13 16:00:00.000000",
+ "modified": "2026-12-16 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "Academics",
  "name": "Access Link",
@@ -172,5 +183,6 @@
  "autoname": "hash",
  "title_field": "recipient_name",
  "description": "A link that opens one form without logging in. Created by code; staff can extend or revoke.",
- "naming_rule": "Random"
+ "naming_rule": "Random",
+ "track_changes": 0
 }

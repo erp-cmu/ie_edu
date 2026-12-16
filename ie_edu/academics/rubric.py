@@ -1,7 +1,8 @@
-"""CLO rubrics of the Capstone Plan: levels 0 to 4, each in Thai and English.
+"""CLO rubrics: levels 0 to 4, each in Thai and English (fields `level_{i}_th`, `level_{i}_en`).
 
-A level is filled when either language has text. The CLO's rubric is the generic one; a CLO Assessment
-row may override it for one round (all levels, or none). A round keeps the rubric in effect when created.
+A level is filled when either language has text. Used by the Capstone Plan and rounds and by the TABEE
+course portfolio. Capstone: the CLO's rubric is the generic one; a CLO Assessment row may override it for
+one round (all levels, or none), and a round keeps the rubric in effect when created.
 """
 
 LEVELS = range(5)
@@ -34,8 +35,3 @@ def levels(row) -> list[dict]:
 	return [
 		{"level": i, "th": _text(row, f"level_{i}_th"), "en": _text(row, f"level_{i}_en")} for i in LEVELS
 	]
-
-
-def portfolio_text(row, level: int) -> str:
-	"""One text per level for the course portfolio's rubric: Thai, then English, on separate lines."""
-	return "\n".join(t for t in (_text(row, f"level_{level}_th"), _text(row, f"level_{level}_en")) if t)

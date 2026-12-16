@@ -7,7 +7,8 @@
  "field_order": [
   "assessment_tool",
   "percentage",
-  "clo_numbers"
+  "clo_numbers",
+  "note"
  ],
  "fields": [
   {
@@ -34,11 +35,19 @@
    "in_list_view": 1,
    "columns": 3,
    "description": "CLO numbers, for example 1,2"
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Data",
+   "label": "Note",
+   "in_list_view": 1,
+   "columns": 3,
+   "description": "Optional label, for example to tell two rows of the same tool apart (Tensile test)."
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-13 16:00:00.000000",
+ "modified": "2026-12-16 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "TABEE",
  "name": "TABEE Course Portfolio Assessment",
