@@ -706,7 +706,9 @@ class TABEECoursePortfolio(Document):
 				warnings.append(
 					_("{0} students have CLO levels but no grade: {1}").format(len(only), _few(only))
 				)
-			if only := sorted(graded - levelled - self._not_graded_ids()):
+			# non-IE students and those of another curriculum never count in CLOs, so need no levels
+			outside = {r.student for r in self.grades if r.non_ie or r.other_curriculum}
+			if only := sorted(graded - levelled - self._not_graded_ids() - outside):
 				warnings.append(
 					_("{0} students have a grade but no CLO levels: {1}").format(len(only), _few(only))
 				)

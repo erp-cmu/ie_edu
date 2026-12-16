@@ -680,9 +680,24 @@ Phase 6 plan (agreed 2026-12-15, steps in order; each step usable and tested bef
   changes, checks, save and submit) lives in a composable per page (`useEvaluatorSheet(token)`), and
   components only display. A composable can become a Pinia store later if a page needs it.
 
-**Next (where work stopped, 2026-12-16):** 6a to 6d are built and committed. 6d's remaining step is a
-full run in the browser on a fresh portfolio (syllabus submit, approve, results submit). Then 6e (Word
-output), then phase 7. All test data on ic2-dev was deleted on 2026-12-16 (every capstone group, track,
+**6d full run through the API (2026-12-16):** on a new portfolio `255230-BA-IEL-2023-2569-1`
+(lecturers AS coordinator, ST), every page call through the guest API with the links:
+- Syllabus: a non-coordinator saves CLO wording for the 3 PI CLOs, adds an own CLO 4, the plan (two tools,
+  40 + 60 %), venues, references, grading policy and a schedule with "2-3" weeks; their Submit is refused;
+  the coordinator submits (version 1 snapshot kept); the link is then read-only.
+- Staff Open Results and send results links. Results: floors A ≥ 80 … D ≥ 50, 10 IE students (one W) and
+  one non-IE ID, levels for CLOs 1 to 3, typed counts for CLO 4 (source Manual). Grades, CLO counts,
+  averages, % at 2+, section average grades and statistics match a hand check; Submit is refused until
+  CLOs below the pass rate have a discussion, then goes through. Approve is refused until the evidence
+  samples are ticked, then Approved; the links stay read-only.
+- Fix: a non-IE or other-curriculum student with a grade and no CLO levels no longer warns (they never
+  count in CLOs).
+- The approved portfolio is kept as filled test data for 6e. A fresh `255251-BA-IEL-2023-2569-1`
+  (Syllabus Draft, links sent) is ready for the browser check.
+
+**Next (where work stopped, 2026-12-16):** 6a to 6d are built; 6d passed the API run above. Left: the
+browser check of the faculty pages on `255251-BA-IEL-2023-2569-1` by the user, then 6e (Word output),
+then phase 7. All test data on ic2-dev was deleted on 2026-12-16 (every capstone group, track,
 round, evaluation and complexity review, all portfolios, all access links, test sections 791-793 and
 the test PDF; the Capstone Plan was kept), after a backup
 (`sites/ic2/private/backups/20261216_145404-ic2-*`). Make new test records for the next checks.
