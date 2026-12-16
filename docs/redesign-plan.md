@@ -741,10 +741,11 @@ Phase 6 plan (agreed 2026-12-15, steps in order; each step usable and tested bef
 - **For ic2-prod:** `docxtpl` is in `pyproject.toml`; run `bench setup requirements` (or
   `./env/bin/pip install docxtpl`) before deploying.
 
-**Next (where work stopped, 2026-12-16):** 6a to 6e are built; 6d passed the API run above. The Word
-output was accepted by the user on 2026-12-16 with test data; it gets refined once real course data is
-in (fill Course credits, type, teaching method and description first). Left: the user's browser check
-of the faculty pages on `255251-BA-IEL-2023-2569-1`, then phase 7. Earlier, all test data on ic2-dev was deleted on 2026-12-16 (every capstone group, track,
+**Next (where work stopped, 2026-12-16):** phase 6 is done; phase 7 is done on ic2-dev (see "Done on
+ic2-dev" under Migration steps). Left: the user's check of the imported capstone data on ic2-dev
+(groups 701, 703, 706, track PT-2569-1-150, evaluations), then staff testing on ic2-stage (see
+"Staging (ic2-stage)"; `reference_data` is built), then ic2-prod by the runbook.
+Earlier, all test data on ic2-dev was deleted on 2026-12-16 (every capstone group, track,
 round, evaluation and complexity review, all portfolios, all access links, test sections 791-793 and
 the test PDF; the Capstone Plan was kept), after a backup
 (`sites/ic2/private/backups/20261216_145404-ic2-*`). Make new test records for the next checks.
@@ -764,8 +765,8 @@ clone of ic2-prod, so the export scripts are tested on real data.
    mapping to the new field names. Attachments are exported as files.
 3. **Build** the new modules and doctypes in `ie_edu` on a branch. Move the capstone code, portal page
    and APIs into the Capstone module and update method paths.
-4. **Remove ABET leftovers** and the attachment file-moving code (see `docs/known-issues.md`); grep the
-   app for `abet`.
+4. **Remove ABET leftovers** and the attachment file-moving code (they lived only in `edu_ie`, removed
+   with it on 2026-12-16).
 5. **Retire the old doctypes** with a patch that deletes the EDU and CAP doctypes and drops their
    tables, plus the orphan tables `tabEDU SO`, `tabEDU Course CI CSO` and `tabEDU Course CI CSO SO Map`.
 6. **Retire `ie_capstone_project` safely:** its doctypes are deleted by the patch first, then the app is
@@ -777,6 +778,47 @@ clone of ic2-prod, so the export scripts are tested on real data.
    each report.
 9. **Repeat on ic2-prod** in a maintenance window, after the ic2-dev run is signed off.
 
+**Done on ic2-dev (2026-12-16):**
+
+- Backup `sites/ic2/private/backups/20261216_163211-ic2-*` (database, public and private files).
+- `ie_edu.migration.import_old_data.run` from `docs/_no_commit/export_2026-12-13`: the five old
+  assessment tools (test tools merged into them); groups 701, 703, 706 of 2569/1 with members and
+  advisors; project track `PT-2569-1-150` "Proposal (imported from the old system)" with US, WS, AC, NR
+  as departmental committee; its Create Rounds made the three Proposal rounds, 15 evaluations and 15
+  complexity reviews (the plan reviews complexity in the Proposal round). `verify` compares every old
+  score with the new cells: 108 match, 8 unsubmitted zeros (WS, groups 701 and 706) left blank, no
+  mismatch. Evaluations: committee 9 Submitted (US, AC, NR) and 3 Pending (WS); advisors TP and SS
+  Submitted, KP Pending. KP's CLO 4 for group 701 is in TP's evaluation.
+- The track's Send Links offers links only to KP (703) and WS (701, 703, 706); WS's sheet shows his 703
+  scores and blank 701 and 706. The new IE-Project cells (Result, Grade, Report) are blank on every
+  imported evaluation: WS and KP fill them to submit; the submitted ones never had them, so the
+  round's pass/fail suggestion is empty and staff record the Proposal decisions.
+- Code removed: `ie_edu/edu_ie` (EDU IE module, 18 doctypes, the ABET attachment code and its known
+  issue, `docs/known-issues.md`), the IE Undergrad desktop icon file, "EDU IE" in `modules.txt`.
+- Patch `ie_edu.patches.retire_old_modules` (run by `bench migrate`): deleted the EDU IE and Capstone
+  Project doctypes with their tables, the orphan tables, both module records and the old IE Undergrad /
+  IE Capstone icons and sidebars. ic2 shows the Apps screen (icons from `desktop_icon/` are not loaded
+  in that mode); the IE EDU tile comes from `add_to_apps_screen` and is unchanged.
+- `bench --site ic2 uninstall-app ie_capstone_project`. All nine reports of Academics, TABEE and
+  Capstone run. The app's code is still in `apps/` (no other site uses it); `bench remove-app
+  ie_capstone_project` removes it from the bench when wanted (the repo is on GitHub).
+
+**Runbook for ic2-prod** (in this order; the patch drops the old tables, so export first):
+
+1. `bench --site <prod> backup --with-files`.
+2. Pull the new `ie_edu` code **without migrating**, then export the old data with it:
+   `bench --site <prod> execute ie_edu.migration.export_old.run --kwargs "{'out_dir': '/abs/export_<date>'}"`
+   (reads the old tables directly; they are there until migrate). Keep the folder out of git. Check its `summary.csv` against ic2-dev's, and look for scores entered after
+   2026-12-13.
+3. `pip install docxtpl` (or `bench setup requirements`), `bench --site <prod> migrate` (creates the
+   new doctypes, runs the patches including `retire_old_modules`), `bench build --app ie_edu`.
+4. Reference data from ic2-dev: `ie_edu.migration.reference_data.load` with the folder that
+   `reference_data.export` wrote on ic2-dev (curricula, courses, students, PO/TK/PI, Assessment Policy,
+   Capstone Plan with rubrics, year settings; see "Staging (ic2-stage)").
+5. `ie_edu.migration.import_old_data.run` then `verify` with the new export folder.
+6. `bench --site <prod> uninstall-app ie_capstone_project`; set `host_name` in the site config; check
+   the reports and one evaluator link.
+
 | Order | Data in old doctype                                                                       | Goes to                |
 | ----- | ----------------------------------------------------------------------------------------- | ---------------------- |
 | 1     | EDU Curriculum, Course, Student, Section, Evaluation Year, Score Scaling, Assessment Tool | Academics doctypes     |
@@ -787,6 +829,114 @@ clone of ic2-prod, so the export scripts are tested on real data.
 
 Capstone conversion rule: an old advisor grade given to the whole group becomes each member's grade;
 a member who already has their own grade keeps it.
+
+**Decided 2026-12-16 (phase 7 start):**
+
+- What the old data is: reference data (already replaced by phases 1 to 3: courses, PO/TK/PI from the
+  design workbook, students from the registrar) and one real use, the capstone **Proposal round of
+  2569/1**: groups 701, 703, 706 (17 students), 7 lecturers scoring CLOs 1 to 4 (28 evaluations, 20
+  submitted, 116 scores). That round is **imported in full**: groups with members and advisors, the
+  round with its committee, and each lecturer's CLO scores; submitted evaluations stay submitted, the
+  others stay open to finish in the new sheets.
+- Not migrated: EDU Course CI 255491 (its rubric is already the Capstone Plan's CLOs 1 to 4), EDU Student
+  (the registrar list covers them), EDU PO/TK/PI (the design workbook replaced them), Eval Collection
+  (empty).
+- **Assessment tools:** the old five (Assignment, Final Exam, Homework, Midterm Exam, Quiz) replace the
+  test tools Midterm and Exam (their uses in the test portfolios renamed).
+- **ic2-dev:** backup, import, verify, then the removal patch and `uninstall-app ie_capstone_project`;
+  ic2-prod after sign-off.
+
+## Staging (ic2-stage)
+
+`ic2-stage.iecmu.com` (site `ic2-stage`) is where staff test the new modules and the work is iterated
+before ic2-prod. Decided 2026-12-16:
+
+- **Separate server.** Claude writes the commands; the user runs them there. Code reaches it through
+  git (`upstream/redesign`), never by copying files.
+- **Starts from a fresh ic2-prod backup**, then the prod runbook is run on it step by step. Staging is
+  the rehearsal of go-live: each step is timed and every surprise fixed in the runbook.
+- **Throwaway.** Nothing done on staging is carried to prod. Prod gets its own runbook run and real work
+  starts there. Setup worth keeping (Capstone Plan, rubrics, policies) is made on ic2-dev and
+  loaded on both sites by script (below), not typed on staging.
+- **Muted.** Emails are muted and the scheduler is paused. Testers copy links with "Show links to copy".
+  Email is turned on only briefly, to test it with staff addresses.
+
+### Before the first setup
+
+1. **Code on GitHub:** the phase-7 changes are committed and pushed to `upstream/redesign` (the user
+   commits).
+2. **Reference data by script** (built 2026-12-16): `ie_edu.migration.reference_data`.
+   - `export(out_dir)` on ic2-dev writes one JSON file per doctype and `manifest.json`.
+   - `load(in_dir, dry_run=False)` on staging or prod inserts in dependency order with the same names,
+     skips records that exist, and lists skipped ones that differ from the file (they are not
+     changed). One transaction; `dry_run=True` reports the same and saves nothing.
+   - `check(in_dir)` lists records missing on the site or different from the file.
+   - The set: Curriculum, Academic Year, Course, Student, TABEE PO, TK, PI, PI Assignment, Assessment
+     Policy, Complexity Criterion, Survey Instrument, Capstone Plan, Capstone Year Setting. Left out:
+     test records (portfolios, access links, sections, capstone groups, tracks, rounds, evaluations,
+     complexity reviews); assessment tools come from `import_old_data`.
+   - Exported from ic2 to `docs/_no_commit/ref_2026-12-16` (1,285 records: 13 curricula, 2 years, 21
+     courses, 1,189 students, 11 PO, 9 TK, 27 PI, and 1 to 7 of the rest). Tested on ic2 in a
+     transaction that was rolled back: every reference record deleted, `load` inserted all 1,285 and
+     `check` found nothing missing or different. A dry run on ic2 as it is skips all 1,285 with no
+     difference. Re-export just before each staging reset and before go-live, so later setup changes
+     on ic2-dev are included.
+   - The folder holds student data: copy it to the server by hand (for example `scp`) and keep it out
+     of git.
+3. **The staging bench** has the same apps and versions as prod: frappe, erpnext, hrms,
+   erpnext_thailand, ie_custom, ie_travel, ie_capstone_project (needed to restore prod's backup;
+   uninstalled in the runbook) and ie_edu on branch `redesign`.
+
+### Setup (and every full reset)
+
+1. `bench --site ic2-prod backup --with-files`; copy the files to the staging server.
+2. Restore: `bench --site ic2-stage restore <db.sql.gz> --with-public-files <..> --with-private-files
+   <..>`. Put prod's `encryption_key` in ic2-stage's `site_config.json` so that saved passwords decrypt.
+3. **Make it safe before anyone logs in:**
+   - `bench --site ic2-stage set-config mute_emails 1`
+   - `bench --site ic2-stage disable-scheduler`
+   - `bench --site ic2-stage set-config host_name https://ic2-stage.iecmu.com` (links point here)
+   - delete unsent Email Queue rows copied from prod, so they are not sent if email is turned on
+   - turn off webhooks and integrations that call outside systems
+   - mark the site as staging (app name or banner), so that nobody takes it for prod
+4. The prod runbook, steps 2 to 6, timing each step: export, migrate and build, `reference_data.load`
+   (dry run first, then for real, then `check`),
+   `import_old_data.run` and `verify`, uninstall `ie_capstone_project`.
+5. Smoke check: the nine reports run; one faculty link and one evaluator link open from outside the
+   campus network.
+
+### Iterating
+
+- **Fix on ic2-dev, deploy to staging:** commit and push, then on staging `git pull` in
+  `apps/ie_edu`, `bench setup requirements --python` (only if dependencies changed),
+  `bench --site ic2-stage migrate`, `bench build --app ie_edu` and `bench restart`. A one-line note in
+  this file records each deploy (date and commit), so feedback can be matched to a version.
+- **Feedback:** each report says the page, the record and the steps. It goes in
+  `docs/staging-feedback.md`.
+- **Reset** from a fresh prod backup when the data gets in the way, when a change touches the migration,
+  and **once more just before go-live** as the final rehearsal.
+
+### What staff test
+
+| Who                   | Scenario                                                                                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Staff (EDU Manager)   | Curricula, courses, sections, registrar import; Assessment Policy and PI assignment; create portfolios, send faculty links, review, approve; Word downloads; reports |
+| One lecturer          | Syllabus link, results link (paste from Excel), Word download, on their own computers and phones                                                              |
+| Staff + lecturers     | Capstone: finish the imported 2569/1 Proposal round (WS, KP); a test term with groups, track, rounds, evaluator links, complexity reviews and decisions; submissions |
+| Staff                 | Exit Survey invitations and responses; permissions (Instructor sees only their own records)                                                                    |
+
+**Sign-off for prod:** every scenario has passed on the latest commit, the last reset rehearsal ran the
+runbook with no manual fix, and the timings give the length of the maintenance window.
+
+### Decided 2026-12-16 (staging details)
+
+- **Login:** staff log in with passwords on staging and prod (no OAuth); faculty use their links.
+- **Feedback** goes in `docs/staging-feedback.md`: one entry per issue, with its status and the commit
+  that fixed it.
+- **Testers:** mostly staff, plus one lecturer. **Test period:** 2 weeks.
+- **The old capstone data is final:** nothing has been entered in the old system since the 2026-12-13
+  export, so the 2569/1 Proposal data imported at go-live is the same as on ic2-dev. The runbook still
+  exports at go-live, and `verify` confirms it.
 
 ## Open questions
 
