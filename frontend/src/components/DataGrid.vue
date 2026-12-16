@@ -136,7 +136,14 @@ function build() {
 					wordWrap: c.wrap ?? c.type !== "number",
 					align: c.align ?? (c.type === "number" ? "center" : "left"),
 					...(c.type === "dropdown"
-						? { type: "dropdown" as const, source: ["", ...(c.source ?? [])] }
+						? {
+								type: "dropdown" as const,
+								// a bare "" shows as "&nbsp;" in the list; label the empty choice as SheetGrid does
+								source: [
+									{ id: "", name: "—" },
+									...(c.source ?? []).map((v) => ({ id: v, name: v })),
+								],
+							}
 						: { type: "text" as const }),
 				})),
 			},

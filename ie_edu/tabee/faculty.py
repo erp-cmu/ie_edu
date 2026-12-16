@@ -37,6 +37,9 @@ def _open(token: str):
 		raise frappe.PermissionError(
 			_("You are no longer a lecturer of this course. Please contact the staff.")
 		)
+	# the page acts as this lecturer whoever is logged in to the browser (staff may open a link too):
+	# faculty rules apply and submissions are recorded as the lecturer
+	doc.flags.link_lecturer = lecturer
 	return link, doc, stage, lecturer
 
 

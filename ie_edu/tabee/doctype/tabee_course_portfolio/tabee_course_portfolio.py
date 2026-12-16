@@ -334,7 +334,8 @@ class TABEECoursePortfolio(Document):
 	# --- who may change what -------------------------------------------------------------------
 	def _check_edit_rights(self):
 		"""Faculty edit only in a draft stage; the CLO-PI slots are the committee's; a submitted
-		syllabus stays fixed while results are entered. Staff (and system updates) are not limited."""
+		syllabus stays fixed while results are entered. Staff (and system updates) are not limited, except
+		through a faculty link, which always gets the faculty rules."""
 		if self.flags.system_update or self.is_new():
 			return
 		before = self.get_doc_before_save()
@@ -355,7 +356,7 @@ class TABEECoursePortfolio(Document):
 			before, "lecturers", LECTURER_FIELDS
 		):
 			frappe.throw(_("The portfolio is approved; its lecturers are fixed. Reopen it to change them."))
-		if is_manager():
+		if is_manager() and not self.flags.link_lecturer:
 			return
 		if before.status not in DRAFT_STATES:
 			frappe.throw(_("This portfolio is {0}; ask the staff to reopen it.").format(before.status))
@@ -384,7 +385,10 @@ class TABEECoursePortfolio(Document):
 			{
 				"version": len(self.syllabus_versions) + 1,
 				"submitted_on": frappe.utils.now_datetime(),
-				"submitted_by": frappe.session.user,
+				# through a faculty link: the lecturer's user (blank if they have none), not the browser's
+				"submitted_by": self.flags.link_lecturer.user
+				if self.flags.link_lecturer
+				else frappe.session.user,
 				"snapshot": json.dumps(self.syllabus_snapshot(), ensure_ascii=False, indent=1),
 			},
 		)
