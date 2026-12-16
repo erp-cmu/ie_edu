@@ -33,6 +33,21 @@ const statusLabel = computed(() => {
 	return STATUS[s] ? t(...STATUS[s]) : s;
 });
 
+// Word files are built from what is saved, so unsaved changes are saved first
+const wordForms = computed(() =>
+	data.value?.stage === "Results"
+		? [
+				["1", t("แผนการสอน (TABEE 1)", "Syllabus (TABEE 1)")],
+				["2", t("ผลการประเมิน (TABEE 2)", "Results (TABEE 2)")],
+			]
+		: [["1", t("แผนการสอน (TABEE 1)", "Syllabus (TABEE 1)")]],
+);
+async function downloadWord(form: string) {
+	if (data.value?.editable && dirty.value && !(await save())) return;
+	const params = new URLSearchParams({ token: props.token, form });
+	window.location.href = `/api/method/ie_edu.tabee.word.download_form?${params}`;
+}
+
 const confirmDialog = ref<HTMLDialogElement>();
 async function askSubmit() {
 	if (dirty.value && !(await save())) return;
@@ -70,6 +85,20 @@ async function confirmSubmit() {
 					<span v-if="data.is_coordinator" class="badge badge-accent">{{
 						t("ผู้ประสานงานกระบวนวิชา", "Course coordinator")
 					}}</span>
+				</div>
+				<div class="flex flex-wrap items-center gap-2">
+					<span class="text-sm text-base-content/70">{{
+						t("ดาวน์โหลด Word", "Download Word")
+					}}</span>
+					<button
+						v-for="[form, label] in wordForms"
+						:key="form"
+						class="btn btn-outline btn-sm"
+						:disabled="busy"
+						@click="downloadWord(form)"
+					>
+						{{ label }}
+					</button>
 				</div>
 				<p class="text-sm text-base-content/60">
 					{{

@@ -101,6 +101,19 @@ frappe.ui.form.on("TABEE Course Portfolio", {
 				frm.is_dirty() ? frm.save().then(run) : run();
 			}, __("Action"));
 		});
+		// university forms as Word, filled from the portfolio as it is now (save first)
+		[
+			["1", __("TABEE_1 Course Syllabus")],
+			["2", __("TABEE_2 Course Assessment")],
+		].forEach(([form, label]) =>
+			frm.add_custom_button(label, () => {
+				const open = () =>
+					window.open(
+						`/api/method/ie_edu.tabee.word.download?${new URLSearchParams({ portfolio: frm.doc.name, form })}`
+					);
+				frm.is_dirty() ? frm.save().then(open) : open();
+			}, __("Download Word"))
+		);
 		frm.add_custom_button(__("Faculty Links"), () =>
 			frappe.prompt(
 				{

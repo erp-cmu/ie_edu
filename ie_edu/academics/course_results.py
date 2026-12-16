@@ -86,7 +86,8 @@ def grade_for(total, floors, grading_type: str | None) -> str | None:
 
 
 def floor_text(floors, grading_type: str | None) -> list[tuple[str, str]]:
-	"""[(grade, range)] as the university form prints them: "≥ 72", "68 - < 72" (en dash), ..., "< 33"."""
+	"""[(grade, range)] as the university form prints them: "≥ 72", "68 – น้อยกว่า 72" (en dash), ...,
+	"น้อยกว่า 33"."""
 	scale = grade_scale(grading_type)
 	by_grade = {(_get(f, "grade") or "").strip().upper(): float(_get(f, "min_total")) for f in floors}
 	out, upper = [], None
@@ -94,10 +95,10 @@ def floor_text(floors, grading_type: str | None) -> list[tuple[str, str]]:
 		if grade not in by_grade:
 			continue
 		low = _num(by_grade[grade])
-		out.append((grade, f"≥ {low}" if upper is None else f"{low} \u2013 < {upper}"))
+		out.append((grade, f"≥ {low}" if upper is None else f"{low} \u2013 น้อยกว่า {upper}"))
 		upper = low
 	if upper is not None:
-		out.append((scale["earned"][-1], f"< {upper}"))
+		out.append((scale["earned"][-1], f"น้อยกว่า {upper}"))
 	return out
 
 

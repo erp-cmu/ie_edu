@@ -9,6 +9,7 @@ readme = "README.md"
 dynamic = ["version"]
 dependencies = [
     # "frappe~=16.0.0" # Installed and managed by bench.
+    "docxtpl~=0.20.2",
 ]
 
 [build-system]
@@ -24,6 +25,8 @@ build-backend = "flit_core.buildapi"
 packages = []
 
 [tool.ruff]
+# copied from the docx_corrector tool, kept in its own style so it can be compared and updated
+extend-exclude = ["ie_edu/academics/docx_fix"]
 line-length = 110
 target-version = "py314"
 

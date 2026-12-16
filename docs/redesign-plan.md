@@ -534,7 +534,7 @@ Phase 6 plan (agreed 2026-12-15, steps in order; each step usable and tested bef
 | 6b   | **Exit Survey page** `/edu/survey/<token>`: one question per row, choice on the instrument's scale, every question required, submit once.                                                                                                                                                                                                                       | ready (`tabee/survey.py`)                                          |
 | 6c   | **Evaluator sheets** `/edu/capstone/<token>`: one jspreadsheet grid per round with the columns in "Evaluator sheets" below; save draft, submit, open submissions (PDF); validation errors shown on the cells.                                                                                                                                                   | ready (`capstone/sheet.py`)                                        |
 | 6d   | **Faculty forms** `/edu/faculty/<token>`: syllabus (CLOs, assessment plan, textbooks and references, weekly schedule, grade floors) and results (paste student ID, section, total, CLO levels; the system builds the CLO counts, grade distribution per section and statistics); only the course coordinator confirms; logged-in faculty use the same pages. | to build, with new portfolio fields; short design for review first |
-| 6e   | **Word output** with docxtpl: TABEE_1 (syllabus) and TABEE_2 (results) from blank copies of the university forms with Jinja tags, downloadable from the portfolio.                                                                                                                                                                                              | to build                                                           |
+| 6e   | **Word output** with docxtpl: TABEE_1 (syllabus) and TABEE_2 (results) from blank copies of the university forms with Jinja tags, downloadable from the portfolio.                                                                                                                                                                                              | built 2026-12-16                                                   |
 
 - **Stack:** Vue 3 + TypeScript, Vite, Tailwind 4 + daisyUI 5, TanStack Query (server state), vue-router,
   zod + vee-validate (form schemas and validation, for the complex faculty forms), jspreadsheet CE (MIT)
@@ -695,9 +695,56 @@ Phase 6 plan (agreed 2026-12-15, steps in order; each step usable and tested bef
 - The approved portfolio is kept as filled test data for 6e. A fresh `255251-BA-IEL-2023-2569-1`
   (Syllabus Draft, links sent) is ready for the browser check.
 
-**Next (where work stopped, 2026-12-16):** 6a to 6d are built; 6d passed the API run above. Left: the
-browser check of the faculty pages on `255251-BA-IEL-2023-2569-1` by the user, then 6e (Word output),
-then phase 7. All test data on ic2-dev was deleted on 2026-12-16 (every capstone group, track,
+6e as built (2026-12-16):
+
+- **Templates** `ie_edu/tabee/word_templates/tabee_1.docx` and `tabee_2.docx`, made from the cleaned
+  IOM 2569/1 forms (`docs/_no_commit/tabee_forms/S1 - 255230 - IOM/*autofix*`) with docxtpl tags. The
+  sample content, the old course-objectives box, the empty venue row, the appendix hint and the "s" typo
+  before Section 3 were removed. Edit them in Word; keep each `{{ }}` / `{% %}` tag in one piece.
+- **Tables follow the data:** row loops for CLOs, schedule, plan, rubric, CLO results, sections and
+  floors; column loops for the POs of the curriculum (CLO → PO mapping, ✓ from each CLO's PI) and for the
+  grades used (A to F and W, I and V only when used; S/U and P courses get their own columns).
+- **Filled from:** Course (code, name EN, credits with hours, type, teaching method, grading type,
+  prerequisite or "ไม่มี (None)", description TH and EN), Curriculum name, lecturers numbered with rank and
+  suffix ("Professor Apichat Sopadang, Ph.D."), coordinator, the portfolio's syllabus and results fields,
+  PI and PO descriptions (TH), the year's pass level and pass rate (in the column header and the
+  discussion rule). CLO and rubric text show TH then EN. Averages, percentages and statistics with two
+  decimals; floors as "≥ 80", "75 – น้อยกว่า 80", …, "น้อยกว่า 50". A CLO with no discussion prints "-".
+- **Code:** `academics/word.py` (render with autoescape, multi-line text, number formats, faculty title,
+  send as download), `tabee/word.py` (contexts, file name `TABEE_<1|2>_<course>_<curriculum>_<year>_<sem>.docx`).
+- **Download:** desk portfolio → Download Word → TABEE_1 / TABEE_2 (saves first; anyone who can read the
+  portfolio); faculty page header → Download Word (saves unsaved changes first): the syllabus link gives
+  TABEE_1, the results link both.
+- **Tested:** both forms for the approved 255230 portfolio (values match the page), the empty 255251
+  portfolio (no tag left), text with `<`, `&` and quotes, an S/U distribution; over HTTP: results link
+  gives TABEE_2, syllabus link refuses it, bad token refused, guest cannot use the desk method.
+- **Thai and house format** (2026-12-16): every generated file goes through `academics/docx_fix`, a
+  copy of the department's `docx_corrector` tool (`docs/_no_commit/docx_corrector`, made to read and
+  write bytes): Unicode ☐ ☑ ✓ ● become Word's Wingdings symbols, Thai runs are complex script with
+  lang th-TH, every font TH SarabunPSK, embedded fonts and Google Docs "off" properties are dropped.
+  Justified paragraphs become **left-aligned**, not Thai Distributed as in the tool: Word stretches a
+  Thai Distributed line that ends in a line break across the whole width, and generated text has such
+  breaks (a CLO's Thai line, then its English line).
+- **No text below 13 pt** (2026-12-16): a step added to `docx_fix` (`MinFontSizeFixer`, `MIN_FONT_PT`)
+  raises every size below 13 pt (sz and szCs, body, headers, footers, styles, numbering, document
+  default) to 13 pt. Applied once to both templates too (TABEE_2's 10 and 11 pt table text, small style
+  sizes), so they show the right sizes in Word; the step stays in the pipeline as a guard. The folder keeps the tool's own style (excluded from
+  ruff) so it can be compared with the original.
+- **Layout checked against the original** by rendering both with LibreOffice (`soffice --convert-to
+  pdf`, `pdftoppm`; Thai font Laksaman from `fonts-thai-tlwg`, metric-compatible with TH SarabunPSK).
+  Fixed after the first look: check boxes and PO marks as symbols; lecturers, venues, references,
+  description, grading policy and course discussion one paragraph per line (the form's numbering
+  "1)", "2)" applies); table rows never split across pages, header rows repeat, a heading stays with
+  its table, small tables (statistics, floors) stay on one page.
+- **Course data on ic2-dev is thin** (credits 0, no type, teaching method or description), so those
+  parts print blank until staff fill in Course.
+- **For ic2-prod:** `docxtpl` is in `pyproject.toml`; run `bench setup requirements` (or
+  `./env/bin/pip install docxtpl`) before deploying.
+
+**Next (where work stopped, 2026-12-16):** 6a to 6e are built; 6d passed the API run above. The Word
+output was accepted by the user on 2026-12-16 with test data; it gets refined once real course data is
+in (fill Course credits, type, teaching method and description first). Left: the user's browser check
+of the faculty pages on `255251-BA-IEL-2023-2569-1`, then phase 7. Earlier, all test data on ic2-dev was deleted on 2026-12-16 (every capstone group, track,
 round, evaluation and complexity review, all portfolios, all access links, test sections 791-793 and
 the test PDF; the Capstone Plan was kept), after a backup
 (`sites/ic2/private/backups/20261216_145404-ic2-*`). Make new test records for the next checks.
@@ -920,7 +967,7 @@ changes for them; what is generic is shared underneath:
   - **Course Schedule Week:** week (text, so "3-4" works), topic (text), lecture hours (number), lab
     hours (number), note (text). Totals summed and shown; no check against 45 hours.
   - **Course Grade Floor:** grade (A, B+, B, C+, C, D+, D; F is below D), minimum total. Strictly
-    decreasing, 0 to 100; printed as "≥ 72", "68 – < 72", ..., "< 33", so gaps and overlaps cannot
+    decreasing, 0 to 100; printed as "≥ 72", "68 – น้อยกว่า 72", ..., "น้อยกว่า 33", so gaps and overlaps cannot
     happen. S/U courses: one floor for S.
   - **Course Result Row:** student ID, name, section, total (0-100), grade, non-IE (ID not in the
     Student list), other curriculum.
@@ -969,7 +1016,7 @@ changes for them; what is generic is shared underneath:
    - Per CLO: rubric levels 0-4 (TH and EN, either is enough), tool, item, note on the levels,
      discussion (required below the pass rate); course discussion.
 4. **Save** (any lecturer, any time in a draft state) and **Submit** (coordinator only, runs the
-   existing checks). Download Word comes in 6e.
+   existing checks). Download Word was added in 6e.
 
 **Links:** one link per lecturer per portfolio and stage (Syllabus or Results); sent from the
 portfolio (or its list) with the same "How to send" dialog (copy by default). Prefill: a new portfolio copies last year's content
