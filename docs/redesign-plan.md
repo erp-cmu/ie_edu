@@ -848,7 +848,7 @@ a member who already has their own grade keeps it.
 
 ## Staging (ic2-stage)
 
-`ic2-stage.iecmu.com` (site `ic2-stage`) is where staff test the new modules and the work is iterated
+`ic2-stage.iecmu.com` (site `ic2` on the staging server) is where staff test the new modules and the work is iterated
 before ic2-prod. Decided 2026-12-16:
 
 - **Separate server.** Claude writes the commands; the user runs them there. Code reaches it through
@@ -889,32 +889,38 @@ before ic2-prod. Decided 2026-12-16:
 
 ### Setup (and every full reset)
 
-The exact commands are in `docs/staging-setup.md`. `ie_edu.migration.staging.make_safe` does step 3
-in one call and refuses any site but ic2-stage; `staging.status` shows the state on any site. Both
-tested on ic2 2026-12-16: `make_safe` refuses ic2, and its database changes (unsent email deleted with
-its recipients, email account turned off, banner) were run on ic2 and rolled back.
+Changed 2026-12-24: the prod copy is made by the user's clone playbook (`~/ic2-clone/clone.yml`). It
+backs up prod and restores the database on ic2-dev and staging, then migrates. The site is named `ic2`
+on all three servers. The exact commands before and after it are in `docs/staging-setup.md`.
 
-1. `bench --site ic2-prod backup --with-files`; copy the files to the staging server.
-2. Restore: `bench --site ic2-stage restore <db.sql.gz> --with-public-files <..> --with-private-files
-   <..>`. Put prod's `encryption_key` in ic2-stage's `site_config.json` so that saved passwords decrypt.
-3. **Make it safe before anyone logs in:**
-   - `bench --site ic2-stage set-config mute_emails 1`
-   - `bench --site ic2-stage disable-scheduler`
-   - `bench --site ic2-stage set-config host_name https://ic2-stage.iecmu.com` (links point here)
-   - delete unsent Email Queue rows copied from prod, so they are not sent if email is turned on
-   - turn off webhooks and integrations that call outside systems
-   - mark the site as staging (app name or banner), so that nobody takes it for prod
-4. The prod runbook, steps 2 to 6, timing each step: export, migrate and build, `reference_data.load`
-   (dry run first, then for real, then `check`),
-   `import_old_data.run` and `verify`, uninstall `ie_capstone_project`.
-5. Smoke check: the nine reports run; one faculty link and one evaluator link open from outside the
-   campus network.
+- **Encryption key: none needed.** Prod has no key and nothing encrypted (user passwords are hashed);
+  each site makes its own when it first encrypts an access-link token. After go-live prod will have
+  one; from then on dev and staging need prod's key (from the backup's `site_config_backup.json`), or
+  prod's links cannot be shown there.
+- **Safety:** `ie_edu.migration.staging.make_safe` runs only on a site whose own `site_config.json` has
+  `"ie_environment": "staging"`, set once by hand on the staging server with `host_name` and
+  `mute_emails` (site config survives a restore). It mutes email, pauses and disables the scheduler,
+  empties the unsent queue, turns off email accounts and webhooks, and sets the banner.
+  `staging.status` shows the state on any site. Tested on ic2 2026-12-24: refused (no flag), and with
+  the flag faked its database changes ran and were rolled back. The playbook runs it at the end of the
+  staging restore instead of turning the scheduler on, and checks the flag before touching staging.
+- **Old data:** the playbook migrates right after the restore, which drops the old tables, so staging
+  and dev import the old capstone data from `export_2026-12-13` (final: nothing entered since).
+  Restoring dev from prod also wipes dev's reference data, so dev reloads `ref_2026-12-16` too. Both
+  folders exist only in the git-ignored `docs/_no_commit`: keep a copy with the prod backups.
+- **Files:** the playbook restores the database only, so attachments do not open on staging and dev.
+- **Go-live needs its own playbook**, exporting before migrating (the runbook under Migration steps).
+  It is rehearsed on staging before prod: restore without migrating, then the runbook.
+
+After each playbook run on staging: `staging.status`, `reference_data.load` (dry run, real, `check`),
+`import_old_data.run` and `verify`, `uninstall-app ie_capstone_project`, smoke check (the nine reports
+run; one faculty link and one evaluator link open from outside the campus network).
 
 ### Iterating
 
 - **Fix on ic2-dev, deploy to staging:** commit and push, then on staging `git pull` in
   `apps/ie_edu`, `bench setup requirements --python` (only if dependencies changed),
-  `bench --site ic2-stage migrate`, `bench build --app ie_edu` and `bench restart`. A one-line note in
+  `bench --site ic2 migrate`, `bench build --app ie_edu` and `bench restart`. A one-line note in
   this file records each deploy (date and commit), so feedback can be matched to a version.
 - **Feedback:** each report says the page, the record and the steps. It goes in
   `docs/staging-feedback.md`.
@@ -930,8 +936,8 @@ its recipients, email account turned off, banner) were run on ic2 and rolled bac
 | Staff + lecturers     | Capstone: finish the imported 2569/1 Proposal round (WS, KP); a test term with groups, track, rounds, evaluator links, complexity reviews and decisions; submissions |
 | Staff                 | Exit Survey invitations and responses; permissions (Instructor sees only their own records)                                                                    |
 
-**Sign-off for prod:** every scenario has passed on the latest commit, the last reset rehearsal ran the
-runbook with no manual fix, and the timings give the length of the maintenance window.
+**Sign-off for prod:** every scenario has passed on the latest commit, the go-live playbook ran on
+staging with no manual fix, and the timings give the length of the maintenance window.
 
 ### Decided 2026-12-16 (staging details)
 

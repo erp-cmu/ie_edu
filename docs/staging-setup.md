@@ -1,157 +1,116 @@
-# Setting up ic2-stage
+# Setting up staging (and ic2-dev) from a prod copy
 
-The commands for the first setup of `ic2-stage.iecmu.com` and for every full reset. The why is in
-`redesign-plan.md`, "Staging (ic2-stage)". Issues found while testing go in `staging-feedback.md`.
+How `ic2-stage.iecmu.com` is set up for testing, and reset. The why is in `redesign-plan.md`,
+"Staging (ic2-stage)". Issues found while testing go in `staging-feedback.md`.
 
-Placeholders: `<prod-bench>` and `<stage-bench>` are the bench folders on each server, `<prod-site>`
-is prod's site name, `<stamp>` is the backup's date and time prefix. `~/stage` is a work folder on the
-staging server. It holds student data: keep it there and never commit it.
+The prod copy is made by the clone playbook (`~/ic2-clone/clone.yml`, the user's repo): it backs up
+prod, then restores the database on ic2-dev (WSL) and on staging and migrates both. The site is named
+`ic2` on all three servers. The steps below are what comes before and after that playbook.
 
 Note: when a `bench execute` command fails, it only prints `name 'ie_edu' is not defined`. The real
 error is printed above that line (`reference_data` prints it), or run the same call in
-`bench --site ic2-stage console` to see it.
+`bench --site ic2 console` to see it.
 
-## A. Once: the staging bench
+## The data folders
 
-The staging bench needs the same apps as prod, at the same or a newer version (restore refuses to go
-back a version). Compare `bench version` on both servers, then on staging add what is missing:
+Two folders on ic2-dev, in the git-ignored `docs/_no_commit`, hold what is not in prod. They hold
+student data: never commit them, and keep a copy next to the prod backups (`C:\frappe-backups`).
+
+- `export_2026-12-13`: the old EDU/CAP tables, exported from prod before the redesign. The old capstone
+  data is final (nothing entered since), and the playbook migrates right after the restore, which drops
+  the old tables, so this export is the source for every staging and dev run.
+- `ref_<date>`: the reference data (curricula, courses, students, PO/TK/PI, policies, Capstone Plan,
+  year settings), from `reference_data.export`. Restoring ic2-dev from prod wipes this data on dev too,
+  so export again only from a dev that has it loaded and changed. The current one is
+  `ref_2026-12-16`.
+
+Copy both to the staging server once, and again when they change:
 
 ```sh
-cd <stage-bench>
-bench get-app --branch version-16 https://github.com/erp-cmu/ie_custom.git
-bench get-app --branch version-16 https://github.com/erp-cmu/ie_travel.git
-bench get-app --branch version-16 https://github.com/erp-cmu/capstone_project.git   # app ie_capstone_project
-bench get-app --branch main https://github.com/ecosoft-frappe/erpnext_thailand.git
-bench get-app --branch redesign https://github.com/erp-cmu/edu_ie.git            # app ie_edu
-bench setup requirements --python                                                # docxtpl and the rest
+scp -r /home/nnnpooh/erp/apps/ie_edu/docs/_no_commit/{export_2026-12-13,ref_2026-12-16} ic2-stage.lan:~/stage/
 ```
 
-`ie_capstone_project` is needed only to restore prod's backup; step D uninstalls it from the site.
-If `ie_edu` is already on the bench, switch it instead: `cd apps/ie_edu && git fetch --all && git
-checkout redesign && git pull`. Do not install apps on the site by hand: the restore brings prod's list.
+## Once: the staging site config
 
-## B. On ic2-dev: the reference data
-
-Export again when setup on ic2-dev has changed since the last export (Capstone Plan, policies, PIs,
-courses, students):
+Site config survives a restore, so these are set by hand once on the staging server:
 
 ```sh
-bench --site ic2 execute ie_edu.migration.reference_data.export --kwargs "{'out_dir': '/home/nnnpooh/erp/apps/ie_edu/docs/_no_commit/ref_<date>'}"
-scp -r /home/nnnpooh/erp/apps/ie_edu/docs/_no_commit/ref_<date> <stage-server>:~/stage/
+cd ~/erp
+bench --site ic2 set-config ie_environment staging
+bench --site ic2 set-config host_name https://ic2-stage.iecmu.com
+bench --site ic2 set-config mute_emails 1
 ```
 
-## C. On prod: the backup
+`ie_environment: staging` is what lets `ie_edu.migration.staging.make_safe` run; prod never has it.
+The playbook also checks it before touching staging. No encryption key is needed: prod has none and
+nothing encrypted, and each site makes its own when it first encrypts an access-link token. (After
+go-live prod will have a key; from then on copy it to dev and staging, or prod's links cannot be shown
+there.)
+
+## After each playbook run: staging
+
+The playbook ends with `make_safe` and maintenance mode off on staging (see the playbook changes in
+`redesign-plan.md`). Then, on the staging server:
 
 ```sh
-cd <prod-bench>
-bench --site <prod-site> backup --with-files
-ls -t sites/<prod-site>/private/backups | head -4        # this backup's files: database, files, private files, config
-grep encryption_key sites/<prod-site>/site_config.json  # needed in step D2
-scp sites/<prod-site>/private/backups/<stamp>-* <stage-server>:~/stage/backup/
+cd ~/erp
+bench --site ic2 execute ie_edu.migration.staging.status
 ```
 
-Nothing else touches prod.
+Expect: `environment` staging, `mute_emails` true, `host_name` the staging address, `pause_scheduler`
+and `scheduler_disabled` true, `unsent_emails` 0, `email_accounts_on` and `webhooks_on` empty, `banner`
+true.
 
-## D. On staging: restore and run the runbook
-
-Time each step and note it in `redesign-plan.md`: it sizes the prod maintenance window.
-
-1. **Lock the site before the restore.** Prod's scheduler is on and its email queue may hold unsent
-   mail; these settings stay in ic2-stage's config through the restore, so nothing is sent:
-
-   ```sh
-   cd <stage-bench>
-   bench --site ic2-stage set-config mute_emails 1
-   bench --site ic2-stage set-config pause_scheduler 1
-   bench --site ic2-stage set-config maintenance_mode 1
-   bench --site ic2-stage set-config host_name https://ic2-stage.iecmu.com
-   ```
-
-2. **Restore** (asks for the MariaDB root password; use the file names `ls` showed in C, where dots in
-   the site name become underscores), then use prod's encryption key so that saved
-   passwords decrypt:
-
-   ```sh
-   bench --site ic2-stage restore ~/stage/backup/<stamp>-<prod-site>-database.sql.gz \
-     --with-public-files ~/stage/backup/<stamp>-<prod-site>-files.tar \
-     --with-private-files ~/stage/backup/<stamp>-<prod-site>-private-files.tar
-   bench --site ic2-stage set-config encryption_key '<prod key>'
-   ```
-
-3. **Make it safe:** mutes email, pauses and disables the scheduler, empties the unsent email queue,
-   turns off email accounts and webhooks, sets the staging banner. It refuses to run on any other site.
-
-   ```sh
-   bench --site ic2-stage execute ie_edu.migration.staging.make_safe
-   ```
-
-   Every line of its answer should read: `mute_emails` true, `host_name` the staging address,
-   `pause_scheduler` and `scheduler_disabled` true, `unsent_emails` 0, `email_accounts_on` and
-   `webhooks_on` empty, `banner` true.
-
-4. **Export the old data** (runbook step 2; the old tables are there until migrate):
-
-   ```sh
-   bench --site ic2-stage execute ie_edu.migration.export_old.run --kwargs "{'out_dir': '$HOME/stage/export_old'}"
-   ```
-
-   Its `summary.csv` should match the 2026-12-13 export (no capstone scores have been entered since).
-
-5. **Migrate and build** (runbook step 3; the patch `retire_old_modules` drops the old tables):
-
-   ```sh
-   bench --site ic2-stage migrate
-   bench build --app ie_edu
-   ```
-
-6. **Reference data** (runbook step 4): dry run, then for real, then check.
-
-   ```sh
-   bench --site ic2-stage execute ie_edu.migration.reference_data.load --kwargs "{'in_dir': '$HOME/stage/ref_<date>', 'dry_run': True}"
-   bench --site ic2-stage execute ie_edu.migration.reference_data.load --kwargs "{'in_dir': '$HOME/stage/ref_<date>'}"
-   bench --site ic2-stage execute ie_edu.migration.reference_data.check --kwargs "{'in_dir': '$HOME/stage/ref_<date>'}"
-   ```
-
-   On a fresh prod copy every record is inserted (none skipped); `check` lists nothing missing or
-   different.
-
-7. **Old capstone data** (runbook step 5):
-
-   ```sh
-   bench --site ic2-stage execute ie_edu.migration.import_old_data.run --kwargs "{'export_dir': '$HOME/stage/export_old'}"
-   bench --site ic2-stage execute ie_edu.migration.import_old_data.verify --kwargs "{'export_dir': '$HOME/stage/export_old'}"
-   ```
-
-   As on ic2-dev: 3 groups, 1 track, 3 Proposal rounds, 108 values; `verify` gives 108 match, 8
-   unsubmitted zeros left blank, no mismatch.
-
-8. **Retire the old app** (runbook step 6):
-
-   ```sh
-   bench --site ic2-stage uninstall-app ie_capstone_project --dry-run   # should list no doctypes
-   bench --site ic2-stage uninstall-app ie_capstone_project --yes
-   ```
-
-9. **Open the site:**
-
-   ```sh
-   bench --site ic2-stage set-config maintenance_mode 0
-   bench restart
-   bench --site ic2-stage execute ie_edu.migration.staging.status
-   ```
-
-   `status` should read as in step 3. Then the smoke check: log in as a staff member; the nine reports
-   of Academics, TABEE and Capstone open; one faculty link and one evaluator link (from "Show links to
-   copy") open on a phone off the campus network.
-
-## E. Each update during testing
-
-After a fix is pushed to `redesign`:
+Then load the data and retire the old app. Time each step and note it in `redesign-plan.md`: it sizes
+the prod maintenance window.
 
 ```sh
-cd <stage-bench>/apps/ie_edu && git pull && cd ../..
+# reference data: dry run, then for real, then check
+bench --site ic2 execute ie_edu.migration.reference_data.load --kwargs "{'in_dir': '$HOME/stage/ref_2026-12-16', 'dry_run': True}"
+bench --site ic2 execute ie_edu.migration.reference_data.load --kwargs "{'in_dir': '$HOME/stage/ref_2026-12-16'}"
+bench --site ic2 execute ie_edu.migration.reference_data.check --kwargs "{'in_dir': '$HOME/stage/ref_2026-12-16'}"
+
+# old capstone data
+bench --site ic2 execute ie_edu.migration.import_old_data.run --kwargs "{'export_dir': '$HOME/stage/export_2026-12-13'}"
+bench --site ic2 execute ie_edu.migration.import_old_data.verify --kwargs "{'export_dir': '$HOME/stage/export_2026-12-13'}"
+
+# old app (its doctypes were deleted by the migrate)
+bench --site ic2 uninstall-app ie_capstone_project --dry-run   # lists no doctypes
+bench --site ic2 uninstall-app ie_capstone_project --yes
+bench restart
+```
+
+Expected results:
+
+- reference load: every record inserted, none skipped; `check` lists nothing missing or different.
+- import: 3 groups (701, 703, 706), 1 track, 3 Proposal rounds, 108 values; `verify` gives 108 match, 8
+  unsubmitted zeros left blank, no mismatch.
+
+Smoke check: log in as a staff member; the nine reports of Academics, TABEE and Capstone open; one
+faculty link and one evaluator link (from "Show links to copy") open on a phone off the campus network.
+
+## After each playbook run: ic2-dev
+
+The same loads, with the folders' paths on dev, so that dev has the setup again:
+
+```sh
+cd ~/erp
+bench --site ic2 execute ie_edu.migration.reference_data.load --kwargs "{'in_dir': '/home/nnnpooh/erp/apps/ie_edu/docs/_no_commit/ref_2026-12-16'}"
+bench --site ic2 execute ie_edu.migration.import_old_data.run --kwargs "{'export_dir': '/home/nnnpooh/erp/apps/ie_edu/docs/_no_commit/export_2026-12-13'}"
+bench --site ic2 uninstall-app ie_capstone_project --yes
+```
+
+Dev is not muted (it sends nothing: prod has no outgoing email account) and has no `ie_environment`,
+so `make_safe` refuses it.
+
+## Each update during testing
+
+After a fix is pushed to `redesign`, on the staging server:
+
+```sh
+cd ~/erp/apps/ie_edu && git pull && cd ../..
 bench setup requirements --python      # only if pyproject.toml changed
-bench --site ic2-stage migrate
+bench --site ic2 migrate
 bench build --app ie_edu
 bench restart
 ```
@@ -159,23 +118,20 @@ bench restart
 Add a line to the Deploys table in `staging-feedback.md` (date, commit from `git log --oneline -1`,
 what changed).
 
-## F. Turning email on for a short test
+## Turning email on for a short test
 
 Only with test records whose recipients are staff:
 
 ```sh
-bench --site ic2-stage execute ie_edu.migration.staging.make_safe   # empties the queue first
-bench --site ic2-stage set-config mute_emails 0
-# send the test from the desk, then send the queue (the scheduler stays off):
-bench --site ic2-stage execute frappe.email.queue.flush
-bench --site ic2-stage execute ie_edu.migration.staging.make_safe   # mutes again
+bench --site ic2 execute ie_edu.migration.staging.make_safe   # empties the queue first
+bench --site ic2 set-config mute_emails 0
+# turn on one outgoing Email Account (the staff mail server), send the test from the desk, then:
+bench --site ic2 execute frappe.email.queue.flush               # sends now; the scheduler stays off
+bench --site ic2 execute ie_edu.migration.staging.make_safe   # mutes again, turns the account off
 ```
 
-Email also needs an outgoing Email Account. `make_safe` turns them all off, so turn one on for the
-test and check it is the staff mail server. Prod's account credentials work on staging (same
-encryption key).
+## Go-live (prod) is different
 
-## G. Full reset
-
-Repeat C and D (B too, if ic2-dev's setup changed). Restoring over ic2-stage replaces its database;
-the site config from step D1 stays.
+The clone playbook migrates right after the restore, so it must not be used for go-live: on prod the
+old data is exported first, then migrated. The go-live steps are the runbook in `redesign-plan.md`
+(Migration steps); they become their own playbook before go-live.
