@@ -904,6 +904,13 @@ on all three servers. The exact commands before and after it are in `docs/stagin
   `staging.status` shows the state on any site. Tested on ic2 2026-12-24: refused (no flag), and with
   the flag faked its database changes ran and were rolled back. The playbook runs it at the end of the
   staging restore instead of turning the scheduler on, and checks the flag before touching staging.
+- **Dev too (decided 2026-12-25):** `"ie_environment": "development"` on ic2-dev lets `make_safe` run
+  there, for when prod has email: it mutes email, empties the queue and turns off email accounts
+  (sending and fetching) and webhooks, but leaves the scheduler running and sets no banner (only the
+  user works on dev). The playbook checks the flag before restoring dev and runs `make_safe` right
+  after the migrate, before dev's scheduler is turned on. Tested on ic2 2026-12-25 for both values,
+  rolled back: development wrote only `mute_emails`; staging also paused and disabled the scheduler
+  and set the banner.
 - **Old data:** the playbook migrates right after the restore, which drops the old tables, so staging
   and dev import the old capstone data from `export_2026-12-13` (final: nothing entered since).
   Restoring dev from prod also wipes dev's reference data, so dev reloads `ref_2026-12-16` too. Both

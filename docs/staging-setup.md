@@ -41,7 +41,8 @@ bench --site ic2 set-config host_name https://ic2-stage.iecmu.com
 bench --site ic2 set-config mute_emails 1
 ```
 
-`ie_environment: staging` is what lets `ie_edu.migration.staging.make_safe` run; prod never has it.
+`ie_environment: staging` is what lets `ie_edu.migration.staging.make_safe` run (dev uses
+`development`, below); prod never has it.
 The playbook also checks it before touching staging. No encryption key is needed: prod has none and
 nothing encrypted, and each site makes its own when it first encrypts an access-link token. (After
 go-live prod will have a key; from then on copy it to dev and staging, or prod's links cannot be shown
@@ -100,8 +101,17 @@ bench --site ic2 execute ie_edu.migration.import_old_data.run --kwargs "{'export
 bench --site ic2 uninstall-app ie_capstone_project --yes
 ```
 
-Dev is not muted (it sends nothing: prod has no outgoing email account) and has no `ie_environment`,
-so `make_safe` refuses it.
+Dev's site config has `"ie_environment": "development"`, set once by hand:
+
+```sh
+bench --site ic2 set-config ie_environment development
+```
+
+The playbook checks it before restoring dev and runs `make_safe` right after the migrate, before it
+turns dev's scheduler on. On dev, `make_safe` mutes email (in the site config, so it stays muted
+through later restores), empties the unsent queue and turns off email accounts (sending and fetching)
+and webhooks. It leaves the scheduler running and sets no banner. This matters once prod has email
+set up: without it a dev copy could send to real lecturers and students, or fetch prod's mailbox.
 
 ## Each update during testing
 
