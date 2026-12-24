@@ -27,7 +27,7 @@ student data: never commit them, and keep a copy next to the prod backups (`C:\f
 Copy both to the staging server once, and again when they change:
 
 ```sh
-scp -r /home/nnnpooh/erp/apps/ie_edu/docs/_no_commit/{export_2026-12-13,ref_2026-12-16} ic2-stage.lan:~/stage/
+scp -r /home/nnnpooh/erp/apps/ie_edu/docs/_no_commit/{export_2026-12-13,ref_2026-12-16} ic2-stage.lan:~/ic2-dev-data/
 ```
 
 ## Once: the staging site config
@@ -66,13 +66,13 @@ the prod maintenance window.
 
 ```sh
 # reference data: dry run, then for real, then check
-bench --site ic2 execute ie_edu.migration.reference_data.load --kwargs "{'in_dir': '$HOME/stage/ref_2026-12-16', 'dry_run': True}"
-bench --site ic2 execute ie_edu.migration.reference_data.load --kwargs "{'in_dir': '$HOME/stage/ref_2026-12-16'}"
-bench --site ic2 execute ie_edu.migration.reference_data.check --kwargs "{'in_dir': '$HOME/stage/ref_2026-12-16'}"
+bench --site ic2 execute ie_edu.migration.reference_data.load --kwargs "{'in_dir': '$HOME/ic2-dev-data/ref_2026-12-16', 'dry_run': True}"
+bench --site ic2 execute ie_edu.migration.reference_data.load --kwargs "{'in_dir': '$HOME/ic2-dev-data/ref_2026-12-16'}"
+bench --site ic2 execute ie_edu.migration.reference_data.check --kwargs "{'in_dir': '$HOME/ic2-dev-data/ref_2026-12-16'}"
 
 # old capstone data
-bench --site ic2 execute ie_edu.migration.import_old_data.run --kwargs "{'export_dir': '$HOME/stage/export_2026-12-13'}"
-bench --site ic2 execute ie_edu.migration.import_old_data.verify --kwargs "{'export_dir': '$HOME/stage/export_2026-12-13'}"
+bench --site ic2 execute ie_edu.migration.import_old_data.run --kwargs "{'export_dir': '$HOME/ic2-dev-data/export_2026-12-13'}"
+bench --site ic2 execute ie_edu.migration.import_old_data.verify --kwargs "{'export_dir': '$HOME/ic2-dev-data/export_2026-12-13'}"
 
 # old app (its doctypes were deleted by the migrate)
 bench --site ic2 uninstall-app ie_capstone_project --dry-run   # lists no doctypes
