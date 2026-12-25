@@ -22,12 +22,12 @@ student data: never commit them, and keep a copy next to the prod backups (`C:\f
 - `ref_<date>`: the reference data (curricula, courses, students, PO/TK/PI, policies, Capstone Plan,
   year settings), from `reference_data.export`. Restoring ic2-dev from prod wipes this data on dev too,
   so export again only from a dev that has it loaded and changed. The current one is
-  `ref_2026-12-16`.
+  `ref_2026-12-25`.
 
 Copy both to the staging server once, and again when they change:
 
 ```sh
-scp -r /home/nnnpooh/erp/apps/ie_edu/docs/_no_commit/{export_2026-12-13,ref_2026-12-16} ic2-stage.lan:~/ic2-dev-data/
+scp -r /home/nnnpooh/erp/apps/ie_edu/docs/_no_commit/{export_2026-12-13,ref_2026-12-25} ic2-stage.lan:~/ic2-dev-data/
 ```
 
 ## Once: the staging site config
@@ -67,9 +67,9 @@ the prod maintenance window.
 
 ```sh
 # reference data: dry run, then for real, then check
-bench --site ic2 execute ie_edu.migration.reference_data.load --kwargs "{'in_dir': '$HOME/ic2-dev-data/ref_2026-12-16', 'dry_run': True}"
-bench --site ic2 execute ie_edu.migration.reference_data.load --kwargs "{'in_dir': '$HOME/ic2-dev-data/ref_2026-12-16'}"
-bench --site ic2 execute ie_edu.migration.reference_data.check --kwargs "{'in_dir': '$HOME/ic2-dev-data/ref_2026-12-16'}"
+bench --site ic2 execute ie_edu.migration.reference_data.load --kwargs "{'in_dir': '$HOME/ic2-dev-data/ref_2026-12-25', 'dry_run': True}"
+bench --site ic2 execute ie_edu.migration.reference_data.load --kwargs "{'in_dir': '$HOME/ic2-dev-data/ref_2026-12-25'}"
+bench --site ic2 execute ie_edu.migration.reference_data.check --kwargs "{'in_dir': '$HOME/ic2-dev-data/ref_2026-12-25'}"
 
 # old capstone data
 bench --site ic2 execute ie_edu.migration.import_old_data.run --kwargs "{'export_dir': '$HOME/ic2-dev-data/export_2026-12-13'}"
@@ -96,7 +96,7 @@ The same loads, with the folders' paths on dev, so that dev has the setup again:
 
 ```sh
 cd ~/erp
-bench --site ic2 execute ie_edu.migration.reference_data.load --kwargs "{'in_dir': '/home/nnnpooh/erp/apps/ie_edu/docs/_no_commit/ref_2026-12-16'}"
+bench --site ic2 execute ie_edu.migration.reference_data.load --kwargs "{'in_dir': '/home/nnnpooh/erp/apps/ie_edu/docs/_no_commit/ref_2026-12-25'}"
 bench --site ic2 execute ie_edu.migration.import_old_data.run --kwargs "{'export_dir': '/home/nnnpooh/erp/apps/ie_edu/docs/_no_commit/export_2026-12-13'}"
 bench --site ic2 uninstall-app ie_capstone_project --yes
 ```

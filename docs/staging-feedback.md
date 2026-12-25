@@ -16,7 +16,7 @@ Won't fix (with the reason).
 
 <!-- Copy this block for each issue. Number them in order: S-1, S-2, ... -->
 
-### S-1: <short title>
+### S-N: <short title>
 
 - **Reported:** <date>, by <role: staff or lecturer>
 - **Where:** <page or form>, <record ID>
@@ -24,3 +24,57 @@ Won't fix (with the reason).
 - **Expected / got:** <what should happen> / <what happened>
 - **Status:** Open
 - **Fix:** <commit, and a note>
+
+### S-1: Course Portfolio instructor field can't list all faculty
+
+- **Noted:** 2026-12-25
+- **Where:** Course Portfolio, course instructor field
+- **Got:** Faculty role can only add their own name. Staff role sees no faculty names at all.
+- **Expected:** Both can pick any faculty member.
+- **Cause:** Faculty records are limited to self, for profile update privacy. This field needs to
+  override that restriction.
+- **Status:** Open
+
+### S-2: Allow "W" in the total score column
+
+- **Noted:** 2026-12-25
+- **Where:** Course Portfolio, full results page (faculty link), student results table
+- **Got:** Entering "W" in "คะแนนรวม" is treated as an error and blocks submission.
+- **Expected:** "W" is accepted in "คะแนนรวม", and the system fills "W" into "เกรด" automatically.
+- **Status:** Open
+
+### S-3: Highlight missing required fields on save
+
+- **Noted:** 2026-12-25
+- **Where:** Course Portfolio, full results page (faculty link), e.g. the assessment tool
+  ("เครื่องมือการประเมิน") and item ("ข้อ / งานที่มอบหมาย") fields under each CLO
+- **Got:** After pressing save, it is hard to see which required fields are still empty.
+- **Expected:** On save, empty required fields get a red border.
+- **Status:** Open
+
+### S-4: Show total students in the CLO table of the results Word document
+
+- **Noted:** 2026-12-25
+- **Where:** Course Portfolio, results Word document, Section 2 (CLO Evaluation) table
+- **Got:** The table shows the number of students at each score (0-4), but no total.
+- **Expected:** Add a total column: the sum of the 0-4 counts in each row. This is the number of
+  students included in the TABEE score, not the total number of students in the class.
+- **Status:** Open
+
+### S-5: Missing symbol in the CLO table header of the results Word document
+
+- **Noted:** 2026-12-25
+- **Where:** Course Portfolio, results Word document, Section 2 (CLO Evaluation) table, last
+  column header
+- **Got:** An empty box shows in place of a symbol: "คะแนน □ 2" and "Scores □ 2".
+- **Expected:** "คะแนน ≥ 2" and "Scores ≥ 2".
+- **Cause:** Probably the font has no "≥" character (not checked).
+- **Status:** Open
+
+### S-6: Reword the "non-IE" warning in the results form
+
+- **Noted:** 2026-12-25
+- **Where:** Course Portfolio, full results page (faculty link), "ข้อควรตรวจสอบ (ส่งได้)" list
+- **Got:** "6 students are non-IE or from another curri..." (cut off in the screenshot)
+- **Expected:** "6 students are not in the program", not just "non-IE".
+- **Status:** Open

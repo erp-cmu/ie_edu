@@ -237,10 +237,10 @@ Phase 1 as built:
   is the same on every revision; an imported student gets the latest matching revision on or before the
   year admitted (from YEAR_ADMIT, or the first two digits of the student ID: 69… = 2569). No match leaves
   the curriculum blank and is listed in the import log.
-- **Curricula on ic2-dev:** BA-IE (2568), BA-IEL (2566), MA-IE (2566), MA-IM (2569), MA-LES (2566), PD-IE
-  (2565), plus earlier revisions inferred at 5-year steps for students admitted before them: BA-IE 2563 and
-  2558, MA-IE 2561, MA-IM 2564, MA-LES 2561, PD-IE 2560 and 2555 (names copied from the current revision;
-  to be checked).
+- **Curricula on ic2-dev** (revision years confirmed by the user 2026-12-25): BA-IE 2558, 2563, 2568;
+  BA-IEL 2566, 2571; MA-IE 2561, 2566; MA-LES 2561, 2566; MA-IM 2565, 2569 (four years apart is
+  correct); PD-IE 2555, 2560, 2565, 2570. Names are copied between revisions, still to be checked. A
+  site loaded before that date is corrected with `ie_edu.migration.curriculum_years.run`.
 - **Registrar Student Import:** attach the registrar xlsx, Preview (counts and problems), then Import.
   Reads only ID, names, email, major, level, group, plan and year/semester admitted. New students are
   created, existing ones updated, none deleted.
@@ -329,7 +329,8 @@ Phase 2 as built:
 - ~~TABEE Score Collection~~ (removed 2026-12-16; see "Scores to PI pipeline").
 - The university-form content (schedule, references, grading floors) comes with the faculty forms in
   phase 6.
-- Plant is two separate courses: 255448 in BA-IEL-2023 and 255328 in the 2026 IEL revision. The
+- Plant is two separate courses: 255448 in BA-IEL-2023 and 255328 in BA-IEL-2028 (opens 2571; its
+  revision work started in 2569). The
   importer takes `course_aliases` for such cases; BA-IEL-2023 was loaded with `{"Plant": "255448"}`.
 
 Phase 3 as built (TABEE sidebar → Reports; staff roles only):
@@ -913,7 +914,7 @@ on all three servers. The exact commands before and after it are in `docs/stagin
   and set the banner.
 - **Old data:** the playbook migrates right after the restore, which drops the old tables, so staging
   and dev import the old capstone data from `export_2026-12-13` (final: nothing entered since).
-  Restoring dev from prod also wipes dev's reference data, so dev reloads `ref_2026-12-16` too. Both
+  Restoring dev from prod also wipes dev's reference data, so dev reloads `ref_2026-12-25` too. Both
   folders exist only in the git-ignored `docs/_no_commit`: keep a copy with the prod backups.
 - **Files:** the playbook restores the database only, so attachments do not open on staging and dev.
 - **Go-live needs its own playbook**, exporting before migrating (the runbook under Migration steps).
