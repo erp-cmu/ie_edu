@@ -882,6 +882,10 @@ before ic2-prod. Decided 2026-12-16:
      `check` found nothing missing or different. A dry run on ic2 as it is skips all 1,285 with no
      difference. Re-export just before each staging reset and before go-live, so later setup changes
      on ic2-dev are included.
+   - **EDU Managers (2026-12-28):** the folder also lists the users with the role profile IE Curriculum
+     Admin (`edu_managers.json`), and `load` gives them that profile. Users are not created: check
+     `no_user` and `by_hand` in the result. Add one on ic2-dev (User form, or
+     `reference_data.set_managers`), then export again.
    - The folder holds student data: copy it to the server by hand (for example `scp`) and keep it out
      of git.
 3. **The staging bench** has the same apps and versions as prod: frappe, erpnext, hrms,
@@ -914,7 +918,7 @@ on all three servers. The exact commands before and after it are in `docs/stagin
   and set the banner.
 - **Old data:** the playbook migrates right after the restore, which drops the old tables, so staging
   and dev import the old capstone data from `export_2026-12-13` (final: nothing entered since).
-  Restoring dev from prod also wipes dev's reference data, so dev reloads `ref_2026-12-25` too. Both
+  Restoring dev from prod also wipes dev's reference data, so dev reloads `ref_2026-12-28` too. Both
   folders exist only in the git-ignored `docs/_no_commit`: keep a copy with the prod backups.
 - **Files:** the playbook restores the database only, so attachments do not open on staging and dev.
 - **Go-live needs its own playbook**, exporting before migrating (the runbook under Migration steps).

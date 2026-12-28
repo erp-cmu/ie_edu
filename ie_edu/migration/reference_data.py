@@ -12,6 +12,9 @@ load inserts the records in dependency order, keeping their names, and skips a r
 exists. Run it with dry_run=True first: it reports the same and saves nothing. A skipped record whose fields differ from the file is listed under "differs" (it is not
 changed). Everything runs in one transaction: any error rolls it all back.
 
+The users with the EDU Manager role profile are listed in edu_managers.json. load gives them the profile;
+it never creates a user, and it leaves alone (and lists under "by_hand") a user who would lose other roles.
+
 Test records are not part of it: portfolios, access links, sections, capstone groups, tracks, rounds,
 evaluations and complexity reviews. Assessment tools come from `import_old_data`. See
 docs/redesign-plan.md, "Staging (ic2-stage)".
@@ -42,6 +45,10 @@ DOCTYPES = (
 	"Capstone Year Setting",
 )
 
+MANAGER_PROFILE = "IE Curriculum Admin"  # role profile: EDU Manager + Employee (fixtures/)
+MANAGERS = "EDU Managers"  # key in the results and the manifest
+MANAGERS_FILE = "edu_managers.json"
+
 # Kept apart from the record body: names are stored, the rest is set again by the target site.
 SKIP = set(default_fields) | {"amended_from", "_user_tags", "_comments", "_assign", "_liked_by", "_seen"}
 CHILD_SKIP = SKIP | {"parent", "parentfield", "parenttype"}
@@ -65,6 +72,54 @@ def _body(doc) -> dict:
 	return json.loads(frappe.as_json(out))  # dates and decimals as JSON gives them
 
 
+def _managers() -> list[str]:
+	return sorted(
+		frappe.get_all(
+			"User Role Profile",
+			filters={"parenttype": "User", "role_profile": MANAGER_PROFILE},
+			pluck="parent",
+		)
+	)
+
+
+def _read_managers(in_dir: str) -> list[str]:
+	path = os.path.join(in_dir, MANAGERS_FILE)
+	if not os.path.exists(path):  # exported before 2026-12-28
+		return []
+	with open(path, encoding="utf-8") as f:
+		return json.load(f)
+
+
+def _assign_managers(users: list[str]) -> dict:
+	out = {"assigned": [], "skipped": 0, "no_user": [], "by_hand": []}
+	current = set(_managers())
+	for name in users:
+		if name in current:
+			out["skipped"] += 1
+			continue
+		if not frappe.db.exists("User", name):
+			out["no_user"].append(name)
+			continue
+		user = frappe.get_doc("User", name)
+		# Saving a user with role profiles drops every role that is not in one of them.
+		profiles = [p.role_profile for p in user.role_profiles] + [MANAGER_PROFILE]
+		kept = {r.role for p in profiles for r in frappe.get_doc("Role Profile", p).roles}
+		if {r.role for r in user.roles} - kept:
+			out["by_hand"].append(name)
+			continue
+		user.append("role_profiles", {"role_profile": MANAGER_PROFILE})
+		user.save(ignore_permissions=True)
+		out["assigned"].append(name)
+	return out
+
+
+def set_managers(users: list[str]) -> dict:
+	"""Give users the EDU Manager role profile on ic2-dev, before an export."""
+	out = _assign_managers(users)
+	frappe.db.commit()
+	return out
+
+
 def export(out_dir: str) -> dict:
 	os.makedirs(out_dir, exist_ok=True)
 	counts = {}
@@ -74,6 +129,10 @@ def export(out_dir: str) -> dict:
 		with open(_file(out_dir, doctype), "w", encoding="utf-8") as f:
 			json.dump(records, f, ensure_ascii=False, indent=1)
 		counts[doctype] = len(records)
+	managers = _managers()
+	with open(os.path.join(out_dir, MANAGERS_FILE), "w", encoding="utf-8") as f:
+		json.dump(managers, f, indent=1)
+	counts[MANAGERS] = len(managers)
 	manifest = {"site": frappe.local.site, "exported_on": now(), "counts": counts}
 	with open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8") as f:
 		json.dump(manifest, f, ensure_ascii=False, indent=1)
@@ -107,6 +166,7 @@ def load(in_dir: str, dry_run: bool = False) -> dict:
 					frappe.throw(f"{doctype} {name} was saved as {doc.name}")
 				inserted += 1
 			out[doctype] = {"inserted": inserted, "skipped": skipped, "differs": differs}
+		out[MANAGERS] = _assign_managers(_read_managers(in_dir))
 		if dry_run:
 			frappe.db.rollback()
 		else:
@@ -129,4 +189,7 @@ def check(in_dir: str) -> dict:
 			r["name"] for r in records if r["name"] not in missing and not _same(doctype, r["name"], r)
 		]
 		out[doctype] = {"in_file": len(records), "missing": missing, "differs": differs}
+	managers = _read_managers(in_dir)
+	current = set(_managers())
+	out[MANAGERS] = {"in_file": len(managers), "missing": [u for u in managers if u not in current]}
 	return out
