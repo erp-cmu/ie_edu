@@ -32,8 +32,12 @@ Won't fix (with the reason).
 - **Got:** Faculty role can only add their own name. Staff role sees no faculty names at all.
 - **Expected:** Both can pick any faculty member.
 - **Cause:** Faculty records are limited to self, for profile update privacy. This field needs to
-  override that restriction.
-- **Status:** Open
+  override that restriction. EDU Manager also had no permission on IE Faculty in the app's files.
+- **Status:** Open (fixed on ic2-dev 2026-12-29, not deployed yet)
+- **Fix:** The Faculty field in the Lecturers table ignores user permissions (`ie_edu`), and EDU
+  Manager gets `select` on IE Faculty (`ie_custom`): codes and names in link fields, not the
+  profiles. Same change for the Capstone advisor, co-advisor and committee Member fields (Group,
+  Round, Project Track); a group's advisor names are now filled on save. Deploy both apps: `git pull` in `ie_custom` too, then migrate.
 
 ### S-2: Allow "W" in the total score column
 

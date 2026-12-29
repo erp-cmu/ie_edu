@@ -6,11 +6,15 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import getdate, today
 
+from ie_edu.capstone.people import person_name
 from ie_edu.capstone.utils import ensure_section, sections_label, year_setting
 
 
 class CapstoneGroup(Document):
 	def validate(self):
+		# not fetch_from: that needs read permission on IE Faculty, which EDU Manager does not have
+		self.advisor_name = person_name("IE Faculty", self.advisor)
+		self.co_advisor_name = person_name("IE Faculty", self.co_advisor)
 		sections = []
 		for row in self.sections:
 			row.section = ensure_section(row.section)
