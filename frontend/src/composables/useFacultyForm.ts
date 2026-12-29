@@ -31,6 +31,11 @@ export function useFacultyForm(token: string) {
 		const d = draftOf(form);
 		// a grade equal to what the floors give is not an override: it follows the total from now on
 		for (const r of d.grades) {
+			// withdrawn: shown as W in the total (a blank total is stored as 0)
+			if (r.grade === "W" && !r.total) {
+				r.total = "W";
+				r.grade = null;
+			}
 			if (r.grade && r.grade === gradeFor(r.total, form.grade_floors, form.grading.earned)) r.grade = null;
 		}
 		draft.value = d;

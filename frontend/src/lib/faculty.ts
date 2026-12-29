@@ -38,7 +38,8 @@ export interface GradeRow {
 	student: string | null;
 	student_name?: string | null;
 	section: string | null;
-	total: number | null;
+	/** "W" (withdrawn) may be typed here on the page; it is saved as no total and grade W */
+	total: number | "W" | null;
 	grade: string | null;
 	non_ie?: boolean;
 	other_curriculum?: boolean;
@@ -196,8 +197,8 @@ export function draftOf(f: FacultyForm): Draft {
 }
 
 /** The grade a total earns from the floors (best grade reached, else the lowest grade). */
-export function gradeFor(total: number | null, floors: Floor[], earned: string[]): string | null {
-	if (total === null || total === undefined || Number.isNaN(total)) return null;
+export function gradeFor(total: GradeRow["total"], floors: Floor[], earned: string[]): string | null {
+	if (typeof total !== "number" || Number.isNaN(total)) return null;
 	const set = floors.filter((f) => f.min_total !== null && f.min_total !== undefined);
 	if (!set.length) return null;
 	for (const g of earned.slice(0, -1)) {

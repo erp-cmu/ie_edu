@@ -99,6 +99,23 @@ def _rows(items, fields) -> list[dict]:
 	return [{f: item.get(f) for f in fields} for item in (items or []) if isinstance(item, dict)]
 
 
+def _grade_rows(items) -> list[dict]:
+	"""Grade rows from the page. "W" typed as the total means withdrawn: no total, grade W."""
+	rows = _rows(items, ("student", "section", "total", "grade"))
+	for i, row in enumerate(rows, start=1):
+		if str(row["total"] or "").strip().upper() != "W":
+			continue
+		grade = str(row["grade"] or "").strip().upper()
+		if grade not in ("", "W"):
+			frappe.throw(
+				_("Grades row {0} ({1}): the total is W but the grade is {2}.").format(
+					i, row["student"] or "-", grade
+				)
+			)
+		row.update(total=None, grade="W")
+	return rows
+
+
 def _apply_syllabus(doc, data):
 	# the plan uses the page's CLO numbers; set_faculty_clos then moves it with the CLOs
 	doc.set(
@@ -120,7 +137,7 @@ def _apply_results(doc, data):
 	if "course_discussion" in data:
 		doc.course_discussion = data.get("course_discussion")
 	doc.set("grade_floors", _rows(data.get("grade_floors"), ("grade", "min_total")))
-	doc.set("grades", _rows(data.get("grades"), ("student", "section", "total", "grade")))
+	doc.set("grades", _grade_rows(data.get("grades")))
 	levels = []
 	for r in data.get("clo_levels") or []:
 		# the page keys levels by CLO number; a key that is not a number is kept for the checks
@@ -276,7 +293,8 @@ def _payload(doc, stage, lecturer) -> dict:
 				"student": r.student,
 				"student_name": r.student_name,
 				"section": r.section,
-				"total": r.total,
+				# a blank total is stored as 0; without a grade from it, show it blank again
+				"total": r.total or (None if r.grade in (None, "", *course_results.NOT_GRADED) else 0),
 				"grade": r.grade,
 				"non_ie": bool(r.non_ie),
 				"other_curriculum": bool(r.other_curriculum),

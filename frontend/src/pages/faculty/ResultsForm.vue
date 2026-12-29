@@ -46,7 +46,7 @@ const notGraded = computed(
 	() =>
 		new Set(
 			props.draft.grades
-				.filter((r) => NOT_GRADED.includes((r.grade ?? "").toUpperCase()))
+				.filter((r) => r.total === "W" || NOT_GRADED.includes((r.grade ?? "").toUpperCase()))
 				.map((r) => r.student ?? ""),
 		),
 );
@@ -223,13 +223,14 @@ const gradeRows = computed<GridRow[]>(() =>
 		};
 	}),
 );
+const isW = (v: unknown) => typeof v === "string" && v.trim().toUpperCase() === "W";
 function setGrades(rows: GridRow[]) {
 	props.draft.grades = rows.map(
 		(row) =>
 			({
 				student: cleanId(row.student),
 				section: blank(row.section) ? null : String(row.section),
-				total: row.total as number | null,
+				total: (isW(row.total) ? "W" : row.total) as GradeRow["total"],
 				grade: blank(row.grade) ? null : String(row.grade).toUpperCase(),
 			}) as GradeRow,
 	);
@@ -244,9 +245,17 @@ const gradeMarks = computed(() => {
 	);
 	props.draft.grades.forEach((r, y) => {
 		const total = r.total as unknown;
-		if (total !== null && (typeof total !== "number" || total < 0 || total > 100))
-			m.set(`${y}:total`, { kind: "error", message: t("คะแนนรวม 0 ถึง 100", "Total must be 0 to 100") });
+		if (total !== null && total !== "W" && (typeof total !== "number" || total < 0 || total > 100))
+			m.set(`${y}:total`, {
+				kind: "error",
+				message: t("คะแนนรวม 0 ถึง 100 หรือ W", "Total must be 0 to 100, or W"),
+			});
 		const grade = (r.grade ?? "").toUpperCase();
+		if (total === "W" && grade && grade !== "W")
+			m.set(`${y}:total`, {
+				kind: "error",
+				message: t("คะแนนรวมเป็น W แต่เกรดไม่ใช่ W", "The total is W but the grade is not"),
+			});
 		if (grade && !allowed.includes(grade))
 			m.set(`${y}:grade`, { kind: "error", message: allowed.join(", ") });
 	});
@@ -512,8 +521,8 @@ const fmt = (v: number | null | undefined, digits = 2) =>
 					<p class="text-sm text-base-content/70">
 						{{
 							t(
-								"วางจาก Excel ได้: รหัสนักศึกษา, ตอน, คะแนนรวม (0-100), เกรด ถ้าไม่ใส่เกรด ระบบคำนวณจากเกณฑ์ด้านล่าง ชื่อและเกรดจะแสดงเมื่อกดบันทึก",
-								"Paste from Excel: student ID, section, total (0-100), grade. A blank grade is worked out from the floors below. Names and grades appear when you save.",
+								"วางจาก Excel ได้: รหัสนักศึกษา, ตอน, คะแนนรวม (0-100 หรือ W ถ้าถอน), เกรด ถ้าไม่ใส่เกรด ระบบคำนวณจากเกณฑ์ด้านล่าง ชื่อและเกรดจะแสดงเมื่อกดบันทึก",
+								"Paste from Excel: student ID, section, total (0-100, or W if withdrawn), grade. A blank grade is worked out from the floors below. Names and grades appear when you save.",
 							)
 						}}
 					</p>

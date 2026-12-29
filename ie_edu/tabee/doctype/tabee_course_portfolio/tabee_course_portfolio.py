@@ -580,7 +580,12 @@ class TABEECoursePortfolio(Document):
 		distribution and statistics. Wrong values stop the save; anything missing is only a warning."""
 		allowed = course_results.grade_scale(grading)["allowed"]
 		problems = self._lookup_students(self.grades, _("Grades"))
+		# the database stores a blank total as 0: a stored 0 without a grade is blank, not an F
+		before = None if self.is_new() else self.get_doc_before_save()
+		blank = {r.name for r in (before.grades if before else []) if not r.total and not r.grade}
 		for row in self.grades:
+			if row.name in blank and not row.total:
+				row.total = None
 			where = _("Grades row {0} ({1})").format(row.idx, row.student or "-")
 			if row.total is not None and not 0 <= row.total <= 100:
 				problems.append(_("{0}: the total must be 0 to 100").format(where))

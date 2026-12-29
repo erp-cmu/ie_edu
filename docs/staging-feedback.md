@@ -45,7 +45,13 @@ Won't fix (with the reason).
 - **Where:** Course Portfolio, full results page (faculty link), student results table
 - **Got:** Entering "W" in "คะแนนรวม" is treated as an error and blocks submission.
 - **Expected:** "W" is accepted in "คะแนนรวม", and the system fills "W" into "เกรด" automatically.
-- **Status:** Open
+- **Status:** Open (fixed on ic2-dev 2026-12-29, not deployed yet)
+- **Fix:** "W" (or "w") in the total is saved as no total and grade W; "เกรด" shows W after saving, like
+  the other grades. A total of W with a different grade is refused. Deploy needs
+  `bench build --app ie_edu`; no migrate.
+- **Also fixed:** a student saved with no total and no grade got 0 and F at the next save or submit (a
+  blank total is stored as 0). It now stays blank. A real 0 entered before the grade floors are set
+  must be typed again once they are.
 
 ### S-3: Highlight missing required fields on save
 

@@ -1021,7 +1021,7 @@ rejects changes to them (Frappe `permlevel`: committee fields at level 1, writab
 3. **After term, faculty paste results** into a jspreadsheet grid:
    `Student ID | Section | CLO1 (0–4) | CLO2 (0–4) | … | Total (0–100) | Grade`. Faculty convert their own
    scores to levels 0–4; the system takes the levels as given. Grade fills from the total and the grade
-   floors; faculty type W (or other non-letter grades) over it. The server checks: ID format, duplicates,
+   floors; faculty type W as the total or the grade (other non-letter grades as the grade). The server checks: ID format, duplicates,
    levels are whole numbers 0–4, total 0–100. Each ID is matched to the Student list (see Student list
    below).
 4. Save fills CLO Results; submit checks them, with the grade distribution per section
@@ -1181,7 +1181,7 @@ changes for them; what is generic is shared underneath:
    - Grading policy and grade floors.
 3. **Results tab** (TABEE_2), open from Results Draft:
    - Grid `Student ID | Section | CLO1 ... CLOn | Total | Grade`. Grade fills from the floors;
-     faculty may type W (or another non-letter grade) over it.
+     faculty may type W as the total or the grade (another non-letter grade as the grade).
    - Marks on cells: unknown ID (non-IE), other curriculum, duplicate, level not 0-4, total out of
      range, a grade that does not match the floors.
    - Live summary: per CLO counts 0-4, number assessed, average, % at 2 and above, pass or fail;
