@@ -9,7 +9,9 @@ import SyllabusForm from "@/pages/faculty/SyllabusForm.vue";
 import { computed, ref, watchEffect } from "vue";
 
 const props = defineProps<{ token: string }>();
-const { query, data, draft, version, dirty, busy, error, notice, save, submit } = useFacultyForm(props.token);
+const { query, data, draft, version, dirty, busy, error, notice, checked, save, submit } = useFacultyForm(
+	props.token,
+);
 
 const coordinator = computed(() => data.value?.lecturers.find((l) => l.coordinator)?.name);
 const stageLabel = computed(() =>
@@ -122,7 +124,7 @@ async function confirmSubmit() {
 		<ErrorAlert v-if="error" :error="error" />
 
 		<SyllabusForm v-if="data.stage === 'Syllabus'" :form="data" :draft="draft" :version="version" />
-		<ResultsForm v-else :form="data" :draft="draft" :version="version" />
+		<ResultsForm v-else :form="data" :draft="draft" :version="version" :checked="checked" />
 
 		<div
 			v-if="data.editable"

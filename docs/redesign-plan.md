@@ -227,7 +227,7 @@ next starts. Old `EDU`/`CAP` doctypes stay until phase 7, so nothing breaks whil
 | 3     | TABEE reports: CLO Results, PI Analysis, PI Executive Summary, Mapping Change, Student Progress. Built 2026-12-13 on ic2-dev, committed.                                                                                                                                       |
 | 4     | Indirect: Survey Instrument, Exit Survey invitations and responses, Indirect Assessment (Manual and In-system). Built 2026-12-14 on ic2-dev, committed.                                                                                                                        |
 | 5     | Capstone: groups and import, advisor load, project tracks, rounds, Capstone Plan, evaluations, CLO scoring, submissions and PDF compression, Complexity Review and print format. Built 2026-12-14 on ic2-dev, committed; the complex-problem print format is a report for now. |
-| 6     | Frontend (Vue + TypeScript + Tailwind + daisyUI + TanStack Query + zod + vee-validate + jspreadsheet; no frappe-ui): Exit Survey page, evaluator sheets, faculty syllabus and results forms; Word output with docxtpl. Steps 6a–6e below.                                               |
+| 6     | Frontend (Vue + TypeScript + Tailwind + daisyUI + TanStack Query + zod + jspreadsheet; no frappe-ui): Exit Survey page, evaluator sheets, faculty syllabus and results forms; Word output with docxtpl. Steps 6a–6e below.                                               |
 | 7     | Migration: import the CSVs, retire old doctypes and `edu_ie`, remove `ie_capstone_project`, verify; then repeat on ic2-prod.                                                                                                                                                            |
 
 Phase 1 as built:
@@ -538,8 +538,9 @@ Phase 6 plan (agreed 2026-12-15, steps in order; each step usable and tested bef
 | 6e   | **Word output** with docxtpl: TABEE_1 (syllabus) and TABEE_2 (results) from blank copies of the university forms with Jinja tags, downloadable from the portfolio.                                                                                                                                                                                              | built 2026-12-16                                                   |
 
 - **Stack:** Vue 3 + TypeScript, Vite, Tailwind 4 + daisyUI 5, TanStack Query (server state), vue-router,
-  zod + vee-validate (form schemas and validation, for the complex faculty forms), jspreadsheet CE (MIT)
-  for grids. No frappe-ui. The old `ie_capstone_project` frontend stays untouched until phase 7.
+  zod (survey answers), jspreadsheet CE (MIT) for grids. The faculty forms use plain checks in
+  `lib/faculty.ts`: most of their data is in grids, incomplete forms must still save, and the server
+  checks everything (vee-validate was planned, never used, and removed 2026-12-30). No frappe-ui. The old `ie_capstone_project` frontend stays untouched until phase 7.
 - **API:** pages call the guest-allowed methods with the token; nothing on the page is trusted, every
   rule is checked on the server again.
 - **No Frappe login:** every page opens from its link (survey, evaluator or faculty); the token is the
@@ -556,7 +557,7 @@ Phase 6 plan (agreed 2026-12-15, steps in order; each step usable and tested bef
 6a as built (2026-12-15):
 
 - `frontend/` (Vite 8, Vue 3.5, TypeScript 6, Tailwind 4 + daisyUI 5 `corporate` theme, TanStack Query,
-  vue-router, zod, vee-validate). `yarn build` type-checks, writes `ie_edu/public/frontend` and copies the
+  vue-router, zod). `yarn build` type-checks, writes `ie_edu/public/frontend` and copies the
   page to `ie_edu/www/edu.html`; `www/edu.py` fills a CSRF token only for logged-in users.
   `hooks.website_route_rules` sends every `/edu/...` path to that page; vue-router uses base `/edu/`.
 - Routes: `/edu/` (open your link), `/edu/survey/:token`, `/edu/capstone/:token`, `/edu/faculty/:token`

@@ -26,6 +26,8 @@ export function useFacultyForm(token: string) {
 	const busy = ref(false);
 	const error = ref<unknown>(null);
 	const notice = ref("");
+	/** Save was pressed: required fields still empty are outlined from now on */
+	const checked = ref(false);
 
 	function load(form: FacultyForm) {
 		const d = draftOf(form);
@@ -62,6 +64,7 @@ export function useFacultyForm(token: string) {
 
 	async function save(): Promise<boolean> {
 		if (!draft.value) return false;
+		checked.value = true;
 		busy.value = true;
 		error.value = null;
 		notice.value = "";
@@ -101,5 +104,5 @@ export function useFacultyForm(token: string) {
 	window.addEventListener("beforeunload", warn);
 	onBeforeUnmount(() => window.removeEventListener("beforeunload", warn));
 
-	return { query, data, draft, version, dirty, busy, error, notice, save, submit };
+	return { query, data, draft, version, dirty, busy, error, notice, checked, save, submit };
 }

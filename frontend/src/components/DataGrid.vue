@@ -21,7 +21,7 @@ export interface GridColumn {
 	align?: "left" | "center" | "right";
 }
 export type GridRow = Record<string, unknown>;
-export type GridMark = { kind: "error" | "missing" | "info"; message: string };
+export type GridMark = { kind: "error" | "required" | "missing" | "info"; message: string };
 
 const props = withDefaults(
 	defineProps<{
@@ -162,6 +162,7 @@ function paint() {
 			if (!td) return;
 			const mark = props.marks.get(`${y}:${c.key}`);
 			td.classList.toggle("cell-error", mark?.kind === "error");
+			td.classList.toggle("cell-required", mark?.kind === "required");
 			td.classList.toggle("cell-missing", mark?.kind === "missing");
 			td.classList.toggle("cell-info", mark?.kind === "info");
 			if (mark) td.title = mark.message;
@@ -195,6 +196,9 @@ onBeforeUnmount(() => {
 }
 .data-grid .jss_worksheet td.cell-error {
 	background-color: color-mix(in oklab, var(--color-error) 22%, white);
+}
+.data-grid .jss_worksheet td.cell-required {
+	box-shadow: inset 0 0 0 2px var(--color-error);
 }
 .data-grid .jss_worksheet td.cell-missing {
 	box-shadow: inset 0 0 0 2px var(--color-warning);

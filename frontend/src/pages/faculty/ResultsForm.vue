@@ -8,6 +8,8 @@ import DataGrid, { type GridMark, type GridRow } from "@/components/DataGrid.vue
 import {
 	LEVELS,
 	NOT_GRADED,
+	isBlank as blank,
+	missingFields,
 	pastedCounts,
 	summarize,
 	toNumber,
@@ -19,7 +21,7 @@ import {
 import { pick, t } from "@/lib/i18n";
 import { computed, ref } from "vue";
 
-const props = defineProps<{ form: FacultyForm; draft: Draft; version: number }>();
+const props = defineProps<{ form: FacultyForm; draft: Draft; version: number; checked: boolean }>();
 const ro = computed(() => !props.form.editable);
 const clos = computed(() => props.form.clos);
 
@@ -27,7 +29,8 @@ type Tab = "rubric" | "clo" | "grade" | "discussion";
 const tab = ref<Tab>("rubric");
 
 const ID = /^\d{9}$/;
-const blank = (v: unknown) => v === null || v === undefined || v === "";
+/** after Save is pressed, required fields that are still empty get a red border */
+const outline = computed(() => props.checked && !ro.value);
 
 // what the server knows about each student after the last save
 const savedLevels = computed(() => new Map(props.form.clo_levels.map((r) => [r.student ?? "", r])));
@@ -165,6 +168,8 @@ const summaries = computed(() =>
 		}),
 	),
 );
+/** required fields still empty, per CLO */
+const missingOf = computed(() => missingFields(props.draft, summaries.value));
 const plannedTools = (n: number) =>
 	props.form.assessment_plan
 		.filter((p) => (p.clo_numbers ?? "").split(/[^0-9]+/).includes(String(n)))
@@ -192,8 +197,22 @@ function setRubric(n: number, rows: GridRow[]) {
 		r[`level_${i}_en`] = (row.en as string) ?? null;
 	});
 }
-const rubricComplete = (n: number) =>
-	LEVELS.every((i) => !blank(rubricOf(n)[`level_${i}_th`]) || !blank(rubricOf(n)[`level_${i}_en`]));
+const rubricComplete = (n: number) => !missingOf.value[n].rubric.length;
+/** per CLO, both cells of each level with no text in either language (either one is enough) */
+const rubricMarks = computed(() =>
+	Object.fromEntries(
+		clos.value.map((c) => {
+			const m = new Map<string, GridMark>();
+			if (outline.value)
+				rubricRows(c.clo_number).forEach((row, y) => {
+					if (!missingOf.value[c.clo_number].rubric.includes(Number(row.level))) return;
+					const message = t("ต้องกรอกภาษาใดภาษาหนึ่ง", "Required in either language");
+					for (const key of ["th", "en"]) m.set(`${y}:${key}`, { kind: "required", message });
+				});
+			return [c.clo_number, m];
+		}),
+	),
+);
 
 // --- grades ---------------------------------------------------------------------------------------------
 const gradeColumns = computed(() => [
@@ -273,8 +292,8 @@ const badges = computed<Record<Tab, { red: number; amber: number }>>(() => ({
 		red:
 			errors(levelMarks.value) +
 			clos.value.filter((c) => {
-				const r = resultOf(c.clo_number);
-				return !summaries.value[c.clo_number].total || !r.assessment_tool || blank(r.assessment_item);
+				const m = missingOf.value[c.clo_number];
+				return m.counts || m.tool || m.item;
 			}).length,
 		amber: missing(levelMarks.value),
 	},
@@ -284,7 +303,7 @@ const badges = computed<Record<Tab, { red: number; amber: number }>>(() => ({
 			props.draft.grades.length && !props.draft.grade_floors.some((f) => f.min_total !== null) ? 1 : 0,
 	},
 	discussion: {
-		red: clos.value.filter((c) => below(c.clo_number) && blank(resultOf(c.clo_number).discussion)).length,
+		red: clos.value.filter((c) => missingOf.value[c.clo_number].discussion).length,
 		amber: 0,
 	},
 }));
@@ -347,6 +366,7 @@ const fmt = (v: number | null | undefined, digits = 2) =>
 						:version="version"
 						:read-only="ro"
 						:spare="0"
+						:marks="rubricMarks[c.clo_number]"
 						@update:rows="(rows) => setRubric(c.clo_number, rows)"
 					/>
 				</div>
@@ -445,6 +465,9 @@ const fmt = (v: number | null | undefined, digits = 2) =>
 											min="0"
 											step="1"
 											class="input w-20 text-center input-sm"
+											:class="{
+												'input-error': outline && missingOf[c.clo_number].counts,
+											}"
 										/>
 										<span v-else>{{ summaries[c.clo_number].counts[i] }}</span>
 									</td>
@@ -476,6 +499,9 @@ const fmt = (v: number | null | undefined, digits = 2) =>
 								v-model="resultOf(c.clo_number).assessment_tool"
 								:disabled="ro || form.capstone"
 								class="select mt-1 w-full"
+								:class="{
+									'select-error': outline && !form.capstone && missingOf[c.clo_number].tool,
+								}"
 							>
 								<option :value="null">-</option>
 								<option v-for="tool in toolOptions(c.clo_number)" :key="tool" :value="tool">
@@ -496,6 +522,9 @@ const fmt = (v: number | null | undefined, digits = 2) =>
 								v-model="resultOf(c.clo_number).assessment_item"
 								:disabled="ro || form.capstone"
 								class="input mt-1 w-full"
+								:class="{
+									'input-error': outline && !form.capstone && missingOf[c.clo_number].item,
+								}"
 							/>
 						</label>
 						<label class="md:col-span-2">
@@ -722,8 +751,7 @@ const fmt = (v: number | null | undefined, digits = 2) =>
 							rows="3"
 							class="textarea mt-1 w-full"
 							:class="{
-								'textarea-error':
-									!ro && below(c.clo_number) && !resultOf(c.clo_number).discussion,
+								'textarea-error': !ro && missingOf[c.clo_number].discussion,
 							}"
 						/>
 					</label>

@@ -60,7 +60,12 @@ Won't fix (with the reason).
   ("เครื่องมือการประเมิน") and item ("ข้อ / งานที่มอบหมาย") fields under each CLO
 - **Got:** After pressing save, it is hard to see which required fields are still empty.
 - **Expected:** On save, empty required fields get a red border.
-- **Status:** Open
+- **Status:** Open (fixed on ic2-dev 2026-12-30, not deployed yet)
+- **Fix:** After Save is pressed, these get a red border until filled: the assessment tool, the item, the
+  0-4 counts of a CLO with no result, and rubric levels with no text in either language. The
+  discussion of a CLO below the pass rate already had one. Saving an incomplete form still works. The
+  borders start again from the next save after a page reload. Results form only, not the syllabus.
+  Deploy needs `bench build --app ie_edu`; no migrate.
 
 ### S-4: Show total students in the CLO table of the results Word document
 

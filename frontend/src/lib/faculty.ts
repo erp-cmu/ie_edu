@@ -222,6 +222,47 @@ export function summarize(counts: number[], passLevel: number, passRate: number)
 	return { counts, total, average, percent, passed: total > 0 && percent >= passRate };
 }
 
+export const isBlank = (v: unknown) => v === null || v === undefined || String(v).trim() === "";
+
+/** What one CLO still needs before the results can be submitted. */
+export interface CloMissing {
+	/** rubric levels with no text in either language */
+	rubric: number[];
+	/** no result: no pasted levels that count and no typed counts */
+	counts: boolean;
+	tool: boolean;
+	item: boolean;
+	/** below the pass rate with no discussion */
+	discussion: boolean;
+}
+
+/** Required results fields still empty, by CLO number; the tab badges and the red borders both use it.
+ * Mirrors the per-CLO checks of `results_blocking` on the server. */
+export function missingFields(
+	draft: Draft,
+	summaries: Record<number, { total: number; passed: boolean }>,
+): Record<number, CloMissing> {
+	return Object.fromEntries(
+		draft.clo_results.map((r) => {
+			const n = r.clo_number;
+			const rubric = draft.rubric.find((x) => x.clo_number === n);
+			const { total, passed } = summaries[n];
+			return [
+				n,
+				{
+					rubric: LEVELS.filter(
+						(i) => isBlank(rubric?.[`level_${i}_th`]) && isBlank(rubric?.[`level_${i}_en`]),
+					),
+					counts: !total,
+					tool: isBlank(r.assessment_tool),
+					item: isBlank(r.assessment_item),
+					discussion: total > 0 && !passed && isBlank(r.discussion),
+				},
+			];
+		}),
+	);
+}
+
 /** Per CLO, the counts of pasted levels among IE students of the curriculum that the grades do not mark
  * W, I or V (`skip`); `others` are the IDs known to be non-IE or from another curriculum. */
 export function pastedCounts(rows: LevelRow[], clo: number, skip: Set<string>, others: Set<string>) {
