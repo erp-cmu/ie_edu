@@ -1282,6 +1282,11 @@ Decided (a): a missed exam is 0. Built 2026-12-15.
   per-CLO counts, tool, question, note "หมายเหตุ", optional); 3 Course Evaluation (CMU) (floors, grades
   grid, distribution, statistics); 4 Discussion for course improvement (recap, discussion per CLO,
   course discussion). Tab badges: red blocks the submit, amber warns.
+- **Overview tab** (2026-12-30), first and unnumbered on both faculty forms, shown when the link opens:
+  course details, who is filling in the form, Word downloads, instructions, and a to-do list with what
+  each tab still needs (same counts as the badges; click to go there). The page bar shows the form,
+  course code and semester, with the status on the right, instead of the department name, which moves to the footer. The
+  syllabus tabs have red badges too (CLO wording, CLOs not in the plan, plan not 100%).
 
 ## Capstone rounds (draft)
 

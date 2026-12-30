@@ -2,22 +2,44 @@
 // Syllabus stage (university form TABEE_1): what faculty write before the term. Course facts, lecturers
 // and the PI of each CLO are read-only here; staff and the TABEE committee own them.
 import DataGrid, { type GridRow } from "@/components/DataGrid.vue";
-import type { Draft, FacultyForm } from "@/lib/faculty";
+import { syllabusMissing, type Draft, type FacultyForm } from "@/lib/faculty";
 import { pick, t } from "@/lib/i18n";
+import TodoList from "@/pages/faculty/TodoList.vue";
 import { computed, ref } from "vue";
 
-const props = defineProps<{ form: FacultyForm; draft: Draft; version: number }>();
+// `checked` (Save was pressed) is passed to both forms; only the results form outlines empty fields
+const props = defineProps<{ form: FacultyForm; draft: Draft; version: number; checked: boolean }>();
 const ro = computed(() => !props.form.editable);
 
 // tabs follow the parts of the university form TABEE_1
 type Tab = "p12" | "p3" | "p4" | "p5";
-const tab = ref<Tab>("p12");
+const tab = ref<"overview" | Tab>("overview");
 const TABS: { key: Tab; th: string; en: string }[] = [
 	{ key: "p12", th: "ส่วนที่ 1-2 ข้อมูลทั่วไปและทรัพยากร", en: "Parts 1-2 General information and materials" },
 	{ key: "p3", th: "ส่วนที่ 3 CLO และแผนการสอน", en: "Part 3 CLOs and planning" },
 	{ key: "p4", th: "ส่วนที่ 4 Curriculum Mapping", en: "Part 4 Curriculum mapping" },
 	{ key: "p5", th: "ส่วนที่ 5 การประเมินผล", en: "Part 5 Course assessment" },
 ];
+
+/** required items still missing per tab (tab badges and the to-do list); Part 4 is read-only */
+const red = computed<Record<Tab, number>>(() => {
+	const m = syllabusMissing(props.draft);
+	return {
+		p12: 0,
+		p3: Number(m.noClos) + m.wording.length,
+		p4: 0,
+		p5: Number(m.percent) + m.unplanned.length,
+	};
+});
+const todo = computed(() =>
+	TABS.filter((x) => x.key !== "p4").map((x) => ({
+		key: x.key,
+		label: t(x.th, x.en),
+		red: red.value[x.key],
+		amber: 0,
+		note: x.key === "p12" && t("ไม่บังคับ", "Optional"),
+	})),
+);
 
 const STANDARD_POLICIES = [
 	"Final grades will be awarded based on accumulated score with percentages as given above. Grade boundaries are calculated based on mean and standard deviation of all students.",
@@ -124,17 +146,33 @@ const setSchedule = (rows: GridRow[]) => (props.draft.schedule = rows as unknown
 	<div class="space-y-4">
 		<div role="tablist" class="tabs-box tabs flex-wrap bg-base-100 shadow-sm">
 			<button
+				role="tab"
+				type="button"
+				class="tab"
+				:class="{ 'tab-active': tab === 'overview' }"
+				@click="tab = 'overview'"
+			>
+				{{ t("ภาพรวม", "Overview") }}
+			</button>
+			<button
 				v-for="x in TABS"
 				:key="x.key"
 				role="tab"
 				type="button"
-				class="tab"
+				class="tab gap-2"
 				:class="{ 'tab-active': tab === x.key }"
 				@click="tab = x.key"
 			>
 				{{ t(x.th, x.en) }}
+				<span v-if="!ro && red[x.key]" class="badge badge-sm badge-error">{{ red[x.key] }}</span>
 			</button>
 		</div>
+		<!-- Overview: course details and what is left to do -->
+		<template v-if="tab === 'overview'">
+			<slot name="overview" />
+			<TodoList v-if="!ro" :items="todo" :problems="form.problems" @go="(k) => (tab = k)" />
+		</template>
+
 		<template v-if="tab === 'p12'">
 			<section class="card bg-base-100 shadow-sm">
 				<div class="card-body">

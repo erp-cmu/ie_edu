@@ -263,6 +263,24 @@ export function missingFields(
 	);
 }
 
+/** What the syllabus still needs before it can be submitted; mirrors `syllabus_problems` on the server,
+ * except what only the staff can fix (coordinator, PI assignment). */
+export function syllabusMissing(draft: Draft) {
+	const planned = new Set(
+		draft.assessment_plan.flatMap((r) => String(r.clo_numbers ?? "").match(/\d+/g) ?? []).map(Number),
+	);
+	const percent = draft.assessment_plan.reduce((a, r) => a + (Number(r.percentage) || 0), 0);
+	return {
+		noClos: !draft.clos.length,
+		/** CLOs with no wording in either language */
+		wording: draft.clos.filter((c) => isBlank(c.clo_th) && isBlank(c.clo_en)).map((c) => c.clo_number),
+		/** CLOs no row of the assessment plan measures */
+		unplanned: draft.clos.filter((c) => !planned.has(c.clo_number)).map((c) => c.clo_number),
+		/** the plan does not add up to 100% */
+		percent: Math.abs(percent - 100) > 0.0001,
+	};
+}
+
 /** Per CLO, the counts of pasted levels among IE students of the curriculum that the grades do not mark
  * W, I or V (`skip`); `others` are the IDs known to be non-IE or from another curriculum. */
 export function pastedCounts(rows: LevelRow[], clo: number, skip: Set<string>, others: Set<string>) {

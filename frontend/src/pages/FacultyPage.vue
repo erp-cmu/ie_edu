@@ -3,10 +3,11 @@
 // course coordinator submits. After submitting, the form is read-only until the staff reopen it.
 import ErrorAlert from "@/components/ErrorAlert.vue";
 import { useFacultyForm } from "@/composables/useFacultyForm";
+import { pageHeader } from "@/lib/header";
 import { pick, t } from "@/lib/i18n";
 import ResultsForm from "@/pages/faculty/ResultsForm.vue";
 import SyllabusForm from "@/pages/faculty/SyllabusForm.vue";
-import { computed, ref, watchEffect } from "vue";
+import { computed, onBeforeUnmount, ref, watchEffect } from "vue";
 
 const props = defineProps<{ token: string }>();
 const { query, data, draft, version, dirty, busy, error, notice, checked, save, submit } = useFacultyForm(
@@ -19,7 +20,11 @@ const stageLabel = computed(() =>
 		? t("ผลการประเมิน (TABEE 2)", "Results (TABEE 2)")
 		: t("แผนการสอน (TABEE 1)", "Syllabus (TABEE 1)"),
 );
-const pageTitle = computed(() => (data.value ? `${data.value.course?.name}: ${stageLabel.value}` : ""));
+const pageTitle = computed(() =>
+	data.value
+		? `${stageLabel.value} - ${data.value.course?.name} (${data.value.semester}/${data.value.academic_year})`
+		: "",
+);
 watchEffect(() => {
 	if (pageTitle.value) document.title = pageTitle.value;
 });
@@ -34,6 +39,11 @@ const statusLabel = computed(() => {
 	const s = data.value?.status ?? "";
 	return STATUS[s] ? t(...STATUS[s]) : s;
 });
+// the page bar names the form on every tab; the details are on the Overview tab
+watchEffect(() => {
+	pageHeader.value = data.value ? { title: pageTitle.value, status: statusLabel.value } : null;
+});
+onBeforeUnmount(() => (pageHeader.value = null));
 
 // Word files are built from what is saved, so unsaved changes are saved first
 const wordForms = computed(() =>
@@ -70,61 +80,73 @@ async function confirmSubmit() {
 	<ErrorAlert v-else-if="query.error.value" :error="query.error.value" />
 
 	<div v-else-if="data && draft" class="space-y-4 pb-28">
-		<div class="card bg-base-100 shadow-sm">
-			<div class="card-body py-4">
-				<div class="flex flex-wrap items-center gap-2">
-					<h1 class="text-xl font-semibold">{{ pageTitle }}</h1>
-					<span class="badge badge-outline">{{ statusLabel }}</span>
-				</div>
-				<p class="text-sm text-base-content/70">
-					{{ pick(data.course?.course_name_th, data.course?.course_name_en) }} ·
-					{{ t("ภาคการศึกษา", "Semester") }} {{ data.semester }}/{{ data.academic_year }} ·
-					{{ data.curriculum.name }}
-				</p>
-				<div class="flex flex-wrap items-center gap-2">
-					<span class="text-sm text-base-content/70">{{ t("ผู้กรอก", "You are") }}</span>
-					<span class="font-medium">{{ data.faculty.name }} ({{ data.faculty.id }})</span>
-					<span v-if="data.is_coordinator" class="badge badge-accent">{{
-						t("ผู้ประสานงานกระบวนวิชา", "Course coordinator")
-					}}</span>
-				</div>
-				<div class="flex flex-wrap items-center gap-2">
-					<span class="text-sm text-base-content/70">{{
-						t("ดาวน์โหลด Word", "Download Word")
-					}}</span>
-					<button
-						v-for="[form, label] in wordForms"
-						:key="form"
-						class="btn btn-outline btn-sm"
-						:disabled="busy"
-						@click="downloadWord(form)"
-					>
-						{{ label }}
-					</button>
-				</div>
-				<p class="text-sm text-base-content/60">
-					{{
-						data.editable
-							? t(
-									"อาจารย์ผู้สอนทุกคนบันทึกได้หลายครั้ง ผู้ประสานงานกระบวนวิชาเป็นผู้กดส่ง เมื่อส่งแล้วจะแก้ไขไม่ได้",
-									"Every lecturer can save as often as needed; the course coordinator submits. After submitting, the form cannot be changed.",
-								)
-							: t(
-									"แบบฟอร์มนี้ส่งแล้ว หากต้องแก้ไข กรุณาติดต่อเจ้าหน้าที่",
-									"This form has been submitted. To change it, please contact the staff.",
-								)
-					}}
-				</p>
-			</div>
-		</div>
-
 		<div v-if="notice === 'submitted'" role="alert" class="alert alert-soft alert-success">
 			{{ t("ส่งเรียบร้อยแล้ว ขอบคุณครับ/ค่ะ", "Submitted. Thank you.") }}
 		</div>
 		<ErrorAlert v-if="error" :error="error" />
 
-		<SyllabusForm v-if="data.stage === 'Syllabus'" :form="data" :draft="draft" :version="version" />
-		<ResultsForm v-else :form="data" :draft="draft" :version="version" :checked="checked" />
+		<component
+			:is="data.stage === 'Syllabus' ? SyllabusForm : ResultsForm"
+			:form="data"
+			:draft="draft"
+			:version="version"
+			:checked="checked"
+		>
+			<template #overview>
+				<div class="card bg-base-100 shadow-sm">
+					<div class="card-body py-4">
+						<h2 class="card-title">
+							{{ data.course?.name }}
+							{{ pick(data.course?.course_name_th, data.course?.course_name_en) }}
+						</h2>
+						<p class="text-sm text-base-content/70">
+							{{ t("ภาคการศึกษา", "Semester") }} {{ data.semester }}/{{ data.academic_year }} ·
+							{{ data.curriculum.name }}
+						</p>
+						<div class="flex flex-wrap items-center gap-2">
+							<span class="text-sm text-base-content/70">{{ t("ผู้กรอก", "You are") }}</span>
+							<span class="font-medium">{{ data.faculty.name }} ({{ data.faculty.id }})</span>
+							<span v-if="data.is_coordinator" class="badge badge-accent">{{
+								t("ผู้ประสานงานกระบวนวิชา", "Course coordinator")
+							}}</span>
+						</div>
+						<p v-if="!data.is_coordinator" class="text-sm">
+							<span class="text-base-content/70">{{
+								t("ผู้ประสานงานกระบวนวิชา", "Course coordinator")
+							}}</span>
+							{{ coordinator ?? "-" }}
+						</p>
+						<div class="flex flex-wrap items-center gap-2">
+							<span class="text-sm text-base-content/70">{{
+								t("ดาวน์โหลด Word", "Download Word")
+							}}</span>
+							<button
+								v-for="[form, label] in wordForms"
+								:key="form"
+								class="btn btn-outline btn-sm"
+								:disabled="busy"
+								@click="downloadWord(form)"
+							>
+								{{ label }}
+							</button>
+						</div>
+						<p class="text-sm text-base-content/60">
+							{{
+								data.editable
+									? t(
+											"อาจารย์ผู้สอนทุกคนบันทึกได้หลายครั้ง ผู้ประสานงานกระบวนวิชาเป็นผู้กดส่ง เมื่อส่งแล้วจะแก้ไขไม่ได้",
+											"Every lecturer can save as often as needed; the course coordinator submits. After submitting, the form cannot be changed.",
+										)
+									: t(
+											"แบบฟอร์มนี้ส่งแล้ว หากต้องแก้ไข กรุณาติดต่อเจ้าหน้าที่",
+											"This form has been submitted. To change it, please contact the staff.",
+										)
+							}}
+						</p>
+					</div>
+				</div>
+			</template>
+		</component>
 
 		<div
 			v-if="data.editable"

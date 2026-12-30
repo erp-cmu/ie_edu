@@ -19,6 +19,7 @@ import {
 	type LevelRow,
 } from "@/lib/faculty";
 import { pick, t } from "@/lib/i18n";
+import TodoList from "@/pages/faculty/TodoList.vue";
 import { computed, ref } from "vue";
 
 const props = defineProps<{ form: FacultyForm; draft: Draft; version: number; checked: boolean }>();
@@ -26,7 +27,7 @@ const ro = computed(() => !props.form.editable);
 const clos = computed(() => props.form.clos);
 
 type Tab = "rubric" | "clo" | "grade" | "discussion";
-const tab = ref<Tab>("rubric");
+const tab = ref<"overview" | Tab>("overview");
 
 const ID = /^\d{9}$/;
 /** after Save is pressed, required fields that are still empty get a red border */
@@ -313,6 +314,20 @@ const TABS: { key: Tab; th: string; en: string }[] = [
 	{ key: "grade", th: "การประเมินผลกระบวนวิชา (มช.)", en: "Course Evaluation (CMU)" },
 	{ key: "discussion", th: "บทอภิปรายเพื่อการปรับปรุงกระบวนวิชา", en: "Discussion for course improvement" },
 ];
+const todo = computed(() => {
+	const notes: Partial<Record<Tab, string | false>> = {
+		grade: !props.draft.grades.length && t("ยังไม่มีข้อมูล", "No grades yet"),
+		discussion:
+			!clos.value.some((c) => summaries.value[c.clo_number].total) &&
+			t("รอผลการประเมิน CLO", "After the CLO results"),
+	};
+	return TABS.map((x, i) => ({
+		key: x.key,
+		label: `${i + 1}. ${t(x.th, x.en)}`,
+		...badges.value[x.key],
+		note: notes[x.key],
+	}));
+});
 const fmt = (v: number | null | undefined, digits = 2) =>
 	v === null || v === undefined ? "-" : Number(v).toFixed(digits);
 </script>
@@ -320,6 +335,15 @@ const fmt = (v: number | null | undefined, digits = 2) =>
 <template>
 	<div class="space-y-4">
 		<div role="tablist" class="tabs-box tabs flex-wrap bg-base-100 shadow-sm">
+			<button
+				role="tab"
+				type="button"
+				class="tab"
+				:class="{ 'tab-active': tab === 'overview' }"
+				@click="tab = 'overview'"
+			>
+				{{ t("ภาพรวม", "Overview") }}
+			</button>
 			<button
 				v-for="(x, i) in TABS"
 				:key="x.key"
@@ -338,6 +362,12 @@ const fmt = (v: number | null | undefined, digits = 2) =>
 				}}</span>
 			</button>
 		</div>
+
+		<!-- Overview: course details and what is left to do -->
+		<template v-if="tab === 'overview'">
+			<slot name="overview" />
+			<TodoList v-if="!ro" :items="todo" :problems="form.problems" @go="(k) => (tab = k)" />
+		</template>
 
 		<!-- 1. Rubrics -->
 		<template v-if="tab === 'rubric'">
